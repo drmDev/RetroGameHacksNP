@@ -1,21 +1,36 @@
-# Allowlist: only what is listed here is published.
-/*
-!/.gitignore
-!/rock-n-roll-racing/
-!/tools/
-/tools/*
-!/tools/common/
-
-# Never publish ROMs (original or patched).
+# ROMs are never published, original or patched. Hacks ship as .ips patches.
+*.nes
+*.fds
 *.sfc
 *.smc
 *.fig
 *.swc
-*.nes
 *.gen
-*.bin
 *.smd
-*.md
+*.bin
+*.32x
+*.gb
+*.gbc
+*.gba
+*.sms
+*.gg
+*.pce
+*.iso
+*.cue
+# Zipped ROM dumps (release zips are built in /release/, also ignored)
+*.zip
+*.7z
 
-__pycache__/
+# Emulator saves and states
+*.State
+*.sav
+*.srm
+
+# Local-only notes for AI agents
+/AGENTS.md
+/CLAUDE.md
+/.claude/
+
+# Build output
 /release/
+__pycache__/
