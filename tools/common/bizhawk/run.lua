@@ -1,5 +1,5 @@
 -- Command-driven harness. Env BH_CMDS = command file. Commands (one per line):
--- wait N | press BTN[+BTN] N | shot name | poke addr val | load file | save file | dump name addr len | domains
+-- wait N | press BTN[+BTN] N | shot name | poke addr val | load file | save file | dump name addr len [domain] | domains
 local dir = (os.getenv("BH_DIR") or ".") .. "/"
 local cmdfile = os.getenv("BH_CMDS") or (dir .. "cmds.txt")
 local log = io.open(dir .. "run.log", "w")
@@ -26,7 +26,7 @@ for line in io.lines(cmdfile) do
   elseif c == "dump" then
     local s = w[2]
     for a = tonumber(w[3], 16), tonumber(w[3], 16) + tonumber(w[4], 16) - 1 do
-      s = s .. string.format(" %02x", memory.read_u8(a, D))
+      s = s .. string.format(" %02x", memory.read_u8(a, w[5] or D))
     end
     log:write(s, "\n")
   elseif c == "domains" then
