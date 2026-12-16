@@ -11,7 +11,8 @@ Each game has its own release line, tagged <folder>-v<version>
      the patch to it (catches a corrupt or mismatched .ips). Skipped when the
      ROM is absent; ROMs are never committed.
   3. Build release/<folder>-v<version>.zip with readme.txt and the .ips.
-  4. Tag, push the tag, and `gh release create` with the zip attached. The
+  4. Tag, push the tag, and `gh release create` with the zip attached (not
+     marked "Latest": each game has its own release line). The
      title is the readme's first line plus the version; the notes are its
      WHAT'S CHANGED and ROM REQUIRED sections.
 --dry-run stops after step 3 and prints the title and notes.
@@ -132,7 +133,8 @@ def main(argv):
     run("git", "tag", "-a", tag, "-m", title)
     run("git", "push", "origin", tag)
     r = run("gh", "release", "create", tag, str(zip_path), "--title", title,
-            "--notes-file", str(notes_file), "--verify-tag")
+            "--notes-file", str(notes_file), "--verify-tag",
+            "--latest=false")  # one release line per game: no repo-wide "latest"
     print(f"Published {tag}: {r.stdout.strip()}")
 
 
