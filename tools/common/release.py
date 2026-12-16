@@ -1,0 +1,140 @@
+"""Package a hack's dist/ folder and publish it as a GitHub release.
+
+  python tools/common/release.py <game folder> <version> [--dry-run]
+  e.g. python tools/common/release.py rock-n-roll-racing 1.0
+
+Each game has its own release line, tagged <folder>-v<version>
+(rock-n-roll-racing-v1.0). Steps:
+  1. Check: dist/ holds readme.txt and exactly one .ips; the readme names that
+     .ips; the working tree is clean; the tag is not taken locally or on GitHub.
+  2. Verify: if a ROM matching the readme's CRC32 is in the game folder, apply
+     the patch to it (catches a corrupt or mismatched .ips). Skipped when the
+     ROM is absent; ROMs are never committed.
+  3. Build release/<folder>-v<version>.zip with readme.txt and the .ips.
+  4. Tag, push the tag, and `gh release create` with the zip attached. The
+     title is the readme's first line plus the version; the notes are its
+     WHAT'S CHANGED and ROM REQUIRED sections.
+--dry-run stops after step 3 and prints the title and notes.
+"""
+import re
+import subprocess
+import sys
+import zipfile
+import zlib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).parent))
+import ips  # noqa: E402
+
+ROM_EXTS = {".sfc", ".smc", ".nes", ".gen", ".bin", ".smd"}
+
+
+def fail(msg):
+    sys.exit(f"release: {msg}")
+
+
+def run(*cmd, check=True):
+    r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    if check and r.returncode:
+        fail(f"{' '.join(cmd)} failed:\n{r.stderr.strip()}")
+    return r
+
+
+def sections(text):
+    """Map each 'HEADING' underlined with dashes to its body text."""
+    lines, out, name = text.splitlines(), {}, None
+    for i, line in enumerate(lines):
+        if i + 1 < len(lines) and re.fullmatch(r"-{3,}", lines[i + 1].strip()) and line.strip():
+            name = line.strip().upper()
+            out[name] = []
+        elif name and not re.fullmatch(r"-{3,}", line.strip()):
+            out[name].append(line)
+    return {k: "\n".join(v).strip() for k, v in out.items()}
+
+
+def main(argv):
+    args = [a for a in argv if not a.startswith("--")]
+    dry = "--dry-run" in argv
+    if len(args) != 2:
+        sys.exit(__doc__)
+    game, version = args[0].strip("/\\"), args[1].lstrip("v")
+    game_dir, dist = ROOT / game, ROOT / game / "dist"
+    tag = f"{game}-v{version}"
+
+    # 1. Check inputs.
+    if not dist.is_dir():
+        fail(f"{dist} not found")
+    readme = dist / "readme.txt"
+    if not readme.is_file():
+        fail(f"{readme} not found")
+    patches = sorted(dist.glob("*.ips"))
+    if len(patches) != 1:
+        fail(f"expected exactly one .ips in {dist}, found {len(patches)}")
+    patch = patches[0]
+    text = readme.read_text(encoding="utf-8")
+    if patch.name not in text:
+        fail(f"readme.txt does not mention the patch file name '{patch.name}'")
+    secs = sections(text)
+    for need in ("WHAT'S CHANGED", "ROM REQUIRED"):
+        if need not in secs:
+            fail(f"readme.txt has no '{need}' section")
+
+    if run("git", "status", "--porcelain").stdout.strip():
+        fail("working tree has uncommitted changes; commit them first")
+    if run("git", "rev-parse", "-q", "--verify", f"refs/tags/{tag}", check=False).returncode == 0:
+        fail(f"tag {tag} already exists locally")
+    if run("git", "ls-remote", "--tags", "origin", tag).stdout.strip():
+        fail(f"tag {tag} already exists on origin")
+
+    # 2. Verify the patch against the original ROM, if present.
+    m = re.search(r"CRC32:\s*([0-9A-Fa-f]{8})", text)
+    if not m:
+        fail("readme.txt has no CRC32 line")
+    want_crc = int(m.group(1), 16)
+    roms = [p for p in game_dir.iterdir() if p.suffix.lower() in ROM_EXTS]
+    orig = next((p for p in roms if zlib.crc32(p.read_bytes()) == want_crc), None)
+    if orig:
+        data = orig.read_bytes()
+        patched = ips.apply(data, patch.read_bytes())
+        if patched == data:
+            fail("patch changes nothing")
+        print(f"Verified: {patch.name} applies to {orig.name} (CRC32 {want_crc:08X}) "
+              f"-> CRC32 {zlib.crc32(patched):08X}")
+        built = [p for p in roms if p != orig and p.read_bytes() == patched]
+        if built:
+            print(f"Verified: result is identical to {built[0].name}")
+    else:
+        print(f"Note: no local ROM with CRC32 {want_crc:08X}; skipped patch check")
+
+    # 3. Build the zip.
+    out_dir = ROOT / "release"
+    out_dir.mkdir(exist_ok=True)
+    zip_path = out_dir / f"{tag}.zip"
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
+        z.write(readme, readme.name)
+        z.write(patch, patch.name)
+    print(f"Built {zip_path.relative_to(ROOT)}")
+
+    title = f"{text.splitlines()[0].strip()} v{version}"
+    notes = (f"## What's changed\n\n{secs["WHAT'S CHANGED"]}\n\n"
+             f"## ROM required\n\n```\n{secs['ROM REQUIRED']}\n```\n\n"
+             f"Download `{zip_path.name}`: it holds the `.ips` patch and `readme.txt` "
+             f"with patching instructions.\n")
+
+    if dry:
+        print(f"\n[dry run] would tag {tag} and publish:\n\nTitle: {title}\n\n{notes}")
+        return
+
+    # 4. Tag, push, publish.
+    notes_file = out_dir / f"{tag}-notes.md"
+    notes_file.write_text(notes, encoding="utf-8")
+    run("git", "tag", "-a", tag, "-m", title)
+    run("git", "push", "origin", tag)
+    r = run("gh", "release", "create", tag, str(zip_path), "--title", title,
+            "--notes-file", str(notes_file), "--verify-tag")
+    print(f"Published {tag}: {r.stdout.strip()}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
