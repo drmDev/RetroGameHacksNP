@@ -1,6 +1,6 @@
-"""Build the 'One Division' hack of Rock N' Roll Racing (USA).sfc (SNES, LoROM, 1 MiB, no header).
+"""Build the 'No Repeats' hack of Rock N' Roll Racing (USA).sfc (SNES, LoROM, 1 MiB, no header).
 
-Usage: python make_rnrr_onediv.py "<Rock N' Roll Racing (USA).sfc>" [output.sfc]
+Usage: python make_rnrr_norepeats.py "<Rock N' Roll Racing (USA).sfc>" [output.sfc]
 
 1. One division per planet.
    RAM $0299 = planet (0 Chem VI .. 5 Inferno), $029A = division (1 = Division B, raced first;
@@ -50,7 +50,7 @@ def int_to_bcd(v):
 
 def main():
     src = sys.argv[1]
-    dst = sys.argv[2] if len(sys.argv) > 2 else "Rock N' Roll Racing - One Division.sfc"
+    dst = sys.argv[2] if len(sys.argv) > 2 else "Rock N' Roll Racing - No Repeats.sfc"
     rom = bytearray(open(src, "rb").read())
     if len(rom) != 0x100000 or rom[0x7FC0:0x7FD4] != b"ROCK N' ROLL RACING ":
         sys.exit("Expected the 1 MiB headerless Rock N' Roll Racing (USA) ROM.")
