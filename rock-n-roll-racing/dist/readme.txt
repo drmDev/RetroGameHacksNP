@@ -1,5 +1,5 @@
-Rock N' Roll Racing - One Division
-==================================
+Rock N' Roll Racing - No Repeats
+================================
 
 A small hack of Rock N' Roll Racing (SNES) that makes the campaign quicker
 and less grindy.
@@ -40,7 +40,7 @@ Remove the header before patching.
 HOW TO PATCH
 ------------
 
-Patch file: Rock N' Roll Racing - One Division.ips
+Patch file: Rock N' Roll Racing - No Repeats.ips
 
 Use any IPS patcher, for example:
   - Floating IPS (Flips)
