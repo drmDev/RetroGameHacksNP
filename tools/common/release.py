@@ -7,10 +7,12 @@ Each game has its own release line, tagged <folder>-v<version>
 (rock-n-roll-racing-v1.0). Steps:
   1. Check: dist/ holds readme.txt and exactly one .ips; the readme names that
      .ips; the working tree is clean; the tag is not taken locally or on GitHub.
+     (--dry-run only warns about uncommitted changes.)
   2. Verify: if a ROM matching the readme's CRC32 is in the game folder, apply
      the patch to it (catches a corrupt or mismatched .ips). Skipped when the
      ROM is absent; ROMs are never committed.
-  3. Build release/<folder>-v<version>.zip with readme.txt and the .ips.
+  3. Build release/<folder>-v<version>.zip with everything in dist/: readme.txt,
+     the .ips and any extras such as dist/art/ (paths kept relative to dist/).
   4. Tag, push the tag, and `gh release create` with the zip attached (not
      marked "Latest": each game has its own release line). The
      title is the readme's first line plus the version; the notes are its
@@ -82,7 +84,9 @@ def main(argv):
             fail(f"readme.txt has no '{need}' section")
 
     if run("git", "status", "--porcelain").stdout.strip():
-        fail("working tree has uncommitted changes; commit them first")
+        if not dry:
+            fail("working tree has uncommitted changes; commit them first")
+        print("Warning: working tree has uncommitted changes (a real release would stop here)")
     if run("git", "rev-parse", "-q", "--verify", f"refs/tags/{tag}", check=False).returncode == 0:
         fail(f"tag {tag} already exists locally")
     if run("git", "ls-remote", "--tags", "origin", tag).stdout.strip():
@@ -112,16 +116,21 @@ def main(argv):
     out_dir = ROOT / "release"
     out_dir.mkdir(exist_ok=True)
     zip_path = out_dir / f"{tag}.zip"
+    files = sorted(p for p in dist.rglob("*") if p.is_file())
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
-        z.write(readme, readme.name)
-        z.write(patch, patch.name)
-    print(f"Built {zip_path.relative_to(ROOT)}")
+        for f in files:
+            z.write(f, f.relative_to(dist).as_posix())
+    print(f"Built {zip_path.relative_to(ROOT)}:")
+    for f in files:
+        print(f"  {f.relative_to(dist).as_posix()}")
 
     title = f"{text.splitlines()[0].strip()} v{version}"
+    folders = [f"`{d.name}/`" for d in sorted(dist.iterdir()) if d.is_dir()]
+    extras = f", plus {', '.join(folders)}" if folders else ""
     notes = (f"## What's changed\n\n{secs["WHAT'S CHANGED"]}\n\n"
              f"## ROM required\n\n```\n{secs['ROM REQUIRED']}\n```\n\n"
              f"Download `{zip_path.name}`: it holds the `.ips` patch and `readme.txt` "
-             f"with patching instructions.\n")
+             f"with patching instructions{extras}.\n")
 
     if dry:
         print(f"\n[dry run] would tag {tag} and publish:\n\nTitle: {title}\n\n{notes}")

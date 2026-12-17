@@ -34,3 +34,6 @@
 # Build output
 /release/
 __pycache__/
+
+# Original box/cart scans (source for tools/astyanax/make_art.py; only the edited art is shared)
+/astyanax/orig_art/

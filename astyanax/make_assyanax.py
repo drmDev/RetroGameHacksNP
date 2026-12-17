@@ -7,9 +7,16 @@ Usage: python make_assyanax.py "<path to Astyanax (U).nes>" [output.nes]
 2. Title logo: the big logo is unique CHR tiles. We assemble the tiles around
    the "S" and "T" into one pixel canvas, copy the "S" artwork (squeezed to the
    narrower width of the "T" slot) over the "T", then split it back into tiles.
+3. Hero sprite edits (v1.1): hero_edits.json, next to this script, lists
+   every edited 8x8 CHR tile of the hero: its tile number, file offset, the
+   original 16 bytes (checked before patching) and the new pixels. Make and
+   change it with the pixel editor, tools/astyanax/sprite_editor.py; how the
+   hero's frames are put together is in tools/astyanax/hero.py.
 """
+import json
 import sys
 import zlib
+from pathlib import Path
 
 ORIG_CRC32 = 0x2FDFBC79  # Astyanax (USA), with iNES header
 HDR = 16
@@ -34,6 +41,34 @@ SCREEN_X0, SCREEN_Y0 = 44, 48
 SRC_X = (47, 71)   # screen columns of the "S" (inclusive)
 DST_X = (72, 90)   # screen columns of the "T" slot (inclusive)
 ROWS = (48, 92)    # screen rows to copy (inclusive), inside the logo border
+
+
+HERO_EDITS = Path(__file__).with_name("hero_edits.json")
+PIXELS = ".#op"  # hero_edits.json pixel letters for colours 0-3
+
+
+def encode_tile(rows):
+    out = bytearray(16)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            v = PIXELS.index(ch)
+            out[y] |= (v & 1) << (7 - x)
+            out[y + 8] |= (v >> 1) << (7 - x)
+    return bytes(out)
+
+
+def patch_hero(rom, path=HERO_EDITS):
+    if not path.exists():
+        return 0
+    tiles = json.loads(path.read_text(encoding="utf-8"))["tiles"]
+    for t in tiles:
+        off = int(t["rom_offset"], 16)
+        if CHR_BASE + int(t["tile"], 16) * 16 != off:
+            sys.exit(f"{path.name}: tile {t['tile']} does not sit at {t['rom_offset']}")
+        if rom[off:off + 16] != bytes.fromhex(t["original"]):
+            sys.exit(f"{path.name}: tile {t['tile']} at {t['rom_offset']} is not the original (wrong ROM?)")
+        rom[off:off + 16] = encode_tile(t["pixels"])
+    return len(tiles)
 
 
 def get_tile(rom, t):
@@ -84,16 +119,26 @@ def patch_logo(rom):
             put_tile(rom, t, [canvas[r * 8 + y][c * 8:c * 8 + 8] for y in range(8)])
 
 
+def build(rom, hero_edits=HERO_EDITS):
+    """Apply every patch to a bytearray of the original ROM. Returns a summary."""
+    if zlib.crc32(rom) != ORIG_CRC32:
+        raise ValueError(f"CRC32 {zlib.crc32(rom):08X}, expected {ORIG_CRC32:08X} (Astyanax (USA) with iNES header)")
+    n = patch_text(rom)
+    patch_logo(rom)
+    h = patch_hero(rom, hero_edits)
+    return f"Replaced {n} text occurrences, patched title logo, {h} hero tiles"
+
+
 def main():
     src = sys.argv[1]
     out = sys.argv[2] if len(sys.argv) > 2 else "Assyanax.nes"
     rom = bytearray(open(src, "rb").read())
-    if zlib.crc32(rom) != ORIG_CRC32:
-        sys.exit(f"{src}: CRC32 {zlib.crc32(rom):08X}, expected {ORIG_CRC32:08X} (Astyanax (USA) with iNES header)")
-    n = patch_text(rom)
-    patch_logo(rom)
+    try:
+        summary = build(rom)
+    except ValueError as e:
+        sys.exit(f"{src}: {e}")
     open(out, "wb").write(rom)
-    print(f"Replaced {n} text occurrences, patched title logo -> {out}")
+    print(f"{summary} -> {out}")
 
 
 if __name__ == "__main__":
