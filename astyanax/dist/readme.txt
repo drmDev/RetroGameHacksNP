@@ -15,7 +15,21 @@ WHAT'S CHANGED
 2. In-game text
    Every place the game's text spells out ASTYANAX now spells ASSYANAX.
 
+3. More booty (new in 1.1)
+   The hero has a rounder, armoured rear end, facing either way.
+
 Gameplay and everything else are unchanged.
+
+The art/ folder holds the box front, box back and cartridge pictures
+with the logo and text changed to ASSYANAX, for your frontend or
+collection.
+
+
+VERSION HISTORY
+---------------
+
+1.1  Rounder hero rear end; Assyanax box and cartridge art.
+1.0  Title logo and in-game text.
 
 
 ROM REQUIRED
