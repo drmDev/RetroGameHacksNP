@@ -48,7 +48,7 @@ WHAT'S CHANGED
    If you have a Zapper in port 2, you can still use it. Firing the
    Zapper hides the crosshair. Touching the D-pad or A brings it back.
 
-Nothing else is unchanged.
+Nothing else is changed.
 
 ROM REQUIRED
 ------------
