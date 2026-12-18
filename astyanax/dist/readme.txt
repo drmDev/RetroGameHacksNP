@@ -14,17 +14,6 @@ WHAT'S CHANGED
 
 Same game. More cake.
 
-
-VERSION HISTORY
----------------
-
-1.1 - The Cake Update
-      Updated hero sprites and added matching packaging art.
-
-1.0 - The Ass Update
-      Corrected the title screen and in-game text.
-
-
 ROM REQUIRED
 ------------
 
