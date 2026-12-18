@@ -1,62 +1,59 @@
-Assyanax
-========
+ASSYANAX v1.1
+=============
 
-A joke hack of Astyanax (NES) that renames the game, and its hero,
-to "Assyanax".
+Astyanax? No. Assyanax.
 
 
 WHAT'S CHANGED
 --------------
 
-1. Title logo
-   The big title-screen logo now reads ASSYANAX: the "T" has been redrawn
-   as a second "S" in the same style as the original lettering.
+- The title screen now proudly reads ASSYANAX.
+- Astyanax, the hero, is now named Assyanax.
+- Updated hero sprites with rounder rear armor.
+- Bonus box art and cartridge label featuring the corrected name. (art folder)
 
-2. In-game text
-   Every place the game's text spells out ASTYANAX now spells ASSYANAX.
-
-3. More booty (new in 1.1)
-   The hero has a rounder, armoured rear end, facing either way.
-
-Gameplay and everything else are unchanged.
-
-The art/ folder holds the box front, box back and cartridge pictures
-with the logo and text changed to ASSYANAX, for your frontend or
-collection.
+Same game. More cake.
 
 
 VERSION HISTORY
 ---------------
 
-1.1  Rounder hero rear end; Assyanax box and cartridge art.
-1.0  Title logo and in-game text.
+1.1 - The Cake Update
+      Updated hero sprites and added matching packaging art.
+
+1.0 - The Ass Update
+      Corrected the title screen and in-game text.
 
 
 ROM REQUIRED
 ------------
 
-Apply the patch to this exact ROM. Other versions won't work.
-
   Game:     Astyanax (USA)
   System:   Nintendo Entertainment System (NES)
-  Format:   .nes, with its 16-byte iNES header
-  Size:     262,160 bytes (256 KiB + 16-byte header)
+  Format:   .nes with 16-byte iNES header
+  Size:     262,160 bytes
   CRC32:    2FDFBC79
   MD5:      C20B630CEC2FF87F796E9F1004D8BC5E
   SHA-1:    1787C6235FBF16337BB4789817CFE0B15AB3AAD7
 
-Some ROM databases list this game by its checksum without the header
-(CRC32 054CB4EB). That is the same ROM: patch the .nes file as it is.
+Some ROM databases list the headerless CRC32 as 054CB4EB.
+This is the same ROM. Apply the patch to the headered .nes file.
 
 
 HOW TO PATCH
 ------------
 
-Patch file: Assyanax.ips
+Apply Assyanax.ips to a copy of your original ROM using:
 
-Use any IPS patcher, for example:
   - Floating IPS (Flips)
   - Lunar IPS
-  - ROM Patcher JS (runs in your web browser)
+  - ROM Patcher JS
 
-Patch a copy of your ROM, not the original.
+Save the patched ROM as Assyanax.nes and enjoy.
+
+
+WHY?
+----
+
+Because I made a version of this joke in NESticle decades ago and
+despite being in my 40s now, I've never grown up.
