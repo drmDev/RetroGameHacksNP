@@ -1,5 +1,6 @@
 -- Command-driven harness. Env BH_CMDS = command file. Commands (one per line):
 -- wait N | press BTN[+BTN] N | shot name | poke addr val | load file | save file | dump name addr len [domain] | domains
+-- zap X Y N (NES Zapper in port 2: aim at X,Y, hold the trigger N frames) | aim X Y N (aim only) | regs
 local dir = (os.getenv("BH_DIR") or ".") .. "/"
 local cmdfile = os.getenv("BH_CMDS") or (dir .. "cmds.txt")
 local log = io.open(dir .. "run.log", "w")
@@ -29,6 +30,15 @@ for line in io.lines(cmdfile) do
       s = s .. string.format(" %02x", memory.read_u8(a, w[5] or D))
     end
     log:write(s, "\n")
+  elseif c == "zap" or c == "aim" then
+    for i = 1, tonumber(w[4]) do
+      joypad.setanalog({["P2 Zapper X"] = tonumber(w[2]), ["P2 Zapper Y"] = tonumber(w[3])})
+      joypad.set({["P2 Fire"] = (c == "zap")})
+      emu.frameadvance()
+    end
+  elseif c == "regs" then
+    local r = emu.getregisters()
+    log:write(string.format("regs PC=%04X A=%02X X=%02X Y=%02X S=%02X", r["PC"], r["A"], r["X"], r["Y"], r["S"]), "\n")
   elseif c == "domains" then
     for _, n in ipairs(memory.getmemorydomainlist()) do log:write(n, "\n") end
   end
