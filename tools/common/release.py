@@ -45,16 +45,35 @@ def run(*cmd, check=True):
     return r
 
 
+def is_heading(lines, i):
+    """A heading is an all-caps line (no lowercase, 3+ letters) after a blank line."""
+    line = lines[i]
+    return (i > 0 and not lines[i - 1].strip() and not line.startswith("-")
+            and len(re.findall(r"[A-Z]", line)) >= 3 and not re.search(r"[a-z]", line))
+
+
 def sections(text):
-    """Map each 'HEADING' underlined with dashes to its body text."""
+    """Map each all-caps HEADING line to its body text (up to the next heading)."""
     lines, out, name = text.splitlines(), {}, None
     for i, line in enumerate(lines):
-        if i + 1 < len(lines) and re.fullmatch(r"-{3,}", lines[i + 1].strip()) and line.strip():
-            name = line.strip().upper()
+        if is_heading(lines, i):
+            name = line.strip()
             out[name] = []
-        elif name and not re.fullmatch(r"-{3,}", line.strip()):
+        elif name:
             out[name].append(line)
     return {k: "\n".join(v).strip() for k, v in out.items()}
+
+
+def format_problems(text):
+    """The readme is pasted into romhacking.net, which collapses runs of spaces and
+    drops indentation: so no layout may depend on them. See AGENTS.md."""
+    probs = []
+    for n, line in enumerate(text.splitlines(), 1):
+        if "\t" in line or line != line.strip() or "  " in line:
+            probs.append(f"line {n}: indent, tab or double space: {line!r}")
+        elif re.fullmatch(r"[-=]{3,}", line):
+            probs.append(f"line {n}: underline (write the heading in capitals instead)")
+    return probs
 
 
 def main(argv):
@@ -79,6 +98,9 @@ def main(argv):
     text = readme.read_text(encoding="utf-8")
     if patch.name not in text:
         fail(f"readme.txt does not mention the patch file name '{patch.name}'")
+    probs = format_problems(text)
+    if probs:
+        fail("readme.txt breaks the plain-text format:\n  " + "\n  ".join(probs))
     secs = sections(text)
     for need in ("WHAT'S CHANGED", "ROM REQUIRED"):
         if need not in secs:
@@ -141,7 +163,7 @@ def main(argv):
     folders = [f"`{d.name}/`" for d in sorted(dist.iterdir()) if d.is_dir()]
     extras = f", plus {', '.join(folders)}" if folders else ""
     notes = (f"## What's changed\n\n{secs["WHAT'S CHANGED"]}\n\n"
-             f"## ROM required\n\n```\n{secs['ROM REQUIRED']}\n```\n\n"
+             f"## ROM required\n\n{secs['ROM REQUIRED']}\n\n"
              f"Download `{zip_path.name}`: it holds the `.ips` patch and `readme.txt` "
              f"with patching instructions{extras}.\n")
 
