@@ -29,6 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).parent))
 import ips  # noqa: E402
+import screenshots  # noqa: E402
 
 ROM_EXTS = {".sfc", ".smc", ".nes", ".gen", ".bin", ".smd"}
 
@@ -111,6 +112,18 @@ def main(argv):
             print(f"Verified: result is identical to {built[0].name}")
     else:
         print(f"Note: no local ROM with CRC32 {want_crc:08X}; skipped patch check")
+
+    # 2b. Regenerate the screenshots from screenshots/capture.txt, if the game has one.
+    shots = screenshots.capture(game_dir, dist)
+    if shots:
+        changed = run("git", "status", "--porcelain", "--", f"{game}/screenshots").stdout.strip()
+        if changed:
+            msg = f"screenshots changed; review and commit them first:\n{changed}"
+            if not dry:
+                fail(msg)
+            print(f"Warning: {msg}")
+    for p, size in screenshots.check_sizes(game_dir):
+        print(f"Warning: {p.relative_to(ROOT).as_posix()} is {size[0]}x{size[1]}, not 256x240")
 
     # 3. Build the zip.
     out_dir = ROOT / "release"

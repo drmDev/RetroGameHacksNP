@@ -26,8 +26,9 @@ for line in io.lines(cmdfile) do
     savestate.save(dir .. w[2])
   elseif c == "dump" then
     local s = w[2]
+    local dom = w[5] and table.concat(w, " ", 5) or D  -- domain names may contain spaces
     for a = tonumber(w[3], 16), tonumber(w[3], 16) + tonumber(w[4], 16) - 1 do
-      s = s .. string.format(" %02x", memory.read_u8(a, w[5] or D))
+      s = s .. string.format(" %02x", memory.read_u8(a, dom))
     end
     log:write(s, "\n")
   elseif c == "zap" or c == "aim" then
