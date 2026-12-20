@@ -3,6 +3,12 @@
 # usage: run.sh <rom> <cmds.txt> <workdir>
 #   workdir receives run.log, shots/, savestates, and a private config.ini that
 #   selects the bsnes core (Snes9x in BizHawk 2.9 exposes no WRAM domain).
+# BizHawk runs from its own folder, so the ROM, command file and workdir are made absolute here.
+case "$1" in /*|?:*) ;; *) set -- "$(pwd -W 2>/dev/null || pwd)/$1" "$2" "$3";; esac
+case "$2" in /*|?:*) ;; *) set -- "$1" "$(pwd -W 2>/dev/null || pwd)/$2" "$3";; esac
+case "$3" in /*|?:*) ;; *) set -- "$1" "$2" "$(pwd -W 2>/dev/null || pwd)/$3";; esac
+[ -f "$1" ] || { echo "run.sh: no ROM $1" >&2; exit 1; }
+[ -f "$2" ] || { echo "run.sh: no command file $2" >&2; exit 1; }
 W="$3"; H=$(cd "$(dirname "$0")" && pwd -W 2>/dev/null || pwd)
 mkdir -p "$W/shots"
 if [ ! -f "$W/config.ini" ]; then
