@@ -138,6 +138,24 @@ P2's CHR register and HUD sprites). Measured in BizHawk on stage 1 (scripted wal
   direction) instead of scanning the buffer, and maps the bar tiles arithmetically.
 - The AI thinks every other frame (AI_TICK); its buttons are held in between.
 - Enemies no longer pick the nearer player as their target (see ENEMIES).
+- speedup.py rewrites slow original code with identical results (checked on RAM snapshots of
+  real play, tools/bad-dudes/perf/): the enemy and player sprite draws (~245 and ~180 cycles
+  per sprite -> ~140 and ~130) and the collision pass's slot offset and hit box helpers.
+  Sprite build in a co-op fight ~11,300 -> ~9,800 cycles a frame, collisions ~600 less.
+- ENEMY CAP (co-op): the stage spawner (bank 8 $867F -> SPAWN_CAP) waits while SPAWN_MAX (3)
+  of its enemies are in; each one held back comes once one is beaten.
+Measured again on all 7 stages (3000 frames of scripted co-op each, Dec 2026): lag 7.9/11.7/
+13.6/5.5/13.2/7.5/6.3% before speedup.py and the cap, 6.4/6.7/5.6/3.0/7.1/4.7/3.0% after.
+
+PLAYERS FIRST (flicker). The NES shows 8 sprites per scanline and every fighter is 3 sprites
+wide, so both players and one enemy on a line already overflow. The sprite build ($FCE8)
+rotates between 4 draw orders by $0500 & 7 (forward/backward OAM fill, enemies in slot order
+or reversed), so whatever is drawn last on a full line flickers; the players were drawn
+after the items/enemies in 3 of the 4. Now the players come first in the forward orders
+($FD13, $FD27) and last in the backward ones ($FD40), so they take the highest-priority
+OAM slots: on full lines the enemies flicker, the players don't (dropped player
+sprite-lines in co-op fights 5.3 -> 0.2 a frame; the rest are the projectile/item sprites
+of $FE4F and bank 7 $A003, still drawn after them).
 1 PLAYER runs the original code apart from a few hooks and the bank switches above (which
 also make it lag a little less than the original).
 
@@ -145,7 +163,7 @@ FREE SPACE USED. Fixed: $C2EB-$C2F2 and $C459-$C55F (take-turns 2-player code, d
 that $C2E8 jumps straight on), $C5FB-$C632 (its record save/restore, only called from $C88D,
 now NOPs), $CC54-$CC80 (NMI bank requests, rewritten as a loop), $FEDB-$FF2F, $FFE2-$FFF9.
 Bank 1 $B694-$BFFE (+ its last byte, $FF, set to $01 so the NMI's bank restore works). Bank 8
-$9697-$9FFE (AI, HUD sprites). RAM $0513-$05C0 (never written by the game). CHR banks $80-$FF
+$9697-$9FFE (AI, HUD sprites, SPAWN_CAP). RAM $0513-$05C0 (never written by the game). CHR banks $80-$FF
 (new); 6 blank tile pairs of CHR bank $36 (HUD glyphs).
 
 Patches (bank, address, original -> new; fixed bank unless noted):
@@ -175,6 +193,12 @@ Patches (bank, address, original -> new; fixed bank unless noted):
   $F758  AD CD 04 D0 FB 78 8E 00 80 8C 01 80 58 60 (SET_BANK: wait for $04CD = 0, then
          select/write) -> STX SEL_SHADOW / SEI / STX $8000 / STY $8001 / CLI / LDA #0 / RTS.
   $C8DA, $F766, $F7C8  AD CD 04 D0 FB (the same wait) -> JMP past it.
+  $FD13  20 1C FE 20 8F FD -> 20 8F FD 20 1C FE; $FD27  20 1C FE 20 EB FD 20 8F FD ->
+         20 8F FD 20 1C FE 20 EB FD; $FD40  20 8F FD 20 1C FE -> 20 1C FE 20 8F FD
+         (PLAYERS FIRST).
+  bank 8 $867F  20 EC C1 (JSR free slot search) -> JSR SPAWN_CAP.
+  speedup.py: bank 12 $A105-$A208 + $BF51-, bank 13 $98D8-$9A21, bank 8 $921D-$9231 and
+         $92E8-$9323 (see its docstring).
 """
 import os
 import sys
@@ -183,6 +207,7 @@ import zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import make_baddudes_stageselect as ss  # noqa: E402
+import speedup  # noqa: E402
 import striker_chr  # noqa: E402
 
 ROM_CRC = 0xADA49341
@@ -232,6 +257,7 @@ RAM = {
     'SCROLL_Y': 0x74,      # vertical scroll (PPU $2005 second write)
     'DL': 0x0588, 'DH': 0x0589,
     'ATK_N': 0x058A,       # attacks on this target (from the 3rd, every other one is low)
+    'SPAWN_MAX': 3,        # co-op: the stage spawns no more enemies while this many are in
     'SEE_D': 0x40,         # the AI turns to an enemy this near (|dx|) and waits for it,
     'HIT_D': 0x1C,         # ... and punches once it is this near
     'SEE_DY': 0x1C,        # ... counting enemies only this near in height (|dy|)
@@ -1660,6 +1686,37 @@ ab_sat:
     LDA #$FF
     RTS
 
+
+; ENEMY CAP (co-op): the stage's enemy spawner (bank 8 $867F, from $83C6/$8503/$8535) asks the
+; free-slot search ($C1EC -> $F0B2) for a slot; with SPAWN_MAX fighters (types $01-$15:
+; the spawner's enemies; not pickups, projectiles or bosses' parts) already in the slots it
+; is told none is free, and tries again on a later frame (it advances its list only after a
+; spawn), so the enemy comes once one is beaten. 1 PLAYER: the game's own search.
+SPAWN_CAP:
+    BIT COOP
+    BPL sc_free
+    LDY #0
+    LDX #0
+sc_loop:
+    LDA $0327,X
+    BPL sc_next
+    AND #$7F
+    CMP #$16
+    BCS sc_next
+    INY
+sc_next:
+    TXA
+    CLC
+    ADC #$15
+    TAX
+    CMP #$BD
+    BCC sc_loop
+    CPY #SPAWN_MAX
+    BCC sc_free
+    LDA #$FF                ; "no free slot"
+    RTS
+sc_free:
+    JMP $F0B2
 """
 
 # Runs from RAM (FALL_VEC points here during the AI's update on the truck stage): instead of
@@ -1866,6 +1923,10 @@ def main():
         (15, 0xFD8F, bytes.fromhex('AD BD 02'), 'JMP DRAW2'),
         (14, 0xC8A9, bytes.fromhex('20 E8 FC'), 'SPR_HOOK'),
         (14, 0xC7ED, bytes.fromhex('AD 3F 02 29 01'), 'PAL_PICK'),
+        # PLAYERS FIRST: the players before the items and enemies in every draw order
+        (15, 0xFD13, bytes.fromhex('20 1C FE 20 8F FD'), bytes.fromhex('20 8F FD 20 1C FE')),
+        (15, 0xFD27, bytes.fromhex('20 1C FE 20 EB FD 20 8F FD'), bytes.fromhex('20 8F FD 20 1C FE 20 EB FD')),
+        (15, 0xFD40, bytes.fromhex('20 8F FD 20 1C FE'), bytes.fromhex('20 1C FE 20 8F FD')),
     ]
     patches += [(13, a, bytes.fromhex('4C D3 8B'), bytes([0x6C, RAM['FALL_VEC'] & 0xFF, RAM['FALL_VEC'] >> 8]))
                 for a in FALL_SITES]
@@ -1875,6 +1936,8 @@ def main():
     ai_code, ai_syms = ss.assemble(AI_SRC, AI_ORG, RAM)
     assert AI_ORG + len(ai_code) <= AI_END, len(ai_code)
     ss.write(rom, 8, AI_ORG, b'\xFF' * len(ai_code), ai_code)
+    cap = ai_syms['SPAWN_CAP']
+    ss.write(rom, 8, 0x867F, bytes.fromhex('20 EC C1'), bytes([0x20, cap & 0xFF, cap >> 8]))
     syms, sizes = ss.apply(rom, far_extra=FAR.replace('{swap_body}', swap_body()).replace('{clamp_body}', clamp_body())
                            .replace('{nofall_len}', str(len(nofall) - 1)) + nofall_db,
                            routines=ROUTINES, menu_hook='AI_MENU',
@@ -1894,9 +1957,10 @@ def main():
     assert len(chr_code) <= len(CHR_OLD)
     ss.write(rom, 14, CHR_ORG, CHR_OLD, chr_code + b'\xEA' * (len(CHR_OLD) - len(chr_code)))
     assert rom[ss.off(14, CHR_ORG + len(CHR_OLD))] == 0x60  # $CC81 RTS
+    speed_sizes = speedup.apply(rom)
     rom = grow_chr(rom)
     open(dst, 'wb').write(rom)
-    print(f'{dst}: code sizes {sizes}')
+    print(f"{dst}: code sizes {sizes}, speed-ups {speed_sizes}")
     if os.environ.get('BD_SYMS'):  # research: symbol addresses for BizHawk traces
         for k, v in sorted(syms.items(), key=lambda kv: kv[1]):
             if v >= 0x8000:
