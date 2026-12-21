@@ -1,0 +1,23 @@
+load title.State
+wait 8
+shot title-stage-select
+press Left 2
+wait 8
+press Left 2
+wait 8
+press Left 2
+wait 8
+press Start 2
+wait 300
+press A 2
+wait 60
+press Start 2
+wait 1790
+press P2.Start 2
+wait 10
+press P2.Left 30
+press Right 50
+wait 3
+press B+P2.B 3
+wait 10
+shot coop-jump-kick

@@ -1,5 +1,5 @@
 -- Command-driven harness. Env BH_CMDS = command file. Commands (one per line):
--- wait N | press BTN[+BTN] N | shot name | poke addr val | load file | save file | dump name addr len [domain] | domains
+-- wait N | press BTN[+BTN] N (controller 2 buttons as P2.BTN, e.g. press Right+P2.Left 30) | shot name | poke addr val | load file | save file | dump name addr len [domain] | domains
 -- zap X Y N (NES Zapper in port 2: aim at X,Y, hold the trigger N frames) | aim X Y N (aim only) | regs
 -- watch START END (hex system-bus addresses: from now on, note every write to them) | unwritten name
 -- (log the watched addresses nobody wrote since `watch`: free-RAM candidates; play through
@@ -18,7 +18,9 @@ for line in io.lines(cmdfile) do
     for i = 1, tonumber(w[2]) do emu.frameadvance() end
   elseif c == "press" then
     local p = {}
-    for b in w[2]:gmatch("[^+]+") do p["P1 " .. b] = true end
+    for b in w[2]:gmatch("[^+]+") do
+      if b:sub(1, 3) == "P2." then p["P2 " .. b:sub(4)] = true else p["P1 " .. b] = true end
+    end
     for i = 1, tonumber(w[3]) do joypad.set(p); emu.frameadvance() end
   elseif c == "shot" then
     client.screenshot(dir .. "shots/" .. w[2] .. ".png")

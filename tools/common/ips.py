@@ -12,6 +12,7 @@ import sys
 EOF_OFFSET = 0x454F46
 MAX_REC = 0xFFFF
 MERGE_GAP = 6  # unchanged bytes cheaper to include than to start a new 5-byte record header
+RLE_MIN = 16  # a run this long is cheaper as an RLE record (8 bytes)
 
 
 def make(orig, mod):
@@ -46,15 +47,27 @@ def make(orig, mod):
             start -= 1
         pos = start
         while pos < end:
-            size = min(MAX_REC, end - pos)
             if pos == EOF_OFFSET:
                 pos -= 1
-                size = min(MAX_REC, end - pos)
-            chunk = mod[pos:pos + size]
-            if size >= 9 and chunk.count(chunk[0]) == size:
-                out += pos.to_bytes(3, "big") + b"\0\0" + size.to_bytes(2, "big") + chunk[:1]
-            else:
-                out += pos.to_bytes(3, "big") + size.to_bytes(2, "big") + chunk
+            run = 1  # long runs of one byte (e.g. a grown, zero-filled CHR) become RLE records
+            while pos + run < end and run < MAX_REC and mod[pos + run] == mod[pos]:
+                run += 1
+            if run >= RLE_MIN:
+                out += pos.to_bytes(3, "big") + b"\0\0" + run.to_bytes(2, "big") + mod[pos:pos + 1]
+                pos += run
+                continue
+            size = 1  # literal up to the next long run
+            while pos + size < end and size < MAX_REC:
+                r = pos + size
+                k = 1
+                while k < RLE_MIN and r + k < end and mod[r + k] == mod[r]:
+                    k += 1
+                if k >= RLE_MIN:
+                    break
+                size += 1
+            if pos < EOF_OFFSET < pos + size:  # a record may not start at the end marker
+                size = EOF_OFFSET - pos
+            out += pos.to_bytes(3, "big") + size.to_bytes(2, "big") + mod[pos:pos + size]
             pos += size
     out += b"EOF"
     return bytes(out)
