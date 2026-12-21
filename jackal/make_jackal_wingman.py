@@ -138,6 +138,9 @@ start of stage 1: it follows through the scrolling, warps back when cut off, fig
 outscored the scripted jeep 1). From the start of each of the 6 stages, 12000 frames with jeep
 1 invincible: 2 lives lost in all (20 with the old dodge); 48 warps in all, half of them in
 one run where the scripted jeep 1 sat at a closed gate for minutes.
+SPEED-UPS. speedup.py (applied first) makes the sprite builder (bank 1 $8008), the terrain
+lookup ($E323) and a divide ($F411) faster with identical results: less slowdown. It uses
+bank 1 $BC20- and the fixed bank from $FF90 (so FIXED_END here is $FF90).
 """
 import os
 import sys
@@ -146,10 +149,12 @@ import zlib
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools', 'common'))
 from asm6502 import assemble  # noqa: E402
 
+import speedup  # noqa: E402
+
 ROM_SIZE = 0x10 + 8 * 0x4000
 ROM_CRC = 0xB9950F4D
 
-FIXED_ORG, FIXED_END = 0xFDD1, 0xFFFA   # bank 7, $FF up to the vectors
+FIXED_ORG, FIXED_END = 0xFDD1, speedup.FIXED_ORG   # bank 7, $FF up to speedup.py's code
 AI_BANK, AI_ORG, AI_END = 0, 0xB480, 0xC000
 
 RAM = dict(
@@ -1393,6 +1398,7 @@ def write(rom, bank, addr, old, new):
 
 
 def apply(rom):
+    speedup.apply(rom)
     syms = dict(RAM, **GAME, **TUNE)
     ai, ai_syms = assemble(AI, AI_ORG, syms)
     if AI_ORG + len(ai) > AI_END:

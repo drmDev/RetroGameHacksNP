@@ -18,6 +18,8 @@ if [ ! -f "$W/config.ini" ]; then
       -e 's/"NTSC_BottomLine": 231,/"NTSC_BottomLine": 239,/' \
       /c/Games/_MISC/BizHawk/config.ini > "$W/config.ini"
 fi
+# Sound off in the private copy (runs go at top speed); the user's own config keeps its sound.
+sed -i 's/"SoundEnabled": true/"SoundEnabled": false/' "$W/config.ini"
 cd /c/Games/_MISC/BizHawk
 BH_DIR="$W" BH_CMDS="$2" ./EmuHawk.exe --config="$W/config.ini" --lua="$H/run.lua" "$1" >/dev/null 2>&1
 cat "$W/run.log"

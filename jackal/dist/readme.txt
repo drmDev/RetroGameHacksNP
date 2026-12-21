@@ -6,6 +6,7 @@ WHAT'S CHANGED
 A 2 PLAYERS game now starts with the computer driving the second jeep. It follows you, dodges enemy fire, shoots nearby enemies and picks up prisoners. If it gets stuck behind something, it catches up with you by itself. A friend can take over the second jeep at any time, and hand it back.
 If the computer's jeep runs out of lives, press Select to bring it back, and it also returns at the start of each stage. The game is over when you run out of lives.
 A stage select has also been added to the title screen, allowing you to start from any of the six stages.
+
 The rest of the game is unchanged, and 1 PLAYER plays as before.
 
 CONTROLS
