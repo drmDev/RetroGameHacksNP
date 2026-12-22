@@ -1,0 +1,6 @@
+load title-mission3.State
+wait 2
+shot title-mission-select
+load g11.State
+wait 2
+shot mission3-cpu-partner

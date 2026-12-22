@@ -4,6 +4,8 @@
 #   workdir receives run.log, shots/, savestates, and a private config.ini that
 #   selects the bsnes core (Snes9x in BizHawk 2.9 exposes no WRAM domain).
 # BizHawk runs from its own folder, so the ROM, command file and workdir are made absolute here.
+# BizHawk runs on a hidden desktop (tools/common/hidden.py) so it never takes the focus
+HID="$(cd "$(dirname "$0")" && git rev-parse --show-toplevel)/tools/common/hidden.py"
 case "$1" in /*|?:*) ;; *) set -- "$(pwd -W 2>/dev/null || pwd)/$1" "$2" "$3";; esac
 case "$2" in /*|?:*) ;; *) set -- "$1" "$(pwd -W 2>/dev/null || pwd)/$2" "$3";; esac
 case "$3" in /*|?:*) ;; *) set -- "$1" "$2" "$(pwd -W 2>/dev/null || pwd)/$3";; esac
@@ -20,6 +22,7 @@ if [ ! -f "$W/config.ini" ]; then
 fi
 # Sound off in the private copy (runs go at top speed); the user's own config keeps its sound.
 sed -i 's/"SoundEnabled": true/"SoundEnabled": false/' "$W/config.ini"
+sed -i 's/"DispMethod": [0-9]*/"DispMethod": 1/' "$W/config.ini"   # GDI+: draws on the hidden desktop
 cd /c/Games/_MISC/BizHawk
-BH_DIR="$W" BH_CMDS="$2" ./EmuHawk.exe --config="$W/config.ini" --lua="$H/run.lua" "$1" >/dev/null 2>&1
+BH_DIR="$W" BH_CMDS="$2" python "$HID" C:/Games/_MISC/BizHawk/EmuHawk.exe --config="$W/config.ini" --lua="$H/run.lua" "$1" >/dev/null 2>&1
 cat "$W/run.log"

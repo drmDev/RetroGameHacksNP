@@ -1,13 +1,18 @@
 """Build the 'Partner' hack of Real Double Dragon: a CPU-driven Jimmy in 2 PLAYERS, and a mission select.
 
-Usage: python make_rdd_partner.py "<Real Double Dragon (U) [v1.0].nes>" [output.nes]
+Usage: python make_rdd_partner.py "<Double Dragon (USA).nes>" [output.nes]
 
-The input is Corpse Grinder's Real Double Dragon v1.0 (an IPS on Double Dragon (USA), which
-adds simultaneous 2-player co-op and moves the game to MMC3). This patch goes on top of it.
+The input is the original Double Dragon (USA) (CRC32 62AFE166). The build first applies Corpse
+Grinder's Real Double Dragon v1.0 IPS (`Real Double Dragon (U) [v1.0].ips`, next to this script;
+it adds simultaneous 2-player co-op and moves the game to MMC3), checks the result is RDD v1.0
+(CRC32 C65D1A6E), then patches that. A Real Double Dragon v1.0 ROM is also accepted as input.
+The released .ips goes from Double Dragon (USA) to the result, so it holds RDD too.
 
 A 2 PLAYERS game starts with the CPU driving Jimmy (P2). Pad 2 Start hands Jimmy to a human and
-back, at any time. With the CPU driving, pad 1 Select warps Jimmy to Billy (RDD's own use of
-Select, the per-player control-mode toggle, is then off for pad 1). In any 2 PLAYERS game
+back, at any time. With the CPU driving, pad 1 Select warps Jimmy to Billy, or brings him back
+with 3 lives when he is out (RDD's own use of Select, the per-player control-mode toggle, is
+then off for pad 1). A fall of the CPU's Jimmy (pit, water, conveyor: he dies with HP left)
+costs no life: he stays hidden until Billy stands free, then gets up next to him. In any 2 PLAYERS game
 (CPU or human) a player out of lives no longer ends the game: the other plays on, and at the
 next mission the player who was out comes back with 2 lives. In 2 PLAYERS a death never sends
 anyone back to the start of the area: the player loses a life and gets up on the partner's
@@ -36,7 +41,7 @@ RAM (found here; Data Crystal has no RAM map for this game).
       8 lying, $C attacking/jumping; bit 7 = state initialised.
   Players: HP $03B4/$03B5 ($40 full), control mode $011F/$0120 (pad Select toggles it, $A71B
       in bank 6; 0 = mode A).
-  Free RAM used here: $0150-$016F (stack page; the stack never went below $01E2, nothing else
+  Free RAM used here: $0140-$017A (stack page; the stack never went below $01E2, nothing else
       wrote $0125-$01E1 from title to Game Over).
 
 GAME FLOW (fixed bank).
@@ -80,9 +85,11 @@ PATCHES (fixed bank; each checks the original bytes).
         trigger; left set, the player dies again at the next knockdown). With none left the
         player drops out ($4A,X = 0, as if never spawned). Only a last-life death with no
         partner in play (and every 1 PLAYER death) takes the original flag: $E616, game over.
-        SAFE ($0140 + 8 * player): position of the last logic frame the player was in state 0
-        and set up (TRACK, bank 3, every 2 PLAYERS logic frame), so falls into pits get up on
-        firm ground.
+        SAFE ($0140 + 8 * player): position and floor ($0368/$0370) of the last logic frame the
+        player was in state 0 and set up (TRACK, bank 2, every 2 PLAYERS logic frame), so falls
+        into pits get up on firm ground. Falls are deaths with HP left (state $0E/$8E, "off the
+        ground"; HP 0 means beaten): one by the CPU's Jimmy (Billy in play) costs no life, he is
+        hidden ($4B = 0) and WARP_REQ = 2 puts him on Billy once Billy stands free.
   $FE2D A9 00 8D 01 20  -> JSR IRQ_OFF / NOP x2. The HUD split IRQ ($FE28) turns rendering off
         ($2001 = 0) as soon as it starts, which lands 67-109 px into a scanline (varies with IRQ
         latency), so the last floor line was cut short at a jagged point. IRQ_OFF waits
@@ -92,21 +99,63 @@ PATCHES (fixed bank; each checks the original bytes).
   $E88C (16 bytes)      -> camera midpoint as a 16-bit sum halved. RDD halves the low and high
         sums separately, so with the players either side of a $100 boundary the midpoint is
         $100 too small and the screen stops scrolling.
+  $E886 A5 11 05 12     -> JSR CAM_PICK / NOP (then the original BMI $E8AC). The camera follows
+        the midpoint of the players, or one player when either is out ($E8AC: Billy, else
+        Jimmy). While the CPU drives Jimmy (2 PLAYERS, AI_ON) it follows Billy alone as in
+        1 PLAYER when both are on the same floor or Jimmy is hidden: no lag from a trailing
+        Jimmy (e.g. mission 2's floors, which only scroll up once the camera reaches their
+        right end). On different floors (Billy on a ladder or mission 3's moving platforms,
+        Jimmy waiting) it keeps the midpoint, else the screen's edge pushes Jimmy off his ledge.
   $E6E1 E6 3D A9 00 85 3E -> JSR NEXT_MISSION / NOP x3: INC $3D, in 2 PLAYERS any player with
         negative lives gets 2, then $3E = 0.
 
-AI (bank 3 $BD00-, free $FF space $BCF1-$BFFF; runs at 30 Hz from GAMEPAD).
-  Billy out: pad 1's bytes are copied to pad 2's. Jimmy out or not spawned: no buttons.
-  Jimmy's control mode is forced to A (A+B = jump). A pending warp (WARP_REQ, from Select, from
-  being $80+ px from Billy for 1.5 s, or from 4 jumps that did not get unstuck) puts
-  Jimmy on Billy's spot once Billy is in state 0.
-  While Jimmy is busy (state != 0) only the held direction is kept. Otherwise: an enemy (class
-  1, state initialised (bit 7; enemies waiting in a doorway are $03), not down: 4/7/8) within SEE px of Jimmy and LEASH px of Billy is the target (closest
-  by |dx|/2 + |dy|): line up in depth (|dy| < 3), stand HIT_MIN-HIT_MAX px away, turn to face it,
-  and alternate B and A, one press every 4 ticks. No target: walk to within FOLLOW_X px of
-  Billy and FOLLOW_Y in depth; when Billy takes off (height $92:$8A positive and rising) within
-  $60 px, jump towards him too (gaps and ledges). Holding a direction without moving for 8 ticks presses A+B
-  (jump) to get over the obstacle.
+TERRAIN (bank 5, found here). Floors: $0368,X = 0 ground, 1 upper floor, 2 on a ladder
+  (state $02; $0370,X = ladder id | $80 while climbing). A ladder is taken by holding Up at the
+  deepest point of the floor next to it (mission 2: x $14C, depth $60) and climbing with Up
+  (height +0.5 px/frame up to $3E, then floor 1); Down takes it back. $AFD3 looks up the
+  walkable depth band for x in a per-area list (pointers $B0C7 + mission * 4, + area * 4;
+  12-byte records: x end, top edge base/slope/kind, bottom edge base/slope/kind, flags), kind
+  1 = a drop: stepping out of the band there sets state $0E (falling, bank 5 $A5E7) and the
+  player dies with his HP left. Caves and later areas use other hazards too.
+
+GAME LOGIC OF THE CPU PARTNER (30 Hz from GAMEPAD).
+  PRE (bank 2 $BD90-, free $BD83-$BFFF): TRACK, LADTRK (when Billy gets on a ladder: x, depth,
+  his floor before it and his held Up/Down), pending warps/revives (WARP, whoever drives
+  Jimmy), pad 1 Select (CPU driving: WARP_REQ 1 = warp, 2 = Jimmy is not on screen: revive with
+  3 lives if out), then FIND: the closest enemy (class 1, set up (bit 7; enemies waiting in a
+  doorway are $03), not down: 4/7/8, on Jimmy's floor) within SEE px of Jimmy and LEASH px of
+  Billy (closest by |dx|/2 + |dy|) -> AI_TGT.
+  AI_MAIN (bank 3 $BCF1-, free $FF space $BCF1-$BFFF): Billy out: pad 1's bytes are copied to
+  pad 2's. Jimmy out or hidden: no buttons. Jimmy's control mode is forced to A (A+B = jump).
+  A warp request also comes from being $80+ px from Billy for 1.5 s, from 4 jumps that did not
+  get unstuck, or from 5 s on another floor than Billy; it waits until Billy is in state 0.
+  While Jimmy is busy (state != 0) only the held direction is kept (so a climb goes on).
+  Other floor than Billy (LADDER): walk to where Billy got on the ladder (within 2 px, same
+  depth) and hold his direction there. Target (FIGHT): line up in depth (|dy| < 3); the enemy
+  attacking (state $C) and closer than DODGE_X: step away; HIT_MAX-JK_MAX px away, lined up and
+  facing it and Jimmy has 3 hearts ($010C >= 2; no jump kick before): jump kick (A+B towards
+  it, then JK_CD ticks without one); HIT_MIN-HIT_MAX: face it
+  and alternate B and A every ATK_CD + 1 ticks. No target: walk to within FOLLOW_X px of Billy and FOLLOW_Y in
+  depth (no copying Billy's jumps from wherever Jimmy stands: that jumped into the water short
+  of mission 3's bridge; JUMP_POST below copies them from Billy's spot). Holding a direction without moving for 8 ticks presses A+B (jump)
+  to get over the obstacle, except within JK_MAX px of the target (enemies block him). Before
+  Jimmy's 3rd heart ($010C < 2) a_emit drops every A+B: no jumps at all (stuck counts still
+  end in a warp). Jimmy holding an enemy in a headlock (state $B) presses B and A in turn (the
+  game waits for the holder, so doing nothing there soft-locks it).
+  JUMP_POST (bank 1 $BE52, after AI_MAIN; RAM $0170-$017A): copies Billy's gap jumps. A jump
+  of Billy's (only states $C/7 between two free logic frames) that skips a terrain record
+  ($0370 changes by 2 or more, e.g. mission 3's broken bridge: 3 -> 5) and JS_MIN-JS_MAX px
+  sideways marks his take-off spot. While Billy is past it and Jimmy, on his floor, is within
+  JS_MAX px behind it (or up to JS_MIN - 1 px past it, on the edge), Jimmy walks onto the spot
+  (same depth) and jumps the same way. Jump spots are the only jumps allowed before 3 hearts.
+  Moving platforms (mission 3): a player riding one has floor $0368 = 3 and $0370 = the
+  platform. Jimmy then stays where he is (LADDER does nothing), the camera keeps the midpoint
+  (CAM_PICK), and warps and revives wait until Billy stands on a floor other than 3 (WARP), so
+  Jimmy is brought over once Billy reaches solid ground. The fight constants were picked with a bench (Billy invincible and
+  passive, Jimmy's HP lost and damage dealt over 5 states x 8000 frames): v1.0 lost 425 HP and
+  dealt 211; with dodging (DODGE_X $30), jump kicks and attacks every 2 ticks it lost 238 and
+  dealt 260. Keeping away from enemies when low on health, a wider dodge ($3C) or more jump
+  kicks all did worse.
 """
 import os
 import sys
@@ -114,21 +163,32 @@ import zlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools', 'common'))
 from asm6502 import assemble  # noqa: E402
+import ips  # noqa: E402
 
 ROM_SIZE = 262160
 ROM_CRC = 0xC65D1A6E          # Real Double Dragon (U) [v1.0].nes (with iNES header)
+DD_CRC = 0x62AFE166           # Double Dragon (USA).nes (with iNES header)
+RDD_IPS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Real Double Dragon (U) [v1.0].ips')
 
 FIXED_ORG, FIXED_END = 0xFE80, 0xFFFA
 AI_BANK, AI_ORG, AI_END = 3, 0xBCF1, 0xC000
+PRE_BANK, PRE_ORG, PRE_END = 2, 0xBD90, 0xC000
+JUMP_BANK, JUMP_ORG, JUMP_END = 1, 0xBE52, 0xC000
 PD_BANK, PD_ORG, PD_END = 0, 0xBD40, 0xC000
 
 RAM = dict(
     STAGE_SEL=0x0150, AI_ON=0x0151, AI_HELD=0x0152, WARP_REQ=0x0153, AI_LASTX=0x0154,
     AI_LASTY=0x0155, AI_STUCK=0x0156, AI_JUMPS=0x0157, AI_CD=0x0158, AI_FAR=0x0159,
-    AI_ALT=0x015A, AI_TGT=0x015B, BEST=0x015C, OUT=0x015D, P1_LASTZ=0x015E, P1_RISE=0x015F,
+    AI_ALT=0x015A, AI_TGT=0x015B, BEST=0x015C, OUT=0x015D,
     SAFE=0x0140, T_DX=0x0160, T_DXH=0x0161, T_DY=0x0162, T_ADX=0x0163, T_ADY=0x0164,
+    LAD_X=0x0165, LAD_XH=0x0166, LAD_Y=0x0167, LAD_DIR=0x0168, LAD_FROM=0x0169, LAD_ON=0x016A,
+    B_LAYER=0x016B, LAD_T=0x016C,
+    LAD_TICKS=150,
+    CX=0x0170, CXH=0x0171, CY=0x0172, CREC=0x0173, B_BAD=0x0174, JS_X=0x0175, JS_XH=0x0176,
+    JS_Y=0x0177, JS_D=0x0178, T0=0x017A, T1=0x017B, JS_MIN=0x10, JS_NMIN=0xF1, JS_MAX=0x60, JS_NMAX=0xA0, JS_MAX1=0x61,
     SEE=0x70, LEASH=0xB0, HIT_MIN=0x0C, HIT_MAX=0x1C, FOLLOW_X=0x28, FOLLOW_Y=0x08,
     FAR_X=0x80, FAR_TICKS=45, STUCK_TICKS=8, MAX_JUMPS=4,
+    DODGE_X=0x30, JK_MAX=0x2C, JK_CD=12, ATK_CD=1,
     FD32=0xFD32, IRQ_WAIT=13, FB84=0xFB84, EC46=0xEC46, E3B2=0xE3B2, E679=0xE679,
 )
 
@@ -218,10 +278,17 @@ GAMEPAD:    JSR FB84
             STA WARP_REQ
 gp_sel:     LDA $0104
             PHA
+            LDA #PRE_BANK
+            JSR FD32
+            JSR PRE             ; A = 1: the CPU drives Jimmy this tick
+            BEQ gp_back
             LDA #AI_BANK
             JSR FD32
-            JSR PAD2P
-            PLA
+            JSR AI_MAIN
+            LDA #JUMP_BANK
+            JSR FD32
+            JSR JUMP_POST
+gp_back:    PLA
             JMP FD32
 gp_rts:     RTS
 
@@ -244,6 +311,25 @@ PDOWN:      LDA $0104
             JSR PDOWN_B
             PLA
             JMP FD32
+
+; camera: N set = follow one player ($E8AC: Billy, or Jimmy if Billy is out). While the CPU
+; drives Jimmy in a 2 PLAYERS game, always; else the original test (either player out).
+CAM_PICK:   LDA $33
+            BEQ cp_orig         ; attract demo
+            LDA $0527
+            BEQ cp_orig         ; 1 PLAYER
+            LDA AI_ON
+            BEQ cp_orig
+            LDA $4B
+            BPL cp_billy        ; Jimmy hidden (after a fall): Billy
+            LDA $0368           ; on different floors (Billy on a ladder or a moving
+            CMP $0369           ; platform, Jimmy waiting): both, so the screen's edge
+            BNE cp_orig         ; does not push Jimmy off his ledge
+cp_billy:   LDA #$FF
+            RTS
+cp_orig:    LDA $11
+            ORA $12
+            RTS
 
 ; HUD split IRQ: wait for the scanline's horizontal blank before turning rendering off
 IRQ_OFF:    LDX #IRQ_WAIT
@@ -269,52 +355,6 @@ nm_done:    LDA #0
 """
 
 AI_SRC = """
-; every logic frame of a real 2 PLAYERS game: note safe spots, then the CPU partner
-PAD2P:      JSR TRACK
-            LDA AI_ON
-            BEQ p2_rts
-            LDA $48
-            AND #$20            ; paused
-            BNE p2_rts
-            LDA $F5
-            AND #$20            ; pad 1 Select: warp
-            BEQ AI_MAIN
-            EOR $F5
-            STA $F5
-            LDA #1
-            STA WARP_REQ
-            JMP AI_MAIN
-p2_rts:     RTS
-
-; last spot where each player stood free (state 0, set up): where a dead player gets up
-TRACK:      LDX #1
-tr_loop:    LDA $4A,X
-            BPL tr_next
-            LDA $03A8,X
-            BPL tr_next
-            AND #$0F
-            BNE tr_next
-            TXA
-            ASL A
-            ASL A
-            ASL A
-            TAY
-            LDA $5A,X
-            STA SAFE,Y
-            LDA $62,X
-            STA SAFE+1,Y
-            LDA $72,X
-            STA SAFE+2,Y
-            LDA $7A,X
-            STA SAFE+3,Y
-            LDA $8A,X
-            STA SAFE+4,Y
-            LDA $92,X
-            STA SAFE+5,Y
-tr_next:    DEX
-            BPL tr_loop
-            RTS
-
 AI_MAIN:    LDA #0
             STA OUT
             LDA $11
@@ -326,35 +366,40 @@ AI_MAIN:    LDA #0
             STA AI_HELD
             RTS
 a_p1in:     LDA $12
-            BMI a_emit          ; Jimmy is out
+            BMI a_none          ; Jimmy is out
             LDA $4B
-            BPL a_emit          ; not spawned
+            BMI a_in
+a_none:     JMP a_emit          ; out or not spawned: no buttons
+a_in:
             LDA #0
             STA $0120           ; control mode A
-            LDA WARP_REQ
-            BEQ a_nowarp
-            JSR WARP
-a_nowarp:   LDA $03A9
+            LDA $03A9
             AND #$0F
             BEQ a_free
-            LDA AI_HELD         ; busy: keep the direction only
+            CMP #$0B            ; holding an enemy (headlock): knee / throw, or the game waits
+            BNE a_busy
+            INC AI_ALT
+            LDA AI_ALT
+            AND #1
+            TAY
+            LDA ATKBTN,Y
+            STA OUT
+            JMP a_emit
+a_busy:     LDA AI_HELD         ; busy: keep the direction only
             AND #$0F
             STA OUT
             JMP a_emit
-a_free:     LDA #0              ; Billy taking off? (height $92:$8A positive and rising)
-            STA P1_RISE
-            LDA $92
-            BNE a_z
-            LDA $8A
-            SEC
-            SBC P1_LASTZ
-            BMI a_z
-            CMP #2
-            BCC a_z
-            INC P1_RISE
-a_z:        LDA $8A
-            STA P1_LASTZ
-            LDX #0              ; distance to Billy
+a_free:     LDA $0369           ; on another floor than Billy (ladders): go his way
+            CMP $0368
+            BEQ a_samefl
+            JSR LADDER
+            JMP a_emit
+a_samefl:   LDA #0
+            STA LAD_T
+            LDA AI_CD
+            BEQ a_cd0
+            DEC AI_CD
+a_cd0:      LDX #0              ; distance to Billy
             JSR DXDY
             LDA T_ADX
             CMP #FAR_X
@@ -367,14 +412,28 @@ a_z:        LDA $8A
             STA WARP_REQ
 a_near:     LDA #0
             STA AI_FAR
-a_leash:    JSR FIND
-            LDX AI_TGT
+a_leash:    LDX AI_TGT          ; FIND ran in PRE (bank 2)
             BMI a_follow
             JSR FIGHT
-            JMP a_stuck
+            LDA T_ADX           ; next to the enemy, bodies block: no stuck jumps
+            CMP #JK_MAX
+            BCS a_stuck
+            LDA #0
+            STA AI_STUCK
+            BEQ a_emit
 a_follow:   JSR FOLLOW
 a_stuck:    JSR STUCK
-a_emit:     LDA OUT
+a_emit:     LDA $010C           ; no jumping at all before the 3rd heart (level 2)
+            CMP #2
+            BCS a_out
+            LDA OUT
+            AND #$C0
+            CMP #$C0
+            BNE a_out
+            LDA OUT
+            AND #$3F
+            STA OUT
+a_out:      LDA OUT
             STA $F8
             LDA AI_HELD
             EOR #$FF
@@ -420,66 +479,44 @@ dx_dy:      LDA $72,X
 dy_pos:     STA T_ADY
             RTS
 
-; closest enemy that is up, within SEE of Jimmy and LEASH of Billy -> AI_TGT ($FF none)
-FIND:       LDA #$FF
-            STA AI_TGT
-            STA BEST
-            LDX #2
-f_loop:     LDA $4A,X
-            AND #$E0
-            CMP #$A0            ; active enemy
-            BNE f_next
-            LDA $03A8,X
-            BPL f_next          ; not set up yet (e.g. waiting inside a doorway, state $03)
-            AND #$0F
-            CMP #4
-            BEQ f_next
-            CMP #7
-            BEQ f_next
-            CMP #8
-            BEQ f_next
-            LDA $5A,X           ; |enemy - Billy| < LEASH
-            SEC
-            SBC $5A
-            TAY
-            LDA $62,X
-            SBC $62
-            BEQ f_lpos
-            CMP #$FF
-            BNE f_next
-            TYA
-            CMP #$100-LEASH
-            BCC f_next
-            BCS f_lok
-f_lpos:     TYA
-            CMP #LEASH
-            BCS f_next
-f_lok:      JSR DXDY
-            LDA T_ADX
-            CMP #SEE
-            BCS f_next
-            LSR A
-            CLC
-            ADC T_ADY
-            BCS f_next
-            CMP BEST
-            BCS f_next
-            STA BEST
-            STX AI_TGT
-f_next:     INX
-            CPX #8
-            BNE f_loop
-            RTS
-
 FIGHT:      JSR DXDY
             LDA T_ADY
             CMP #3
             BCC fi_h
             JSR VERT
-fi_h:       LDA T_ADX
+fi_h:       LDA $03A8,X         ; the enemy is attacking: keep out of its reach
+            AND #$0F
+            CMP #$0C
+            BNE fi_dist
+            LDA T_ADX
+            CMP #DODGE_X
+            BCS fi_rts
+            JMP AWAY
+fi_dist:    LDA T_ADX
             CMP #HIT_MAX
             BCC fi_inx
-            JMP TOWARD          ; too far: walk up to it
+            CMP #JK_MAX         ; a bit further, lined up and facing it: jump kick
+            BCS fi_walk
+            LDA T_ADY
+            CMP #3
+            BCS fi_walk
+            LDA T_DXH
+            EOR $CB
+            AND #$80
+            BNE fi_walk
+            LDA AI_CD
+            BNE fi_walk
+            LDA $010C           ; the jump kick comes with the 3rd heart (level 2)
+            CMP #2
+            BCC fi_walk
+            LDA #JK_CD
+            STA AI_CD
+            JSR TOWARD
+            LDA OUT
+            ORA #$C0
+            STA OUT
+            RTS
+fi_walk:    JMP TOWARD          ; too far: walk up to it
 fi_inx:     CMP #HIT_MIN
             BCS fi_range
             LDA T_ADY
@@ -498,9 +535,8 @@ fi_range:   LDA T_ADY
             JMP TOWARD          ; turn round
 fi_atk:     LDA AI_CD
             BEQ fi_hit
-            DEC AI_CD
 fi_rts:     RTS
-fi_hit:     LDA #3
+fi_hit:     LDA #ATK_CD
             STA AI_CD
             INC AI_ALT
             LDA AI_ALT
@@ -514,20 +550,7 @@ ATKBTN:     .db $40, $80
 
 FOLLOW:     LDX #0
             JSR DXDY
-            LDA P1_RISE         ; Billy jumps (a gap, a ledge): jump after him
-            BEQ fo_x
             LDA T_ADX
-            CMP #$60
-            BCS fo_x
-            LDA T_ADY
-            CMP #$0C
-            BCS fo_x
-            JSR TOWARD
-            LDA OUT
-            ORA #$C0
-            STA OUT
-            RTS
-fo_x:       LDA T_ADX
             CMP #FOLLOW_X
             BCC fo_v
             JSR TOWARD
@@ -601,11 +624,309 @@ st_done:    LDA $5B
             STA AI_LASTY
             RTS
 
-; put Jimmy on Billy's spot (waits until Billy is free, state 0)
-WARP:       LDA $03A8
+;   Billy is on another floor (or on a ladder): walk to where he got on the ladder and
+; press his direction there; climbing (state 2) keeps it held. Warp if it takes too long.
+LADDER:     INC LAD_T
+            LDA LAD_T
+            CMP #LAD_TICKS
+            BCC la_go
+            LDA #1
+            STA WARP_REQ
+            LDA #0
+            STA LAD_T
+            RTS
+la_go:      LDA $0368           ; Billy on a moving platform (floor 3): stay put until
+            CMP #3              ; he stands on solid ground, then the warp brings Jimmy
+            BEQ la_rts
+            LDA LAD_ON
+            BEQ la_rts          ; no ladder seen: wait for the warp
+            LDA $0369
+            CMP LAD_FROM
+            BNE la_rts
+            LDA LAD_X           ; dx = ladder - Jimmy
+            SEC
+            SBC $5B
+            STA T_DX
+            LDA LAD_XH
+            SBC $63
+            STA T_DXH
+            BPL la_pos
+            LDA T_DX
+            EOR #$FF
+            CLC
+            ADC #1
+            JMP la_ax
+la_pos:     LDA T_DX
+la_ax:      CMP #3
+            BCC la_y
+            JSR TOWARD
+la_y:       LDA LAD_Y
+            SEC
+            SBC $73
+            STA T_DY
+            BEQ la_iny
+            JSR VERT
+            RTS
+la_iny:     LDA OUT
+            AND #$03
+            BNE la_rts
+            LDA LAD_DIR         ; on the spot: climb
+            STA OUT
+la_rts:     RTS
+"""
+
+PRE_SRC = """
+; every logic frame of a real 2 PLAYERS game, before the CPU partner: safe spots, Billy's
+; ladders, Select (warp / revive) and pending warps. Returns A = 1 when the CPU drives Jimmy.
+PRE:        JSR TRACK
+            JSR LADTRK
+            LDA $48
+            AND #$20            ; paused
+            BNE pr_no
+            LDA WARP_REQ
+            BEQ pr_ai
+            JSR WARP
+pr_ai:      LDA AI_ON
+            BEQ pr_no
+            LDA $F5
+            AND #$20            ; pad 1 Select: warp Jimmy, or bring him back when he is out
+            BEQ pr_req
+            EOR $F5
+            STA $F5
+            LDA #1
+            LDX $4B
+            BMI pr_set
+            LDA #2
+pr_set:     STA WARP_REQ
+pr_req:     JSR FIND
+            LDA #1
+            RTS
+pr_no:      LDA #0
+            RTS
+
+; closest enemy that is up, within SEE of Jimmy and LEASH of Billy -> AI_TGT ($FF none)
+FIND:       LDA #$FF
+            STA AI_TGT
+            STA BEST
+            LDX #2
+f_loop:     LDA $4A,X
+            AND #$E0
+            CMP #$A0            ; active enemy
+            BNE f_next
+            LDA $03A8,X
+            BPL f_next          ; not set up yet (e.g. waiting inside a doorway, state $03)
             AND #$0F
-            BNE w_rts
+            CMP #4
+            BEQ f_next
+            CMP #7
+            BEQ f_next
+            CMP #8
+            BEQ f_next
+            LDA $0368,X         ; same floor as Jimmy (not on a ladder)
+            CMP $0369
+            BNE f_next
+            LDA $5A,X           ; |enemy - Billy| < LEASH
+            SEC
+            SBC $5A
+            TAY
+            LDA $62,X
+            SBC $62
+            BEQ f_lpos
+            CMP #$FF
+            BNE f_next
+            TYA
+            CMP #$100-LEASH
+            BCC f_next
+            BCS f_lok
+f_lpos:     TYA
+            CMP #LEASH
+            BCS f_next
+f_lok:      JSR DXDY2
+            LDA T_ADX
+            CMP #SEE
+            BCS f_next
+            LSR A
+            CLC
+            ADC T_ADY
+            BCS f_next
+            CMP BEST
+            BCS f_next
+            STA BEST
+            STX AI_TGT
+f_next:     INX
+            CPX #8
+            BNE f_loop
+            RTS
+
+; dx = slot X - Jimmy (T_DX lo, T_DXH hi, T_ADX = |dx| or $FF if >= $80), dy likewise
+DXDY2:       LDA $5A,X
+            SEC
+            SBC $5B
+            STA T_DX
+            LDA $62,X
+            SBC $63
+            STA T_DXH
+            BPL dx_pos2
+            CMP #$FF
+            BNE dx_far2
+            LDA T_DX
+            BPL dx_far2
+            EOR #$FF
+            CLC
+            ADC #1
+            STA T_ADX
+            JMP dx_dy2
+dx_pos2:     BNE dx_far2
+            LDA T_DX
+            BMI dx_far2
+            STA T_ADX
+            JMP dx_dy2
+dx_far2:     LDA #$FF
+            STA T_ADX
+dx_dy2:      LDA $72,X
+            SEC
+            SBC $73
+            STA T_DY
+            BPL dy_pos2
+            EOR #$FF
+            CLC
+            ADC #1
+dy_pos2:     STA T_ADY
+            RTS
+
+; slot X onto the safe spot at SAFE+Y
+PD_PUT:     LDA SAFE,Y
+            STA $5A,X
+            STA $037E,X
+            LDA SAFE+1,Y
+            STA $62,X
+            STA $0386,X
+            LDA SAFE+2,Y
+            STA $72,X
+            LDA SAFE+3,Y
+            STA $7A,X
+            LDA SAFE+4,Y
+            STA $8A,X
+            LDA SAFE+5,Y
+            STA $92,X
+            LDA SAFE+6,Y
+            STA $0368,X
+            LDA SAFE+7,Y
+            STA $0370,X
+            RTS
+
+; last spot where each player stood free (state 0, set up): where a dead player gets up
+TRACK:      LDX #1
+tr_loop:    LDA $4A,X
+            BPL tr_next
+            LDA $03A8,X
+            BPL tr_next
+            AND #$0F
+            BNE tr_next
+            TXA
+            ASL A
+            ASL A
+            ASL A
+            TAY
+            LDA $5A,X
+            STA SAFE,Y
+            LDA $62,X
+            STA SAFE+1,Y
+            LDA $72,X
+            STA SAFE+2,Y
+            LDA $7A,X
+            STA SAFE+3,Y
+            LDA $8A,X
+            STA SAFE+4,Y
+            LDA $92,X
+            STA SAFE+5,Y
+            LDA $0368,X
+            STA SAFE+6,Y
+            LDA $0370,X
+            STA SAFE+7,Y
+tr_next:    DEX
+            BPL tr_loop
+            RTS
+
+; Billy gets on a ladder ($0368 becomes 2): note where, from which floor, and his direction
+LADTRK:     LDA $4A
+            BPL lt_rts
+            LDA $0368
+            CMP #2
+            BNE lt_keep
+            LDA B_LAYER
+            CMP #2
+            BEQ lt_keep
+            STA LAD_FROM
             LDA $5A
+            STA LAD_X
+            LDA $62
+            STA LAD_XH
+            LDA $72
+            STA LAD_Y
+            LDA $F7
+            AND #$0C            ; Up / Down
+            BNE lt_dir
+            LDA #$08
+lt_dir:     STA LAD_DIR
+            LDA #1
+            STA LAD_ON
+lt_keep:    LDA $0368
+            STA B_LAYER
+lt_rts:     RTS
+
+; WARP_REQ 1: put Jimmy on Billy's spot; 2: Jimmy is not on screen (out of lives, or hidden
+; after a fall): bring him back there, with 3 lives if he was out. Waits until Billy stands free
+; (state 0). With Billy out, a hidden Jimmy gets up on his own last safe spot instead.
+WARP:       LDA $11
+            BPL w_b
+            LDA $4B
+            BMI w_jdrop
+            LDA $12
+            BPL w_own
+w_jdrop:    JMP w_drop
+w_own:      JSR W_INIT          ; Billy is out, Jimmy hidden: his own safe spot
+            LDY #8
+            LDX #1
+            JSR PD_PUT
+            JMP w_drop
+w_b:        LDA $4A
+            BPL w_rts0
+            LDA $03A8
+            AND #$0F
+            BNE w_rts0
+            LDA $0368           ; floor 3 = a moving platform: wait for solid ground
+            CMP #3
+            BNE w_solid
+w_rts0:     RTS
+w_solid:    LDA $4B
+            BMI w_put
+            LDA WARP_REQ
+            CMP #2
+            BNE w_jdrop
+            JSR W_INIT
+            JMP w_put
+W_INIT:     LDA $12
+            BPL wi_lives
+            LDA #2              ; was out: 3 lives
+            STA $12
+            LDA #$EC            ; HUD '2'
+            STA $0487
+wi_lives:   LDA #$80            ; set up afresh, full health
+            STA $4B
+            LDA #$40
+            STA $03B5
+            LDA #0
+            STA $9B
+            STA $03A9
+            STA $038F
+            STA $0397
+            STA $B3
+            STA $C3
+            LDA $CA
+            STA $CB
+            RTS
+w_put:      LDA $5A
             STA $5B
             STA $037F
             LDA $62
@@ -619,21 +940,239 @@ WARP:       LDA $03A8
             STA $8B
             LDA $92
             STA $93
-            LDA #0
+            LDA $0368
+            STA $0369
+            LDA $0370
+            STA $0371
+w_drop:     LDA #0
             STA WARP_REQ
             STA AI_STUCK
             STA AI_JUMPS
             STA AI_FAR
+            STA LAD_T
 w_rts:      RTS
+"""
 
+JUMP_SRC = """
+; After AI_MAIN, CPU driving Jimmy. Billy's gap jumps: on each logic frame where Billy is free
+; (state 0) note x, depth and terrain record ($0370); if since the last such frame he was only
+; jumping/landing (states $C, 7) and the record moved by 2 or more (he skipped one: a gap) and x
+; by JS_MIN..JS_MAX, his take-off spot and direction become the jump spot (JS_D 1 right, 2 left,
+; 0 none). While Billy is past it and Jimmy is free, on his floor, within JS_MAX px behind it:
+; walk Jimmy onto the spot (x +-1, same depth) and jump the same way, overriding AI_MAIN's pad.
+JUMP_POST:  JSR JTRACK
+            JMP jt_done
+JTRACK:     LDA $4A
+            BPL jt_rts
+            LDA $03A8
+            AND #$0F
+            BEQ jt_free
+            CMP #$0C
+            BEQ jt_air
+            CMP #$07
+            BEQ jt_air
+            LDA #1
+            STA B_BAD
+jt_rts:     RTS
+jt_air:     LDA B_BAD           ; jumping or landing: a record skipped yet?
+            BNE jt_rts
+            JMP JT_CHK
+jt_free:    LDA B_BAD
+            BNE jt_cand
+            JSR JT_CHK
+            JMP jt_cand
+JT_CHK:     LDA $0370
+            SEC
+            SBC CREC
+            BCS jt_ad
+            EOR #$FF
+            ADC #1
+jt_ad:      CMP #2
+            BCC jt_c_rts
+            LDA $5A             ; |x - CX| within JS_MIN..JS_MAX
+            SEC
+            SBC CX
+            STA T0
+            LDA $62
+            SBC CXH
+            STA T1
+            BPL jt_xp
+            CMP #$FF
+            BNE jt_c_rts
+            LDA T0
+            EOR #$FF
+            CLC
+            ADC #1
+            LDX #2
+            BNE jt_xc
+jt_xp:      BNE jt_c_rts
+            LDA T0
+            LDX #1
+jt_xc:      CMP #JS_MIN
+            BCC jt_c_rts
+            CMP #JS_MAX
+            BCS jt_c_rts
+            STX JS_D
+            LDA CX
+            STA JS_X
+            LDA CXH
+            STA JS_XH
+            LDA CY
+            STA JS_Y
+jt_c_rts:   RTS
+jt_cand:    LDA $5A
+            STA CX
+            LDA $62
+            STA CXH
+            LDA $72
+            STA CY
+            LDA $0370
+            STA CREC
+            LDA #0
+            STA B_BAD
+            RTS
+jt_done:
+            LDX JS_D
+            BEQ jp_rts
+            LDA $4B
+            BPL jp_rts
+            LDA $03A9
+            AND #$0F
+            BNE jp_rts
+            LDA $0369
+            CMP $0368
+            BNE jp_rts
+            LDA $5A             ; b = Billy - spot
+            SEC
+            SBC JS_X
+            STA T0
+            LDA $62
+            SBC JS_XH
+            STA T1
+            CPX #2
+            BEQ jb_l
+            LDA T1              ; right: b >= $10 go, b < -$10 off, else wait
+            BPL jb_rp
+            CMP #$FF
+            BNE jp_off
+            LDA T0
+            CMP #$F0
+            BCC jp_off
+jp_rts:     RTS
+jp_off:     LDA #0
+            STA JS_D
+            RTS
+jb_rp:      BNE jj
+            LDA T0
+            CMP #$10
+            BCC jp_rts
+            BCS jj
+jb_l:       LDA T1              ; left: b <= -$10 go, b > $10 off, else wait
+            BMI jb_ln
+            BNE jp_off
+            LDA T0
+            CMP #$11
+            BCS jp_off
+            RTS
+jb_ln:      CMP #$FF
+            BNE jj
+            LDA T0
+            CMP #$F1
+            BCS jp_rts
+jj:         LDA #0
+            STA OUT
+            LDA $5B             ; j = Jimmy - spot
+            SEC
+            SBC JS_X
+            STA T0
+            LDA $63
+            SBC JS_XH
+            STA T1
+            CPX #2
+            BEQ jj_l
+            LDA T1              ; right: -JS_MAX <= j <= 1
+            BEQ jj_r0
+            CMP #$FF
+            BNE jj_rts
+            LDA T0
+            CMP #JS_NMAX
+            BCC jj_rts
+            CMP #$FF
+            BEQ jj_v
+            LDA #$01
+            STA OUT
+            BNE jj_v
+jj_r0:      LDA T0
+            CMP #JS_MIN
+            BCS jj_rts
+            BCC jj_v
+jj_rts:     RTS
+jj_l:       LDA T1              ; left: 1 - JS_MIN <= j <= JS_MAX
+            BEQ jj_l0
+            CMP #$FF
+            BNE jj_rts
+            LDA T0
+            CMP #JS_NMIN
+            BCC jj_rts
+            BCS jj_v
+jj_l0:      LDA T0
+            CMP #JS_MAX1
+            BCS jj_rts
+            CMP #2
+            BCC jj_v
+            LDA #$02
+            STA OUT
+jj_v:       LDA JS_Y
+            SEC
+            SBC $73
+            BEQ jj_at
+            BMI jj_dn
+            LDA #$08
+            BNE jj_vs
+jj_dn:      LDA #$04
+jj_vs:      ORA OUT
+            STA OUT
+            JMP jp_emit
+jj_at:      LDA OUT
+            BNE jp_emit
+            TXA                 ; on the spot: jump (A+B) the way Billy did
+            ORA #$C0
+            STA OUT
+jp_emit:    LDA OUT
+            STA $F8
+            LDA AI_HELD
+            EOR #$FF
+            AND OUT
+            STA $F6
+            LDA OUT
+            STA AI_HELD
+            RTS
 """
 
 PD_SRC = """
 ; a player is done dying (X). In 2 PLAYERS with the partner up and alive: take a life and
 ; respawn on the partner, or drop out when none are left; no area restart. Else the original.
 PDOWN_B:    LDA $0527
-            BEQ pd_orig         ; 1 PLAYER: unchanged
-            TXA
+            BNE pd_2p
+            JMP pd_orig         ; 1 PLAYER: unchanged
+pd_2p:      CPX #1
+            BNE pd_norm
+            LDA AI_ON           ; the CPU's Jimmy fell (HP left: a pit, water, a conveyor):
+            BEQ pd_norm         ; no life lost, he gets up on Billy's safe spot
+            LDA $11
+            BMI pd_norm
+            LDA $4A
+            BPL pd_norm
+            LDA $03B5
+            BEQ pd_norm
+            LDA #0              ; hidden until Billy stands free, then he gets up there
+            STA $4B
+            STA $03A9
+            STA $038F
+            LDA #2
+            STA WARP_REQ
+            RTS
+pd_norm:    TXA
             EOR #1
             TAY
             STY T_DX            ; partner
@@ -685,6 +1224,10 @@ pd_spot:    TYA
             STA $8A,X
             LDA SAFE+5,Y
             STA $92,X
+            LDA SAFE+6,Y
+            STA $0368,X
+            LDA SAFE+7,Y
+            STA $0370,X
             LDA #$40
             STA $03B4,X
             LDA #0
@@ -715,6 +1258,7 @@ HOOKS = [
     (0xE6E1, 'E6 3D A9 00 85 3E', ('JSR', 'NEXT_MISSION'), 3),
     (0xFE2D, 'A9 00 8D 01 20', ('JSR', 'IRQ_OFF'), 2),
     (0xB333, 'A9 80 05 47 85 47 8E A7 03 60', ('JMP', 'PDOWN'), 7, 6),
+    (0xE886, 'A5 11 05 12', ('JSR', 'CAM_PICK'), 1),
     # camera midpoint: 16-bit add then halve (RDD halves the low and high sums separately)
     (0xE88C, 'A5 5A 18 65 5B 6A 85 15 A5 62 18 65 63 6A 85 16',
      'A5 5A 18 65 5B 85 15 A5 62 65 63 6A 85 16 66 15', 0),
@@ -741,11 +1285,18 @@ def apply(rom):
     syms.update(ai_labels)
     pd, pd_labels = assemble(PD_SRC, PD_ORG, syms)
     syms.update(pd_labels)
-    syms['AI_BANK'], syms['PD_BANK'] = AI_BANK, PD_BANK
+    pre, pre_labels = assemble(PRE_SRC, PRE_ORG, syms)
+    syms.update(pre_labels)
+    jump, jump_labels = assemble(JUMP_SRC, JUMP_ORG, syms)
+    syms.update(jump_labels)
+    syms['AI_BANK'], syms['PD_BANK'], syms['PRE_BANK'] = AI_BANK, PD_BANK, PRE_BANK
+    syms['JUMP_BANK'] = JUMP_BANK
     fixed, fixed_labels = assemble(FIXED_SRC, FIXED_ORG, syms)
     syms.update(fixed_labels)
     put(rom, bank_off(AI_BANK, AI_ORG), ai, bank_off(AI_BANK, AI_END), 'AI code')
     put(rom, bank_off(PD_BANK, PD_ORG), pd, bank_off(PD_BANK, PD_END), 'death code')
+    put(rom, bank_off(PRE_BANK, PRE_ORG), pre, bank_off(PRE_BANK, PRE_END), 'bank 2 code')
+    put(rom, bank_off(JUMP_BANK, JUMP_ORG), jump, bank_off(JUMP_BANK, JUMP_END), 'bank 1 code')
     put(rom, fixed_off(FIXED_ORG), fixed, fixed_off(FIXED_END), 'fixed-bank code')
     for addr, orig, repl, pad, *bank in HOOKS:
         o = bank_off(bank[0], addr) if bank else fixed_off(addr)
@@ -761,6 +1312,7 @@ def apply(rom):
             new = bytes.fromhex(repl)
         assert len(new) == len(want)
         rom[o:o + len(new)] = new
+    print(f'fixed {len(fixed)}, AI {len(ai)}, bank 2 {len(pre)}, bank 1 {len(jump)}, bank 0 {len(pd)} bytes')
     return syms, (len(fixed), len(ai))
 
 
@@ -769,8 +1321,13 @@ def main():
     dst = sys.argv[2] if len(sys.argv) > 2 else os.path.join(
         os.path.dirname(src) or '.', 'Real Double Dragon (Partner).nes')
     rom = bytearray(open(src, 'rb').read())
+    if zlib.crc32(rom) == DD_CRC:
+        if not os.path.isfile(RDD_IPS):
+            sys.exit(f'Missing {RDD_IPS} (Corpse Grinder\'s Real Double Dragon v1.0 patch).')
+        rom = bytearray(ips.apply(bytes(rom), open(RDD_IPS, 'rb').read()))
     if len(rom) != ROM_SIZE or zlib.crc32(rom) != ROM_CRC:
-        sys.exit(f'Expected Real Double Dragon (U) [v1.0].nes: {ROM_SIZE} bytes, CRC32 {ROM_CRC:08X}.')
+        sys.exit(f'Expected Double Dragon (USA).nes (CRC32 {DD_CRC:08X}) or Real Double Dragon (U) [v1.0].nes '
+                 f'({ROM_SIZE} bytes, CRC32 {ROM_CRC:08X}).')
     syms, (nfixed, nai) = apply(rom)
     open(dst, 'wb').write(rom)
     print(f'{dst}: {nfixed} bytes at ${FIXED_ORG:04X}, {nai} bytes in bank {AI_BANK} at ${AI_ORG:04X}')
