@@ -4,14 +4,17 @@
 
 Each game may have <game>/screenshots/capture.txt: harness commands (see
 tools/common/bizhawk/run.lua) that load a savestate and take `shot NAME` frames.
-Every shot is copied to <game>/screenshots/NAME.png and must be 256x240 (the
-full NES frame). Steps:
+Every shot is copied to <game>/screenshots/NAME.png at the system's size:
+  NES:  256x240, the full frame as the harness takes it.
+  SNES: 512x478 (what romhacking.net expects): the harness's 256x224 frame scaled
+        2x with sharp pixels to 512x448, then smoothly stretched to 478 lines.
+The system comes from the original ROM's extension in the game folder. Steps:
   1. Patched ROM: the original ROM (found by the CRC32 in dist/readme.txt, in the
      game folder, never committed) with dist/*.ips applied, written to the work folder.
   2. Run tools/common/bizhawk/run.sh with capture.txt. The work folder
      release/shot-work/<folder>/ keeps the savestates (`load`/`save` paths are
      relative to it) and a fresh shots/ folder for each run.
-  3. Copy and size-check the shots named in capture.txt.
+  3. Copy, scale (SNES) and size-check the shots named in capture.txt.
 
 Savestates are made once, by the hack-screenshots skill, from the patched ROM.
 release.py calls capture() before it publishes. With no capture.txt, or no
@@ -31,8 +34,38 @@ sys.path.insert(0, str(Path(__file__).parent))
 import ips  # noqa: E402
 
 HARNESS = ROOT / "tools" / "common" / "bizhawk" / "run.sh"
-SIZE = (256, 240)
 ROM_EXTS = {".sfc", ".smc", ".nes", ".gen", ".bin", ".smd"}
+# system: (frame the harness takes, size of the published screenshot)
+SYSTEMS = {
+    "nes": ((256, 240), (256, 240)),
+    "snes": ((256, 224), (512, 478)),
+}
+SYSTEM_OF_EXT = {".nes": "nes", ".sfc": "snes", ".smc": "snes"}
+
+
+def system_of(game_dir):
+    """The game's system, from the extension of the ROMs in its folder (NES if none)."""
+    found = {SYSTEM_OF_EXT[p.suffix.lower()] for p in Path(game_dir).iterdir()
+             if p.suffix.lower() in SYSTEM_OF_EXT}
+    if len(found) > 1:
+        fail(f"{game_dir} holds ROMs of several systems: {sorted(found)}")
+    return found.pop() if found else "nes"
+
+
+def expected_size(game_dir):
+    return SYSTEMS[system_of(game_dir)][1]
+
+
+def to_published(im, system):
+    """The harness frame as the published screenshot (see the module docstring)."""
+    frame, size = SYSTEMS[system]
+    if im.size != frame:
+        return None
+    if frame == size:
+        return im
+    im = im.convert("RGB")
+    sharp = im.resize((frame[0] * 2, frame[1] * 2), Image.NEAREST)
+    return sharp.resize(size, Image.LANCZOS)
 
 
 def fail(msg):
@@ -96,22 +129,29 @@ def capture(game_dir, dist=None):
         src = shots / f"{name}.png"
         if not src.is_file():
             fail(f"harness produced no {name}.png; check the savestates in {work} and the run.log there")
-        with Image.open(src) as im:
-            if im.size != SIZE:
-                fail(f"{name}.png is {im.size[0]}x{im.size[1]}, expected 256x240")
+        system = SYSTEM_OF_EXT.get(orig.suffix.lower(), "nes")
         dst = game_dir / "screenshots" / f"{name}.png"
-        shutil.copyfile(src, dst)
+        with Image.open(src) as im:
+            pub = to_published(im, system)
+            if pub is None:
+                frame = SYSTEMS[system][0]
+                fail(f"{name}.png is {im.size[0]}x{im.size[1]}, expected {frame[0]}x{frame[1]} from the harness")
+            if pub is im:
+                shutil.copyfile(src, dst)
+            else:
+                pub.save(dst, optimize=True)
         out.append(dst)
         print(f"Captured {dst.relative_to(ROOT).as_posix()}")
     return out
 
 
 def check_sizes(game_dir):
-    """Return the screenshots in game_dir/screenshots that are not 256x240."""
+    """Return the screenshots in game_dir/screenshots that are not the system's size."""
     bad = []
+    size = expected_size(game_dir)
     for p in sorted((Path(game_dir) / "screenshots").glob("*.png")):
         with Image.open(p) as im:
-            if im.size != SIZE:
+            if im.size != size:
                 bad.append((p, im.size))
     return bad
 
@@ -123,4 +163,5 @@ if __name__ == "__main__":
     if not capture(game):
         print("Nothing to capture (no screenshots/capture.txt, or no original ROM).")
     for p, size in check_sizes(game):
-        print(f"Warning: {p.relative_to(ROOT).as_posix()} is {size[0]}x{size[1]}, not 256x240")
+        w, h = expected_size(game)
+        print(f"Warning: {p.relative_to(ROOT).as_posix()} is {size[0]}x{size[1]}, not {w}x{h}")

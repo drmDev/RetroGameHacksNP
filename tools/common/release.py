@@ -145,7 +145,8 @@ def main(argv):
                 fail(msg)
             print(f"Warning: {msg}")
     for p, size in screenshots.check_sizes(game_dir):
-        print(f"Warning: {p.relative_to(ROOT).as_posix()} is {size[0]}x{size[1]}, not 256x240")
+        w, h = screenshots.expected_size(game_dir)
+        print(f"Warning: {p.relative_to(ROOT).as_posix()} is {size[0]}x{size[1]}, not {w}x{h}")
 
     # 3. Build the zip.
     out_dir = ROOT / "release"

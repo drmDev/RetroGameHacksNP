@@ -1,0 +1,21 @@
+load menu2.State
+wait 2
+shot title-stage-select
+load speeder0.State
+press Up+Y 90
+wait 2
+press Up+Y 90
+wait 2
+press Up+Y 90
+wait 2
+press Up+Y 90
+wait 2
+press Up+Y 90
+wait 2
+press Up+Y 90
+wait 2
+press Up+Y 90
+wait 2
+press Up+Y 90
+wait 2
+shot landspeeder
