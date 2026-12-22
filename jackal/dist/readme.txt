@@ -3,7 +3,7 @@ Jackal - Wingman
 Never ride alone: the computer drives your second jeep.
 
 WHAT'S CHANGED
-A 2 PLAYERS game now starts with the computer driving the second jeep. It follows you, dodges enemy fire, shoots nearby enemies and picks up prisoners. If it gets stuck behind something, it catches up with you by itself. A friend can take over the second jeep at any time, and hand it back.
+A 2 PLAYERS game now starts with the computer driving the second jeep. It stays with you and charges at every nearby enemy with its machine gun and grenades, driving around walls and other obstacles to reach them. If it gets cut off, it catches up with you by itself. Weapon upgrades you collect after your weapon is fully powered up go to the computer's jeep. A friend can take over the second jeep at any time, and hand it back.
 If the computer's jeep runs out of lives, press Select to bring it back, and it also returns at the start of each stage. The game is over when you run out of lives.
 A stage select has also been added to the title screen, allowing you to start from any of the six stages.
 

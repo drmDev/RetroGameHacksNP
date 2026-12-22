@@ -1,0 +1,6 @@
+load title-stage4.State
+wait 2
+shot title-stage-select
+load c22.State
+wait 2
+shot stage4-cpu-partner

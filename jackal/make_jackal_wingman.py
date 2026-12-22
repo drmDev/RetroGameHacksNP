@@ -59,6 +59,14 @@ AI_THINK lives in bank 0 ($B480-, free $FF space to $BFFF): PADHOOK maps bank 0 
 
 PADHOOK must leave X = 0 and Y = 0 as it found them: $C995 goes on to store pad 1 at $F1,X.
 
+WEAPON OVERFLOW (v1.2). Weapon level $50,X (0-3). It goes up on picking up a flashing prisoner
+($E581: $06A0,X bit 0 -> $E59A, then $33 = min(3, $50 + $51) at $E5A7) and when the 4th, 9th and
+15th prisoner of a player ($60,X, BCD) gets off at the landing zone ($E9C5 -> $E9D1, sound $21);
+a death zeroes it ($ECA3); bonus item $51 sets it to 3 ($E5E0). Both upgrade sites now call
+WPN_UP (fixed bank): with the CPU partner on, an upgrade a jeep at level 3 can't use goes to the
+other jeep if it is driving and below 3 (so jeep 1's extras power up the CPU jeep, and the
+other way round). With two humans, or 1 PLAYER, nothing changes.
+
 STAGE SELECT (1 and 2 players). The stage is $30 (0-5; INC at a stage clear, $C82F, wrapping
 after 6). The title menu (state $18 = 1, handler $C53E) calls the demo countdown $C8B8 every
 frame at $C550 -> STAGE_MENU: pad 1 Left/Right (new presses $F5; on the title pad 2 is merged
@@ -85,59 +93,62 @@ over with a human jeep 2 still in, stage clear (poke $18 = 7, $19 = 0) bringing 
 
 RAM. Persistent: $0100-$010F, the bottom of the stack page (the stack never gets that deep;
 $0110-$0119 are the game's). Nothing in the ROM addresses $0100-$010F and a play session left
-them unwritten. Trail ($07D4-$07DD), STUCK_N and DG_ROT: $07D4-$07DF, after the PPU buffer ($0770 + index $21, at most $07D2
-seen; the high score starts at $07E0; checked unwritten in every stage). Per frame: the game's
+them unwritten. $07D4-$07DF (AI per-think values, CALM_T, WF_PREF, STUCK_N, DG_ROT), after
+the PPU buffer ($0770 + index $21, at most $07D2 seen; the high score starts at $07E0; checked unwritten in every stage). Per frame: the game's
 zero-page scratch $00-$03, $06-$0B, $10-$12, $16, $17 (every routine sets them before use; the
-pad read keeps $04/$05). NOT FREE: object slots $1A-$1F of the $20-wide rows ($05x0): never
-written in play, but a trail kept there made the frame's game logic run into a BRK.
+pad read keeps $04/$05), and $0C-$0F, which PADHOOK saves and restores. NOT FREE: object slots $1A-$1F of the $20-wide rows ($05x0): never
+written in play, but data kept there made the frame's game logic run into a BRK.
 
-AI_THINK (bank 0). TR_SCROLL runs every frame; the rest every other frame (TICK odd: the
-previous buttons, BTN, again), which keeps its cost down: stage 1 scripted play, 5000 frames,
-lagged 250 frames with the CPU partner against 104 with an active scripted pad 2 in the
-original. With jeep 2 not driving ($0531 != 1) or out of lives it presses nothing (so never
-A+B: it doesn't take jeep 1's lives; jeep 1 may still take one of its lives with A+B).
+AI_THINK (bank 0): aggressive and simple (v1.2; v1.1 followed a trail of jeep 1's positions
+and dodged everything, and stayed back). It thinks every other frame (TICK odd: the previous
+buttons, BTN, again). With jeep 2 not driving ($0531 != 1) or out of lives it presses nothing
+(so never A+B: it doesn't take jeep 1's lives; jeep 1 may still take one of its lives with A+B).
+PADHOOK saves $0C-$0F (the AI's terrain scratch) on the stack around the call.
 - WARP: pad 1 Select (TP_REQ), or jeep 2 far from jeep 1 (FAR_DX/FAR_DY px apart, or below
   Y $B0 while jeep 1 waits to scroll) for FAR_TIME think frames: jeep 2 jumps onto jeep 1's
   spot ($56/$58 into $57/$59 and $05B1/$0571, facing $64 into $63/$65) and blinks for WARP_INV
   frames (invincible, $53). Only while jeep 1 is driving.
-- TRAIL: jeep 1's position is pushed (TRX/TRY, up to TR_MAX points, the oldest dropped when
-  full) whenever it is TRAIL_D px from the newest point (or from jeep 2 with none). Jeep 2
-  drives to the oldest point and drops it within REACH_D px, so it goes round walls, trees and
-  water the way jeep 1 did. Within CATCH_D px of jeep 1 the trail is cleared. TR_SCROLL moves
-  the points with the screen: the game scrolls up by INC $58/$59/$44 ($44 wraps $EF -> 0,
-  $E7A2) and back by DEC ($E7C1), sideways by DEC $56/$57 + INC $40 ($E7DA) or the reverse;
-  a jump over 4 px (new stage, AI just switched on) drops the trail.
-- NO TRAIL: SIDE_DX px beside jeep 1 (the side jeep 2 is on, or the other near a screen
-  edge) and FOLLOW_DY px lower, kept between Y Y_MIN and Y_MAX (above Y_MIN jeep 2 would
-  scroll the screen itself; below Y $B0 it would hold jeep 1's scrolling). Jeep 1 out of
-  lives: drive up to Y ALONE_Y (scrolling the screen) on its own. Jeep 1 dying: stay.
-- SCAN of slots 0-$0F: nearest prisoner, the landing zone and the nearest enemy (flags bit 6
-  clear). Machine gun
-  (B, pressed every 4th frame) when an enemy is above within MG_DX px sideways; grenade (A,
-  every 8th frame) when the nearest enemy is within GREN_D px in the facing direction ($65).
-- OVERRIDES: with no trail, the nearest enemy within ATK_D px (and LEASH px of jeep 1): drive
-  at it, and closer than ATK_MIN px stop once facing it (facing only turns while driving); a
-  prisoner within POW_LEASH of jeep 1; the landing zone while it carries prisoners ($55, $5B).
-- STUCK: wanting to move but not moving for STUCK_TIME think frames: drop the trail point
-  and drive sideways (or up/down; the side alternates) for DETOUR_TIME + 8 * STUCK_N think
-  frames. STUCK_N counts detours and clears on progress (target reached, trail point
-  reached, warp); at STUCK_WARP detours jeep 2 warps to jeep 1 (TP_REQ).
-- DODGE (last, overriding steering and detours): every dangerous object (type >= 5, not a
-  prisoner/landing zone/item, flags bit 7 clear) within SCAN_R px is moved along its velocity
-  (Y $05E0.$0600, X $0620.$0640, signed 8.8 px/frame; enemy shots ~1 px/frame, as fast as a
-  jeep) in 4-frame steps up to SIM_STEPS, to its closest approach (Chebyshev). If that is
-  under HIT_SHOT px (flags bit 6: shots) or HIT_BIG px (anything else), the object with the
-  soonest closest approach decides: drive away from the point where it passes, or, head-on
-  (under 4 px), sideways to its line, to the side towards the screen's middle. Not below
-  DODGE_YMAX or past DODGE_XMIN/XMAX. Dodging without moving (a wall) turns the escape
-  direction by DG_ROT each think: 0, +1, -1, +2, -2, ... octants. The old dodge (nearest
-  danger, sideways if mostly above) moved along the path of diagonal shots; most deaths were
-  shots ($36, flags $74) arriving diagonally.
-Tested headless with a Lua driver for jeep 1 (Up + fire, sidestepping when blocked) from the
-start of stage 1: it follows through the scrolling, warps back when cut off, fights (it
-outscored the scripted jeep 1). From the start of each of the 6 stages, 12000 frames with jeep
-1 invincible: 2 lives lost in all (20 with the old dodge); 48 warps in all, half of them in
-one run where the scripted jeep 1 sat at a closed gate for minutes.
+- HOME (nothing to fight): SIDE_DX px beside jeep 1 (the side jeep 2 is on, or the other near
+  a screen edge) and FOLLOW_DY px lower, kept between Y Y_MIN and Y_MAX (below Y $B0 jeep 2
+  would hold jeep 1's scrolling). Jeep 1 out of lives: up to Y ALONE_Y (scrolling the screen)
+  alone. Jeep 1 dying: stay. Carrying prisoners ($55, not yet at the zone $5B) with the
+  landing zone ($3F) on screen: the landing zone.
+- SCAN of slots 0-$0F: machine gun (B, every 4th frame) when any enemy is above within MG_DX
+  px sideways; the target is the nearest enemy (not a shot: flags bit 6 clear; not a
+  prisoner/item/landing zone) within LEASH px (half a screen) of jeep 1.
+- ATTACK: grenade (A, every 8th frame) when the target is in the facing direction ($65)
+  within GREN_D. Foot soldiers (type < 5) are run over: drive at them. Anything else: drive to
+  GUN_DY px below it (in line for the machine gun and an upward grenade), or, when that would
+  be below Y_MAX, SIDE_OFF px beside it on its row; never above Y_TOP. There, turn to it
+  (facing only turns while driving).
+- NAV (to the target): the game's terrain map, read like its own wheel probes do (TERRAIN, a
+  copy of $E2EF-$E365: pages $0300/$0400 by x + $40, 8 bytes a row of 8 px from $4F, 2 bits
+  per 8 px; 0 open, 1 solid, 2 water/trees, 3 stage 4's tall grass, passable there only).
+  FREE(dir) tests three points LOOK px ahead of the game's own probe points for that direction
+  ($EA5B), and the screen bounds X_LO-X_HI, Y_LO-Y_HI (Y_HI keeps jeep 2 above jeep 1's
+  scrolling line). Drive straight at the target if FREE, else up to 45 degrees off (the side
+  WF_PREF first). Turned 90+ degrees: follow the wall (a "bug" algorithm): each think, try
+  turning back into the wall (-90, -45), then straight on, then away (+45..+135); stop
+  following once the straight way is FREE and the target is nearer than where the wall began
+  (WF_D), or after WF_TIME thinks. Within NEAR_D px but blocked: arrived.
+- GIVE UP (a follow timeout, or STUCK_TIME thinks wanting to move without moving): try the
+  other side next time (WF_PREF); STUCK_WARP of these in a row: stop chasing enemies for
+  CALM_TIME thinks (one behind a wall), or, already on the way back, warp to jeep 1 unless
+  within CATCH_D px of it.
+- DODGE (bare minimum, last, overriding the steering): enemy shots (flags bit 6) within
+  SCAN_R px, anything else dangerous only within CLOSE_R px (soldiers, prisoners, items and
+  contact-free objects never). Each is moved along its velocity (Y $05E0.$0600, X
+  $0620.$0640, signed 8.8 px/frame) in 4-frame steps up to SIM_STEPS to its closest approach
+  (Chebyshev). Under HIT_SHOT px (shots) or HIT_BIG px (others) the soonest decides: drive
+  away from the point where it passes, or, head-on (under 4 px), sideways to its line, towards
+  the screen's middle. Not below DODGE_YMAX or past DODGE_XMIN/XMAX. Dodging without moving (a
+  wall) turns the escape direction by DG_ROT each think: 0, +1, -1, +2, -2, ... octants.
+Tested headless with a Lua driver for jeep 1 (Up + fire, sidestepping when blocked; jeep 1
+invincible) from the start of each of the 6 stages, 12000 frames each: jeep 2 lost 1 life in
+all and warped 30 times (v1.1: 0 and 62); it stayed nearer the nearest enemy (mean 75-127 px
+against 89-146) and threw 2-9 times as many grenades. Scores ($07E4 jeep 1, $07E8 jeep 2, BCD)
+depend mostly on how far the scripted jeep 1 gets, so they compare badly between builds.
+The AI costs ~1200-1650 cycles a frame on average, as v1.1 did.
 SPEED-UPS. speedup.py (applied first) makes the sprite builder (bank 1 $8008), the terrain
 lookup ($E323) and a divide ($F411) faster with identical results: less slowdown. It uses
 bank 1 $BC20- and the fixed bank from $FF90 (so FIXED_END here is $FF90).
@@ -158,41 +169,43 @@ FIXED_ORG, FIXED_END = 0xFDD1, speedup.FIXED_ORG   # bank 7, $FF up to speedup.p
 AI_BANK, AI_ORG, AI_END = 0, 0xB480, 0xC000
 
 RAM = dict(
-    # persistent: bottom of the stack page (BTN, DNG_D, HELI_X are per-frame)
+    # persistent: bottom of the stack page (BTN is per-frame, HELI_X/BEST_* per think)
     AI_OFF=0x0100, P2_PREV=0x0101, TP_REQ=0x0102, FAR_T=0x0103, STUCK_T=0x0104,
-    DETOUR=0x0105, DET_PAD=0x0106, HELI_X=0x0107, LASTX=0x0108, LASTY=0x0109, TICK=0x010A,
-    TR_N=0x010B, LAST44=0x010C, LAST40=0x010D, BTN=0x010E, DNG_D=0x010F,
-    # trail of jeep 1: the end of the PPU buffer page (the buffer at $0770 ends by $07D2)
-    TRX=0x07D4, TRY=0x07D9, STUCK_N=0x07DE, DG_ROT=0x07DF,
+    WF_DIR=0x0105, WF_SIDE=0x0106, WF_T=0x0107, LASTX=0x0108, LASTY=0x0109, TICK=0x010A,
+    WF_D=0x010B, BEST_DIR=0x010C, HELI_X=0x010D, BTN=0x010E, BEST_T=0x010F,
+    # the end of the PPU buffer page (the buffer at $0770 ends by $07D2): per think except
+    # CALM_T, WF_PREF, STUCK_N, DG_ROT
+    GOAL=0x07D4, GDIST=0x07D5, CAND=0x07D6, KIDX=0x07D7, FR_N=0x07D8, PX=0x07D9,
+    CALM_T=0x07DA, ALN_T=0x07DB, WF_PREF=0x07DC, ALN_O=0x07DD, STUCK_N=0x07DE, DG_ROT=0x07DF,
     # stage select: the stage (0-5) picked on the title screen
     STAGE_SEL=0x07D3,
     # per-frame: the game's zero-page scratch
-    TX=0x00, TY=0x01, ALN_D=0x02, ALN_X=0x03, POW_D=0x06, POW_X=0x07, POW_Y=0x08,
-    TYP=0x09, ADX=0x10, ADY=0x11, PAD=0x12, ALN_Y=0x16, HELI_Y=0x17,
-    # dodge pass (after the overrides: these were the scan's)
+    TX=0x00, TY=0x01, ALN_D=0x02, ALN_X=0x03, TYP=0x09, T_X=0x0C, T_PG=0x0D, T_R=0x0E,
+    FR_I=0x0F, ADX=0x10, ADY=0x11, PAD=0x12, ALN_Y=0x16, HELI_Y=0x17,
+    # dodge pass (after the steering: these were the scan's)
     SLOT=0x00, SXL=0x02, SXH=0x03, SYL=0x06, SYH=0x07, VXL=0x08, VXH=0x0A, VYL=0x0B,
-    VYH=0x16, DPREV=0x17, BEST_T=0x010F, BEST_DIR=0x0107,
+    VYH=0x16, DPREV=0x17,
 )
 
 GAME = dict(
     PAD2=0x05, STATE=0x18, NPLAY=0x22, MODE=0x1D, BANK=0x27, SETBANK=0xC3B5,
     P1X=0x56, P2X=0x57, P1Y=0x58, P2Y=0x59, LIV1=0x31, LIV2=0x32, INV2=0x53,
     WANT2=0x63, FACE1=0x64, FACE2=0x65, CARRY2=0x55, HELI2=0x5B,
-    SCRX=0x40, SCRY=0x44, STAGE=0x30, PRESS1=0xF5, PAD1=0x04, HELD1=0xF1, PAUSE=0x25, PPUBUF=0x0770, PPUIDX=0x21,
+    SCRX=0x40, SCRY=0x44, MAPROW=0x4F, STAGE=0x30, PRESS1=0xF5, PAD1=0x04, HELD1=0xF1, PAUSE=0x25, PPUBUF=0x0770, PPUIDX=0x21,
     TITLE_TIMER=0xC8B8, TIMER_RESET=0xC9E5, NEW_GAME_INIT=0xC9F9,
-    P1ST=0x0530, P2ST=0x0531, P1XO=0x05B0, P1YO=0x0570, START_LIVES=5, P2XO=0x05B1, P2YO=0x0571,
+    WLEV=0x50, P1ST=0x0530, P2ST=0x0531, P1XO=0x05B0, P1YO=0x0570, START_LIVES=5, P2XO=0x05B1, P2YO=0x0571,
     OTYPE=0x0720, OACT=0x0520, OFLG=0x0730, OX=0x05A0, OY=0x0560, OXL=0x05C0, OYL=0x0580,
     OVYH=0x05E0, OVYL=0x0600, OVXH=0x0620, OVXL=0x0640,
 )
 
 TUNE = dict(
-    FAR_DX=0x70, FAR_DY=0x68, FAR_TIME=75, WARP_INV=0x40,
-    MG_DX=0x0C, GREN_D=0x60,
+    FAR_DX=0x98, FAR_DY=0x90, FAR_TIME=75, WARP_INV=0x40,
+    MG_DX=0x0C, GREN_D=0x60, LEASH=0x80, GUN_DY=0x38, SIDE_OFF=0x40, Y_TOP=0x30,
     SIDE_DX=0x20, FOLLOW_DY=0x10, Y_MIN=0x68, Y_MAX=0xA8, X_MIN=0x28, X_MAX=0xD8,
-    LEASH=0x60, ATK_D=0x60, ATK_MIN=0x30, POW_LEASH=0x70,
-    DZ=4, STUCK_TIME=12, DETOUR_TIME=14, STUCK_WARP=3,
-    SCAN_R=0x48, HIT_SHOT=0x10, HIT_BIG=0x18, SIM_STEPS=9, DODGE_YMAX=0xB0, DODGE_XMIN=0x14, DODGE_XMAX=0xEC,
-    ALONE_Y=0x50, TR_MAX=5, TRAIL_D=0x10, CATCH_D=0x20, REACH_D=0x08,
+    DZ=4, NEAR_D=0x14, CATCH_D=0x30, STUCK_TIME=8, STUCK_WARP=3, WF_TIME=50, LOOK=6,
+    X_LO=0x0C, X_HI=0xF4, Y_LO=0x20, Y_HI=0xB4,
+    SCAN_R=0x30, CLOSE_R=0x20, CALM_TIME=60, HIT_SHOT=0x0E, HIT_BIG=0x18, SIM_STEPS=4, DODGE_YMAX=0xB0, DODGE_XMIN=0x14, DODGE_XMAX=0xEC,
+    ALONE_Y=0x50,
     # "STAGE n" in title background palette 2 (font: dark green, brown shadow; 1 = blue/red,
     # 3 = yellow/grey): both bottom quadrants (row 23) of attribute bytes $23EB-$23ED
     SM_ATTR=2 * 0x50,
@@ -252,8 +265,21 @@ ph_2:
     PHA
     LDY #0
     JSR SETBANK
+    LDX #3                  ; the AI's terrain scratch $0C-$0F: kept for the game
+ph_sv:
+    LDA $0C,X
+    PHA
+    DEX
+    BPL ph_sv
     JSR AI_THINK
     STA PAD2
+    LDX #0
+ph_ld:
+    PLA
+    STA $0C,X
+    INX
+    CPX #4
+    BCC ph_ld
     PLA
     TAY
     JSR SETBANK
@@ -372,12 +398,56 @@ NEW_GAME:
     LDA STAGE_SEL
     STA STAGE
     RTS
+
+; weapon upgrade for player A (flashing prisoner $E59A, 4th/9th/15th prisoner delivered $E9D1):
+; a player already at the top level (3) passes it to the CPU partner's jeep (or the CPU jeep
+; to jeep 1) if that one is driving and not at the top. C clear: someone got it (the callers
+; play the sound / recompute $33). X and Y kept.
+WPN_UP:
+    PHA
+    TXA
+    PHA
+    TYA
+    PHA
+    TSX
+    LDY $0103,X
+    LDA WLEV,Y
+    CMP #3
+    BCC wu_give
+    LDA NPLAY
+    BEQ wu_none
+    LDA AI_OFF
+    BNE wu_none
+    TYA
+    EOR #1
+    TAY
+    LDA LIV1,Y
+    BEQ wu_none
+    LDA P1ST,Y
+    CMP #1
+    BNE wu_none
+    LDA WLEV,Y
+    CMP #3
+    BCS wu_none
+wu_give:
+    ADC #1
+    STA WLEV,Y
+    CLC
+    BCC wu_x
+wu_none:
+    SEC
+wu_x:
+    PLA
+    TAY
+    PLA
+    TAX
+    PLA
+    RTS
 """
 
 AI = """
 AI_THINK:
     INC TICK
-    JSR TR_SCROLL
     LDA TICK                ; think every other frame, hold the buttons between
     LSR A
     BCC ai_think
@@ -396,14 +466,16 @@ ai_idle:
     STA FAR_T
     STA TP_REQ
     STA STUCK_T
-    STA DETOUR
-    STA TR_N
+    STA WF_DIR
     RTS
 
 ai_alive:
     JSR P1_OK
     BCS ai_p1
-    JMP ai_nowarp
+    LDA #0
+    STA TP_REQ
+    STA FAR_T
+    JMP ai_home
 ; ---- warp: Select, or far from jeep 1 for a while
 ai_p1:
     LDA P1X
@@ -435,7 +507,7 @@ ai_near:
     STA FAR_T
 ai_req:
     LDA TP_REQ
-    BEQ ai_trail
+    BEQ ai_home
 ai_warp:
     LDA P1X
     STA P2X
@@ -457,104 +529,14 @@ ai_w1:
     STA FAR_T
     STA TP_REQ
     STA STUCK_T
-    STA DETOUR
-    STA TR_N
+    STA WF_DIR
 
-; ---- jeep 1's trail: push its position every TRAIL_D px, drop it when caught up
-ai_trail:
-    LDX TR_N
-    BEQ tr_ref2
-    LDA TRX-1,X
-    STA TX
-    LDA TRY-1,X
-    STA TY
-    JMP tr_ref
-tr_ref2:
+; ---- with nothing to fight: beside jeep 1, or up the screen alone, or stay
+ai_home:
     LDA P2X
     STA TX
     LDA P2Y
     STA TY
-tr_ref:
-    LDA P1X
-    SEC
-    SBC TX
-    JSR ABS
-    STA ADX
-    LDA P1Y
-    SEC
-    SBC TY
-    JSR ABS
-    STA ADY
-    JSR DIST
-    CMP #TRAIL_D
-    BCC tr_1
-    LDA TR_N
-    CMP #TR_MAX
-    BCC tr_0
-    JSR TR_POP              ; full: forget the oldest
-tr_0:
-    LDX TR_N
-    LDA P1X
-    STA TRX,X
-    LDA P1Y
-    STA TRY,X
-    INC TR_N
-tr_1:
-    LDA P1X
-    SEC
-    SBC P2X
-    JSR ABS
-    STA ADX
-    LDA P1Y
-    SEC
-    SBC P2Y
-    JSR ABS
-    STA ADY
-    JSR DIST
-    CMP #CATCH_D
-    BCS tr_2
-    LDA #0                  ; next to jeep 1: no trail to follow
-    STA TR_N
-tr_2:
-    LDA TR_N                ; reached the oldest point: next one
-    BEQ ai_follow
-    LDA TRX
-    SEC
-    SBC P2X
-    JSR ABS
-    STA ADX
-    LDA TRY
-    SEC
-    SBC P2Y
-    JSR ABS
-    STA ADY
-    JSR DIST
-    CMP #REACH_D
-    BCS ai_follow
-    JSR TR_POP
-    LDA #0                  ; progress
-    STA STUCK_N
-    JMP ai_follow
-ai_nowarp:
-    LDA #0
-    STA TP_REQ
-    STA FAR_T
-    STA TR_N
-
-; ---- where to go: the trail, else beside jeep 1, else stay
-ai_follow:
-    LDA P2X
-    STA TX
-    LDA P2Y
-    STA TY
-    LDA TR_N
-    BEQ ai_side
-    LDA TRX
-    STA TX
-    LDA TRY
-    STA TY
-    JMP ai_scan
-ai_side:
     LDA LIV1                ; jeep 1 out of lives: push on up the screen alone
     BNE ai_side1
     LDA #ALONE_Y
@@ -592,17 +574,14 @@ ai_ty2:
 ai_ty3:
     STA TY
 
-; ---- scan the objects
+; ---- scan the objects: machine gun at anything above, the nearest enemy within LEASH of
+; jeep 1 to go for, the landing zone
 ai_scan:
     LDA #$FF
     STA ALN_D
-    STA POW_D
     LDA #0
     STA HELI_Y
     LDX #$0F
-    BNE sc_loop
-sc_skip:
-    JMP sc_next
 sc_loop:
     LDA OTYPE,X
     AND #$7F
@@ -612,6 +591,26 @@ sc_loop:
     BMI sc_skip
     AND #$7F
     BEQ sc_skip
+    LDA TYP
+    CMP #$3F
+    BEQ sc_heli0
+    CMP #$16                ; prisoners and items: not targets
+    BEQ sc_skip
+    CMP #$44
+    BEQ sc_skip
+    CMP #$50
+    BCC sc_en
+    CMP #$53
+    BCC sc_skip
+sc_en:
+    LDA OFLG,X              ; shots (machine gun passes through): not targets
+    AND #$40
+    BEQ sc_en1
+sc_skip:
+    JMP sc_next
+sc_heli0:
+    JMP sc_heli
+sc_en1:
     LDA OX,X
     SEC
     SBC P2X
@@ -622,37 +621,32 @@ sc_loop:
     SBC P2Y
     JSR ABS
     STA ADY
-    LDA TYP
-    CMP #$16
-    BEQ sc_pow0
-    CMP #$3F
-    BNE sc_nh
-    JMP sc_heli
-sc_pow0:
-    JMP sc_pow
-sc_nh:
-    CMP #$44
-    BEQ sc_skip
-    CMP #$50
-    BCC sc_enemy
-    CMP #$53
-    BCC sc_skip             ; $50-$52: bonus items
-sc_enemy:
-sc_shoot:
-    LDA OFLG,X
-    AND #$40
-    BNE sc_skip
-    LDA OY,X
+    LDA OY,X                ; machine gun: above, within MG_DX sideways
     CMP P2Y
-    BCS sc_align            ; not above: no machine gun
+    BCS sc_lea
     LDA ADX
     CMP #MG_DX
-    BCS sc_align
+    BCS sc_lea
     LDA BTN
     ORA #$40
     STA BTN
-sc_align:
-    JSR DIST                ; nearest enemy to attack
+sc_lea:
+    JSR P1_OK               ; on the leash: within LEASH px of jeep 1
+    BCC sc_near
+    LDA OX,X
+    SEC
+    SBC P1X
+    JSR ABS
+    CMP #LEASH
+    BCS sc_next
+    LDA OY,X
+    SEC
+    SBC P1Y
+    JSR ABS
+    CMP #LEASH
+    BCS sc_next
+sc_near:
+    JSR DIST
     CMP ALN_D
     BCS sc_next
     STA ALN_D
@@ -660,15 +654,8 @@ sc_align:
     STA ALN_X
     LDA OY,X
     STA ALN_Y
-sc_pow:
-    JSR DIST
-    CMP POW_D
-    BCS sc_next
-    STA POW_D
-    LDA OX,X
-    STA POW_X
-    LDA OY,X
-    STA POW_Y
+    LDA TYP
+    STA ALN_T
     JMP sc_next
 sc_heli:
     LDA OX,X
@@ -681,168 +668,138 @@ sc_next:
     BMI sc_done
     JMP sc_loop
 sc_done:
-    LDA ALN_D               ; grenade: the nearest enemy, if facing it
-    CMP #GREN_D
-    BCS sc_ng
-    LDA ALN_X
-    SEC
-    SBC P2X
-    JSR ABS
-    STA ADX
-    LDA ALN_Y
-    SEC
-    SBC P2Y
-    JSR ABS
-    STA ADY
-    LDA ALN_X
-    LDY ALN_Y
-    JSR OCTANT
-    CMP FACE2
-    BNE sc_ng
-    LDA BTN
-    ORA #$80
-    STA BTN
-sc_ng:
-
-; ---- overrides: attack the nearest enemy (caught up only), prisoners, landing zone
-    LDA TR_N
-    BNE ov_pow
+    LDA CALM_T              ; gave up on a target: leave them alone for a while
+    BEQ sc_d1
+    DEC CALM_T
+    BNE sc_d2
+sc_d1:
     LDA ALN_D
-    CMP #ATK_D
-    BCS ov_pow
-    JSR P1_OK
-    BCC ov_atk
-    LDA ALN_X
-    SEC
-    SBC P1X
-    JSR ABS
-    CMP #LEASH
-    BCS ov_pow
-    LDA ALN_Y
-    SEC
-    SBC P1Y
-    JSR ABS
-    CMP #LEASH
-    BCS ov_pow
-ov_atk:
-    LDA ALN_D
-    CMP #ATK_MIN
-    BCC ov_close
-ov_go:
-    LDA ALN_X               ; drive at it
-    STA TX
-    LDA ALN_Y
-    STA TY
-    JMP ov_pow
-ov_close:
-    LDA ALN_X               ; close enough: stop once facing it
-    SEC
-    SBC P2X
-    JSR ABS
-    STA ADX
-    LDA ALN_Y
-    SEC
-    SBC P2Y
-    JSR ABS
-    STA ADY
-    LDA ALN_X
-    LDY ALN_Y
-    JSR OCTANT
-    CMP FACE2
-    BNE ov_go
-    LDA P2X
-    STA TX
-    LDA P2Y
-    STA TY
-ov_pow:
-    LDA POW_D
     CMP #$FF
-    BEQ ov_heli
-    JSR P1_OK
-    BCC ov_pow2
-    LDA POW_X
-    SEC
-    SBC P1X
-    JSR ABS
-    CMP #POW_LEASH
-    BCS ov_heli
-    LDA POW_Y
-    SEC
-    SBC P1Y
-    JSR ABS
-    CMP #POW_LEASH
-    BCS ov_heli
-ov_pow2:
-    LDA POW_X
-    STA TX
-    LDA POW_Y
-    STA TY
-ov_heli:
-    LDA HELI_Y
-    BEQ steer
+    BNE tg_enemy
+sc_d2:
+    LDA HELI_Y              ; nothing to fight: the landing zone while carrying prisoners
+    BEQ tg_nav
     LDA CARRY2
-    BEQ steer
+    BEQ tg_nav
     LDA HELI2
-    BNE steer
+    BNE tg_nav
     LDA HELI_X
     STA TX
     LDA HELI_Y
     STA TY
+tg_nav:
+    JSR NAV
+    JMP ai_stuck
 
-; ---- steer towards (TX, TY)
-steer:
-    LDA #0
-    STA PAD
-    LDA TX
+; ---- attack: grenade when facing it within GREN_D; foot soldiers: run them over; the rest:
+; GUN_DY px below it (machine gun, grenades up), or SIDE_OFF px beside it when that is too low
+tg_enemy:
+    LDA ALN_X
     SEC
     SBC P2X
-    BCC st_l
-    CMP #DZ
-    BCC st_y
-    LDA #$01
-    BNE st_x
-st_l:
-    EOR #$FF
-    ADC #1
-    CMP #DZ
-    BCC st_y
-    LDA #$02
-st_x:
-    STA PAD
-st_y:
-    LDA TY
+    JSR ABS
+    STA ADX
+    LDA ALN_Y
     SEC
     SBC P2Y
-    BCC st_u
-    CMP #DZ
-    BCC st_stuck
-    LDA #$04
-    BNE st_y2
-st_u:
-    EOR #$FF
-    ADC #1
-    CMP #DZ
-    BCC st_stuck
-    LDA #$08
-st_y2:
-    ORA PAD
+    JSR ABS
+    STA ADY
+    LDA ALN_X
+    LDY ALN_Y
+    JSR OCTANT
+    STA ALN_O
+    CMP FACE2
+    BNE tg_0
+    LDA ALN_D
+    CMP #GREN_D
+    BCS tg_0
+    LDA BTN
+    ORA #$80
+    STA BTN
+tg_0:
+    LDA ALN_X
+    STA TX
+    LDA ALN_Y
+    STA TY
+    LDA ALN_T
+    CMP #5
+    BCC tg_go               ; foot soldier: at it
+    LDA ALN_Y
+    CLC
+    ADC #GUN_DY
+    BCS tg_side
+    CMP #Y_MAX
+    BCS tg_side
+    STA TY
+    BCC tg_top
+tg_side:
+    LDA ALN_Y               ; same row (not below Y_MAX), on jeep 2's side if there is room
+    CMP #Y_MAX
+    BCC tg_s0
+    LDA #Y_MAX
+tg_s0:
+    STA TY
+    LDA P2X
+    CMP ALN_X
+    BCC tg_sl
+tg_sr:
+    LDA ALN_X
+    CLC
+    ADC #SIDE_OFF
+    BCS tg_sl2
+    CMP #X_MAX
+    BCS tg_sl2
+    STA TX
+    BCC tg_top
+tg_sl:
+    LDA ALN_X
+    SEC
+    SBC #SIDE_OFF
+    BCC tg_sr2
+    CMP #X_MIN
+    BCC tg_sr2
+    STA TX
+    BCS tg_top
+tg_sr2:
+    LDA ALN_X               ; no room on the left either: the right, clamped
+    CLC
+    ADC #SIDE_OFF
+    BCC tg_s1
+    LDA #X_MAX
+tg_s1:
+    STA TX
+    BCS tg_top
+    BCC tg_top
+tg_sl2:
+    LDA ALN_X               ; no room on the right: the left, clamped
+    SEC
+    SBC #SIDE_OFF
+    BCS tg_s2
+    LDA #X_MIN
+tg_s2:
+    STA TX
+tg_top:
+    LDA TY
+    CMP #Y_TOP
+    BCS tg_go
+    LDA #Y_TOP
+    STA TY
+tg_go:
+    JSR NAV
+    LDA PAD                 ; there and not facing it: turn to it
+    BNE ai_stuck
+    LDA ALN_O
+    BEQ ai_stuck
+    CMP FACE2
+    BEQ ai_stuck
+    TAY
+    LDA dir_pad,Y
     STA PAD
 
-; ---- stuck against something: skip a trail point, detour sideways (alternating sides,
-; longer each time); after STUCK_WARP detours without getting anywhere, warp to jeep 1
-st_stuck:
-    LDA DETOUR
-    BEQ st_s0
-    DEC DETOUR
-    LDA DET_PAD
-    STA PAD
-    JMP st_last
-st_s0:
+; ---- wanting to move but not moving for STUCK_TIME thinks: give up (as a follow timeout)
+ai_stuck:
     LDA PAD
-    BNE st_s0b
-    STA STUCK_N             ; arrived: progress
     BEQ st_moved
-st_s0b:
     LDA P2X
     CMP LASTX
     BNE st_moved
@@ -853,42 +810,7 @@ st_s0b:
     LDA STUCK_T
     CMP #STUCK_TIME
     BCC st_last
-    LDA TR_N
-    BEQ st_s1
-    JSR TR_POP
-st_s1:
-    INC STUCK_N
-    LDA STUCK_N
-    CMP #STUCK_WARP
-    BCC st_s1b
-    JSR P1_OK
-    BCC st_s1b
-    LDA #1                  ; still stuck: warp on the next think
-    STA TP_REQ
-st_s1b:
-    LDA STUCK_N
-    AND #$07
-    ASL A
-    ASL A
-    ASL A
-    ADC #DETOUR_TIME
-    STA DETOUR
-    LDA PAD
-    AND #$0C
-    BEQ st_s2
-    LDA STUCK_N             ; blocked going up/down: left or right, alternating
-    AND #1
-    CLC
-    ADC #1
-    BNE st_s3
-st_s2:
-    LDA STUCK_N             ; blocked going sideways: up or down, alternating
-    AND #1
-    TAY
-    LDA updown,Y
-st_s3:
-    STA DET_PAD
-    STA PAD
+    JSR GIVE_UP
 st_moved:
     LDA #0
     STA STUCK_T
@@ -899,14 +821,7 @@ st_last:
     LDA P2Y
     STA LASTY
 
-; ---- dodge: for each dangerous object near jeep 2, follow its velocity ($05E0/$0600 Y,
-; $0620/$0640 X, 8.8 px/frame) in 2-frame steps to its closest approach. The one that comes
-; within HIT_SHOT (shots) / HIT_BIG (others) px soonest decides: drive away from the point
-; where it passes (head-on: sideways to its path). Overrides steering, detours and all.
-; Dodging without moving (a wall): DG_ROT turns the escape direction a bit more each think.
-; DODGE runs at st_last, before LASTX/LASTY take the new position.
-
-; ---- buttons
+; ---- buttons: machine gun every 4th frame, grenade every 8th
     LDA TICK
     AND #$03
     BEQ bt_1
@@ -926,8 +841,308 @@ bt_2:
     STA BTN
     RTS
 
-updown:
-    .db $08, $04
+; the way round didn't work: the other side next time; STUCK_WARP of these in a row: warp
+GIVE_UP:
+    LDA #0
+    STA WF_DIR
+    STA STUCK_T
+    LDA WF_PREF
+    EOR #$80
+    STA WF_PREF
+    INC STUCK_N
+    LDA STUCK_N
+    CMP #STUCK_WARP
+    BCC gu_x
+    LDA #0
+    STA STUCK_N
+    LDA CALM_T              ; after an enemy: stop chasing for CALM_TIME thinks
+    BNE gu_warp
+    LDA ALN_D
+    CMP #$FF
+    BEQ gu_warp
+    LDA #CALM_TIME
+    STA CALM_T
+    RTS
+gu_warp:
+    JSR P1_OK               ; else (on the way back to jeep 1) warp, unless near it already
+    BCC gu_x
+    LDA P1X
+    SEC
+    SBC P2X
+    JSR ABS
+    CMP #CATCH_D
+    BCS gu_w1
+    LDA P1Y
+    SEC
+    SBC P2Y
+    JSR ABS
+    CMP #CATCH_D
+    BCC gu_x
+gu_w1:
+    LDA #1
+    STA TP_REQ
+gu_x:
+    RTS
+
+; ---- PAD = the way to (TX, TY) (0 there). Straight at it when the way is clear, else up to
+; 45 degrees off; turned 90 or more by walls: follow the wall (keep turning back towards it)
+; until the way to the target is clear and it is nearer than where the wall began, or
+; WF_TIME thinks.
+NAV:
+    LDA #0
+    STA PAD
+    LDA TX
+    SEC
+    SBC P2X
+    JSR ABS
+    STA ADX
+    LDA TY
+    SEC
+    SBC P2Y
+    JSR ABS
+    STA ADY
+    CMP #DZ
+    BCS nv_go
+    LDA ADX
+    CMP #DZ
+    BCS nv_go
+    LDA #0                  ; there
+    STA WF_DIR
+    STA STUCK_N
+    RTS
+nv_go:
+    JSR DIST
+    STA GDIST
+    LDA TX
+    LDY TY
+    JSR OCTANT
+    STA GOAL
+    LDA GDIST               ; nearly there but blocked: there is near enough
+    CMP #NEAR_D
+    BCS nv_go1
+    LDA GOAL
+    JSR FREE
+    BCC nv_go1
+    LDA #0
+    STA WF_DIR
+    STA STUCK_N
+    RTS
+nv_go1:
+    LDA WF_DIR
+    BEQ nv_free
+    DEC WF_T
+    BNE nv_wf
+    JSR GIVE_UP
+    JMP nv_free
+nv_wf:
+    LDA GDIST
+    CMP WF_D
+    BCS nv_hug
+    LDA GOAL
+    JSR FREE
+    BCS nv_hug
+    LDA #0                  ; past it
+    STA WF_DIR
+    STA STUCK_N
+    LDA GOAL
+    JMP nv_pad
+nv_hug:
+    LDA #0
+    STA KIDX
+nv_h1:
+    LDY KIDX
+    LDA hug_k,Y
+    LDX WF_SIDE
+    JSR KTURN
+    CLC
+    ADC WF_DIR
+    JSR WRAP8
+    STA CAND
+    JSR FREE
+    BCC nv_h2
+    INC KIDX
+    LDA KIDX
+    CMP #6
+    BCC nv_h1
+    LDA WF_DIR              ; boxed in: push on (the stuck check takes over)
+    JMP nv_pad
+nv_h2:
+    LDA CAND
+    STA WF_DIR
+    JMP nv_pad
+nv_free:
+    LDA #0
+    STA KIDX
+nv_f1:
+    LDY KIDX
+    LDA try_k,Y
+    LDX WF_PREF
+    JSR KTURN
+    CLC
+    ADC GOAL
+    JSR WRAP8
+    STA CAND
+    JSR FREE
+    BCC nv_f2
+    INC KIDX
+    LDA KIDX
+    CMP #7
+    BCC nv_f1
+    LDA GOAL                ; all blocked: push on
+    JMP nv_pad
+nv_f2:
+    LDY KIDX
+    CPY #3
+    BCC nv_f3
+    LDA try_s,Y             ; turned 90+ degrees: follow the wall on the turned side
+    EOR WF_PREF
+    STA WF_SIDE
+    LDA CAND
+    STA WF_DIR
+    LDA GDIST
+    STA WF_D
+    LDA #WF_TIME
+    STA WF_T
+nv_f3:
+    LDA CAND
+nv_pad:
+    TAY
+    LDA dir_pad,Y
+    STA PAD
+    RTS
+
+; turns (octants) to try: towards the target first, then the preferred side; signs (bit 7)
+try_k:
+    .db 0, 1, 7, 2, 6, 3, 5
+try_s:
+    .db 0, 0, 0, 0, $80, 0, $80
+; following a wall on the side opposite WF_SIDE: into it first, then away
+hug_k:
+    .db 6, 7, 0, 1, 2, 3
+
+; A = turn A (0-7), negated when X has bit 7 set
+KTURN:
+    CPX #$80
+    BCC kt_x
+    EOR #$FF
+    CLC
+    ADC #9
+    AND #$07
+kt_x:
+    RTS
+
+; A = 1-8 from 1-15 (direction + turn)
+WRAP8:
+    CMP #9
+    BCC w8_x
+    SBC #8
+w8_x:
+    RTS
+
+; C clear if jeep 2 can drive LOOK px further in direction A (1-8): PROBES points ahead
+; (the game's own wheel probes, $EA5B, moved LOOK px on) are open ground (terrain 0; 3 is
+; stage 4's tall grass), on screen and above Y_LOW (jeep 1's scrolling).
+FREE:
+    SEC
+    SBC #1
+    STA FR_I
+    ASL A
+    ADC FR_I
+    ASL A                   ; (dir - 1) * 6
+    TAX
+    LDA #3
+    STA FR_N
+fr_lp:
+    LDA P2X
+    CLC
+    ADC prb,X
+    CMP #X_LO
+    BCC fr_bl
+    CMP #X_HI
+    BCS fr_bl
+    STA PX
+    LDA P2Y
+    CLC
+    ADC prb+1,X
+    CMP #Y_HI
+    BCS fr_bl
+    CMP #Y_LO
+    BCC fr_bl
+    TAY
+    LDA PX
+    JSR TERRAIN
+    BEQ fr_ok
+    CMP #3
+    BNE fr_bl
+    LDA STAGE
+    CMP #3
+    BNE fr_bl
+fr_ok:
+    INX
+    INX
+    DEC FR_N
+    BNE fr_lp
+    CLC
+    RTS
+fr_bl:
+    SEC
+    RTS
+
+; terrain (0-3) under screen point (A, Y), read as the game's $E2EF-$E365 does: map pages
+; $0300/$0400 (x + $40 carries), 8 bytes a row of 8 px from $4F, 2 bits per 8 px, high first
+TERRAIN:
+    CLC
+    ADC SCRX
+    STA T_X
+    LDA #0
+    ROL A
+    STA T_PG
+    LDA SCRY
+    AND #$07
+    STA T_R
+    TYA
+    SEC
+    SBC T_R
+    AND #$F8
+    CLC
+    ADC MAPROW
+    CLC
+    ADC #8
+    STA T_R
+    LDA T_X
+    LSR A
+    LSR A
+    LSR A
+    LSR A
+    LSR A
+    CLC
+    ADC T_R
+    TAY
+    LDA T_PG
+    BNE te_hi
+    LDA $0300,Y
+    JMP te_f
+te_hi:
+    LDA $0400,Y
+te_f:
+    STA T_R
+    LDA T_X
+    AND #$18
+    LSR A
+    LSR A
+    LSR A
+    TAY
+    LDA T_R
+te_sh:
+    CPY #3
+    BCS te_x
+    LSR A
+    LSR A
+    INY
+    BNE te_sh
+te_x:
+    AND #$03
+    RTS
 
 DODGE:
     LDA #$FF
@@ -954,19 +1169,25 @@ dg_1:
     BMI dg_next
     AND #$7F
     BEQ dg_next
-    LDA OFLG,X
+    LDA OFLG,X              ; contact flag (bit 7) clear
     BMI dg_next
+    LDY #SCAN_R             ; enemy shots (bit 6) within SCAN_R px, anything else CLOSE_R
+    AND #$40
+    BNE dg_r
+    LDY #CLOSE_R
+dg_r:
+    STY ADX
     LDA OX,X
     SEC
     SBC P2X
     JSR ABS
-    CMP #SCAN_R
+    CMP ADX
     BCS dg_next
     LDA OY,X
     SEC
     SBC P2Y
     JSR ABS
-    CMP #SCAN_R
+    CMP ADX
     BCS dg_next
     STX SLOT
     JSR DG_SIM
@@ -1195,75 +1416,6 @@ rot_tab:
 dir_pad:
     .db $00, $08, $09, $01, $05, $04, $06, $02, $0A
 
-; Every frame: move the trail with the screen. The game scrolls up by INC $58/$59/$44 ($44
-; wraps $EF -> 0, $E7A2) and back by DEC; sideways by DEC $56/$57 + INC $40 ($E7DA) or the
-; reverse. Anything bigger than 4 px is a new stage or the AI just switched on: drop the trail.
-TR_SCROLL:
-    LDA SCRY
-    SEC
-    SBC LAST44
-    CMP #$11
-    BNE ts_1
-    LDA #1
-ts_1:
-    CMP #$EF
-    BNE ts_2
-    LDA #$FF
-ts_2:
-    STA ADY
-    LDA SCRY
-    STA LAST44
-    LDA LAST40
-    SEC
-    SBC SCRX
-    STA ADX
-    LDA SCRX
-    STA LAST40
-    LDA ADY
-    CLC
-    ADC #4
-    CMP #9
-    BCS ts_drop
-    LDA ADX
-    CLC
-    ADC #4
-    CMP #9
-    BCS ts_drop
-    LDX TR_N
-    BEQ ts_x
-ts_loop:
-    DEX
-    LDA TRX,X
-    CLC
-    ADC ADX
-    STA TRX,X
-    LDA TRY,X
-    CLC
-    ADC ADY
-    STA TRY,X
-    TXA
-    BNE ts_loop
-ts_x:
-    RTS
-ts_drop:
-    LDA #0
-    STA TR_N
-    RTS
-
-; drop the oldest trail point
-TR_POP:
-    LDX #0
-tp_loop:
-    LDA TRX+1,X
-    STA TRX,X
-    LDA TRY+1,X
-    STA TRY,X
-    INX
-    CPX #TR_MAX-1
-    BCC tp_loop
-    DEC TR_N
-    RTS
-
 ; C set if jeep 1 is driving (has lives and state 1)
 P1_OK:
     LDA LIV1
@@ -1373,6 +1525,23 @@ oct_tab:
     .db 8, 7, 6, 1, 0, 5, 2, 3, 4
 """
 
+
+def probes(look):
+    """.db table for FREE: per direction 1-8, three (dx, dy) points: the game's two wheel
+    probes ($EA5B) and the point between them, moved look px on in that direction."""
+    game = [(-4, -8, 4, -8), (0, -6, 6, 0), (8, -4, 8, 4), (6, 0, 0, 6),
+            (-4, 8, 4, 8), (-6, 0, 0, 6), (-8, -4, -8, 4), (-6, 0, 0, -6)]
+    unit = [(0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1)]
+    rows = []
+    for (x1, y1, x2, y2), (ux, uy) in zip(game, unit):
+        k = look if ux == 0 or uy == 0 else (look * 3 + 3) // 4    # diagonals: ~look / sqrt 2
+        pts = [(x1, y1), ((x1 + x2) // 2 + (ux * 3 if ux and uy else 0), (y1 + y2) // 2 + (uy * 3 if ux and uy else 0)), (x2, y2)]
+        rows.append(', '.join(f'${(x + ux * k) & 0xFF:02X}, ${(y + uy * k) & 0xFF:02X}' for x, y in pts))
+    return 'prb:\n' + ''.join(f'    .db {r}\n' for r in rows)
+
+
+AI += probes(TUNE['LOOK'])
+
 # (CPU address, original bytes, new bytes or the name of a routine to JSR to), fixed bank
 PATCHES = [
     (0xC98F, bytes.fromhex('A5 1D 29 04'), 'PADHOOK'),
@@ -1380,6 +1549,10 @@ PATCHES = [
     (0xC6A3, bytes.fromhex('20 F9 C9'), 'NEW_GAME'),
     (0xDCAF, bytes.fromhex('A5 31 18 65 32'), 'GO_CHECK'),
     (0xC82F, bytes.fromhex('E6 30 A5 30'), 'NEXT_STAGE'),
+    # flashing prisoner picked up (Y = player): TYA / JSR WPN_UP, NOPs up to $E5A7 ($33 = levels)
+    (0xE59A, bytes.fromhex('B9 50 00 C9 03 B0 06 18 69 01 99 50 00'), (b'\x98', 'WPN_UP', b'')),
+    # prisoners delivered (X = player): TXA / JSR WPN_UP / BCS $E9DE (no sound) / NOP NOP
+    (0xE9D1, bytes.fromhex('B5 50 C9 03 B0 07 F6 50'), (b'\x8A', 'WPN_UP', b'\xB0\x07')),
 ]
 
 
@@ -1411,8 +1584,12 @@ def apply(rom):
     write(rom, 7, FIXED_ORG, b'\xFF' * len(fixed), fixed)
     for addr, old, new in PATCHES:
         if isinstance(new, str):
-            t = fixed_syms[new]
-            new = bytes([0x20, t & 0xFF, t >> 8]) + b'\xEA' * (len(old) - 3)
+            new = (b'', new, b'')
+        if isinstance(new, tuple):
+            pre, name, post = new
+            t = fixed_syms[name]
+            new = pre + bytes([0x20, t & 0xFF, t >> 8]) + post
+            new += b'\xEA' * (len(old) - len(new))
         write(rom, 7, addr, old, new)
     return {**ai_syms, **fixed_syms}, (len(fixed), len(ai))
 
