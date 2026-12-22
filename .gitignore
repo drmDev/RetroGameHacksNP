@@ -37,3 +37,9 @@ __pycache__/
 
 # Original box/cart scans (source for tools/astyanax/make_art.py; only the edited art is shared)
 /astyanax/orig_art/
+
+# Super Star Wars SA-1 work: traces, profiles, recordings, screenshots (regenerable, local only)
+/ssw-original/prof*/
+/ssw-original/dsh*
+/ssw-original/shot*
+/ssw-original/cmp_*.png

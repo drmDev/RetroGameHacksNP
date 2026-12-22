@@ -1,7 +1,8 @@
 """Minimal 65816 disassembler with REP/SEP flag tracking. LoROM.
-usage: python d65.py rom ADDR(hex snes) count [m x]   (m/x: 1=8bit,0=16bit)"""
+usage: python d65.py rom ADDR(hex snes) count [m x]   (m/x: 1=8bit,0=16bit)
+Importable: T (opcode -> (name, mode)), SZ (operand bytes per mode), FMT."""
 import sys
-ROM = open(sys.argv[1], 'rb').read()
+ROM = b''  # set by __main__ (or by an importer that uses dis())
 def off(a): return ((a >> 16) & 0x7f) * 0x8000 + (a & 0x7fff)
 
 # mode codes: imp, immM, immX, imm8, dp, dpx, dpy, idp, idx, idy, idl, idly, sr, sry,
@@ -78,6 +79,7 @@ def dis(addr, count, m=1, x=1, out=print):
         addr = (addr & 0xff0000) | ((addr + 1 + n) & 0xffff)
 
 if __name__ == '__main__':
+    ROM = open(sys.argv[1], 'rb').read()
     a = int(sys.argv[2], 16); c = int(sys.argv[3])
     m = int(sys.argv[4]) if len(sys.argv) > 4 else 1
     x = int(sys.argv[5]) if len(sys.argv) > 5 else 1

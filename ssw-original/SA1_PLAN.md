@@ -1,0 +1,181 @@
+# Super Star Wars SA-1 port: plan and status
+
+Goal: the game logic runs on the SA-1 (10.74 MHz); the S-CPU keeps the NMI (PPU, DMA, pads,
+sound). Build script: `make_ssw_sa1.py`. Tools: `tools/ssw/` (profile, trace).
+
+## Facts measured (attract demos, BizHawk bsnes)
+
+- Lag is CPU-bound: 15.9% of gameplay vblanks get no new game frame; NMI uses ~6% of a frame.
+  Logic 2x faster -> ~3% lag, 3x -> ~0.5%. Landspeeder runs at ~30 fps throughout.
+- Code executed: banks $80, $81, $82, $9F (17.6k instruction addresses in 11 demos).
+- D is always $0000, DB is $80 (some routines $7E, a few $00), never emulation mode.
+- WRAM in use: all of $0000-$1FFF, $7E2000-$7EFFFF (55 KiB), $7F0000-$7FF521 (62 KiB).
+  So the whole 128 KiB of WRAM has to move to BW-RAM.
+- WRAM-touching instruction sites seen: 2904 direct page, 3517 absolute, 147 long,
+  724 through pointers (mostly `LDA/STA [dp],Y` long pointers), 13 block moves.
+- NMI VRAM DMA queue (`$00DD48`...) takes sources in banks $7E/$7F/$99; HDMA tables in $7E29xx;
+  OAM DMA from $00:0124. No WRAM port ($2180) use.
+- BizHawk 2.9.1 (bsnes) crashes on an SA-1 register / I-RAM write in the first ~1000 cycles
+  after power-on: the boot code waits first.
+- Savestates cannot be loaded across ROMs (crash): each build needs its own title.State.
+
+## Address mapping (milestone 2)
+
+One uniform rule keeps indexed accesses from crossing region seams:
+
+| original | new | how it is reached |
+|---|---|---|
+| `$7E:0000-$FFFF` (and its mirror `$00-$3F/$80-$BF:0000-1FFF`) | BW-RAM `$40:0000-$FFFF` | low part also at `$6000-$7FFF` in system banks (BMAP/BMAPS block 0) |
+| `$7F:0000-$FFFF` | BW-RAM `$41:0000-$FFFF` | long only |
+
+Rewrites:
+- `TCD`/`PLD` sites: D = $6000 (direct page = BW-RAM $40:0000). Later: hot direct page and
+  variables to I-RAM ($3000) for speed.
+- absolute operand < $2000 with DB a system bank: +$6000.
+- code setting DB = $7E/$7F: $40/$41 (absolute operands then stay as they are).
+- long operands: bank $7E -> $40, $7F -> $41; system bank + addr < $2000 -> $40:addr.
+- pointers: wherever a pointer to WRAM is built (immediates, ROM tables), same rule.
+- DMA/HDMA sources: bank $7E/$7F -> $40/$41 where the NMI writes $43x4/$43x7; OAM $00:0124 -> $40:0124.
+- MVN/MVP bank operands; X/Y addresses when they are WRAM-low under a system bank.
+- The S-CPU stack stays in WRAM ($1FFF); the SA-1 gets its own stack (milestone 3).
+
+## Milestones
+
+1. **SA-1 shell** (done): SA-1 board header, Super MMC banks set at boot, SA-1 held in reset,
+   2 MiB ROM (block 1 = new code at $20:8000 / $A0:8000). Verified: from power-on, demo 1's RAM
+   matches the original at every 30th game frame (`--fastrom` build; only $0026-$0027 differ).
+   With slow ROM (default) only timing bytes differ (vblank counters, stack, `$0997`).
+2. **RAM relocation, still on the S-CPU.** Code map status (11 demos + 17 min of play,
+   `tools/ssw/trace/codemap.py` on `tools/common/sdis65.py`): 22,845 instructions, 52 KiB of code
+   in banks $80/$81/$82/$9F, no overlapping decodings. 21,481 executed, 177 reached statically,
+   693 after calls whose return was never executed (assumed widths), 494 from jump tables
+   (guessed; entries that collide with real code are dropped). A heuristic scan of the unmapped
+   bytes finds only ~1.7 KiB that still looks like code (largest: $81:DB61, $81:D5B9, $81:D2FD,
+   $9F:B87F). Code reached only through RAM pointers can't be followed statically:
+   `JMP ($004E)` at $8086A8/$808866/$80F1F8 (address tables at $808869, 3-byte entries, and
+   $80F1A2, 4-byte), `JMP ($004B)` at $80C00D (code pointer read from script data via `($51),Y`),
+   and the script dispatch `JMP ($D35B,X)` at $80D425 (bank $9F holds the script data). More
+   play traces close these.
+   RAM-reaching sites in the map: 4346 absolute (WRAM low), 3467 direct page, 543 through pointers,
+   127 long ($7E 88, $7F 32, low 7), 14 indirect jumps via RAM, 13 block moves; DB unknown
+   at none of the absolute sites.
+   Needs:
+   - traces of real play over every stage (`tools/ssw/trace/trace.lua`, interactive mode),
+   - a static recursive disassembler seeded by the traced PCs, propagating M/X/DB,
+   - the rewrite rules above applied by the build script from that map, each original
+     operand checked.
+   Verify: equiv.lua with a layout that reads BW-RAM back as WRAM, every demo + played
+   sections identical to the original.
+3. **Game frame on the SA-1.** S-CPU: NMI + anything touching $21xx/$42xx/$43xx. The SA-1 runs
+   the main loop from $809EEE; frame sync through I-RAM. Every I/O access outside the NMI is
+   queued for the NMI or done by the S-CPU on request (SA-1 -> S-CPU IRQ). Multiply/divide via
+   $4202-$4206 (88 sites) become SA-1 arithmetic ($2250-$2254, signed 16x16: check operands).
+4. **Speed**: hot direct page / object tables to I-RAM, measure with `tools/ssw/profile/`.
+5. **Release**: IPS of the 2 MiB SA-1 ROM, readme; test on emulators (bsnes, Snes9x, Mesen)
+   and an SA-1-capable flash cart.
+
+## Milestone 2 status (done for the code the demos run)
+
+All of WRAM now lives in BW-RAM (`make_ssw_sa1.py` `relocate()`; `--phase-ab` builds the
+intermediate step):
+- Phase AB: WRAM $7E:2000+ -> BW-RAM $40, $7F -> $41: 120 long operands, 62 bank immediates,
+  block-move banks, a ROM bank table ($81BC0A), 7 script-data bank loads through `xbank` stubs.
+- Phase C: WRAM $0000-$1FFF -> BW-RAM $40:0000-$1FFF, seen at $6000-$7FFF in every system bank:
+  4271 absolute operands +$6000 (`sa1_lowram.txt`, made by `tools/ssw/trace/lowsites.py`),
+  D = $6000, stack $7FFF, DMA sources (OAM, palettes, ...) +$6000, MVN within bank $80 keep
+  their bank (MVN leaves DB = destination) with X/Y +$6000, the script's 16-bit pointers to
+  low RAM ($4E) used with DB = $40 (pointer values unchanged). Stubs at $A0:8100.
+- 90 instructions reached only through guessed jump-table entries are not patched (listed at
+  the end of `sa1_lowram.txt`): check them when play reaches them (miss.lua).
+- Checks, all 11 demos from power-on: `miss.lua` PHASE=c finds no access to WRAM left (CPU, DMA,
+  HDMA); screenshots match; equiv (NEUTRAL=1, against the milestone-1 build on the same
+  board) differs in the same few timer bytes as phase AB did.
+- equiv: game state depends on timing (vblanks per game frame: $9F61/$0911, script timers
+  $0C59,X run from the NMI), so builds of different speed never match exactly; NEUTRAL=1
+  removes part of it. Use it as a smoke test; miss.lua is the real check.
+- Play recordings only replay on the ROM they were recorded with (savestates).
+
+## Milestone 3-4 status
+
+- Title stage select (`stage_select`): Left/Right on the title menu, "STAGE n" on the START
+  GAME line, start through the scene dispatcher ($809D4A table) as if the stage before had been
+  cleared (stages 9-13 open with the hero select). Tested for all 15 stages, the option menu
+  round trip and the idle demo with `tools/common/lr` (snes9x core).
+- Title menu bug (cursor stuck on START GAME, option menu settings too): the menus step a
+  setting through a 16-bit pointer (81DF12, LDA/STA ($4E) with DB = $80; 81D91B LDA ($51)),
+  which reached WRAM instead of the relocated RAM. No demo opens a menu, so miss.lua never saw
+  it. Fixed by `JML_STUBS` / `DB_STUBS`; checked with `tools/common/lr` (snes9x core) against
+  the original: same cursor moves and option values. Every other `(dp)` site reads ROM.
+  Separately, BizHawk keeps BW-RAM in `SNES/SaveRAM/<rom>.SaveRAM`, and the warm-reset
+  signature `$0100 = $D342` left there made mode 10 init (80946D) skip the title set-up: BOOT
+  now clears BW-RAM $40/$41.
+- Game frame on the SA-1 for modes 4, 8, 14, 16 (`OFFLOAD`; mode 14's pre-frame too): the
+  S-CPU starts the frame through the I-RAM mailboxes ($3100/$3110), the SA-1 hands I/O routines
+  back (`HOOKS` kind 'rts'/'rtl', `REG_WRITES`). Native SA-1 code for the multiply/divide
+  routines ($80AA9E/$80AAFA/$80AB10/$80AB31, $818A05), the RNG (H counter) and the Mode 7 line
+  table builder ($819AAA). `--selftest` checks each replacement against the original on 400
+  random inputs at boot (read with `tools/ssw/trace/selftest.lua`); all pass.
+- Direct page in I-RAM ($3200, `DP`): page-0 operands need no patch, the page-0 clear, DMA
+  sources and script pointer stubs (`dp_guard`) follow it.
+- Code coverage: the traced map missed code only some stages run (e.g. the object code at
+  $82:A5A8, found when a demo diverged). `codemap.py --probe --sweep` adds 76 validated entries
+  (about 1900 instructions, 470 more low-RAM sites, one more bank load: $81D311). Code reached
+  only through 2-byte pointers in script data and never traced can still be missing: play
+  traces of every stage are the remaining check (`miss.lua` PHASE=dp on a recording).
+- Lag over the 11 demos (`tools/ssw/profile/`, IRAM_DP=1): original 15.9%, now 3.0% (demo 2,
+  Mode 7: 59.8% -> 14.0%; demo 1: 12.6% -> 9.1%; demo 11: 40.6% -> 0.0%). Game logic per frame
+  fell by about a third again with the I-RAM direct page (demo 3: 0.73 -> 0.34 vblanks).
+- Frame cap in the Mode 7 stages (mode 14, `M7_VBLANKS` = 2): the original never ran them faster
+  than 2 vblanks a frame and its movement is per frame, so uncapped they ran twice as fast with an
+  uneven pace. Demo 2: original 748 vblanks for 301 frames, uncapped 350, capped 601 (2 vblanks
+  273 times). Mode 4 (platform stages) needs no cap: it ran at 60 fps when it could. It does not
+  scale movement by frame time: $809EFE only sets a 32-frame "slow" mode (`$090F` < 0, `$0911`)
+  after a frame of >= 400 lines, which changes the player's jump/gravity values (object 0 only).
+  `tools/ssw/trace/pace.lua` (stage 1, 9000 frames of blind play): original 77% of frames in 1
+  vblank, 6.6% in 2; SA-1 99.7% in 1. Slow mode is on about 69% of the time in both builds.
+- Frame caps for the X-wing stage (mode 14 level $14, `M7_VBLANKS_XWING` = 3: original averaged
+  3.9 vblanks a frame, uncapped 2.35) and the trench (mode 16, `TRENCH_VBLANKS` = 2 through
+  `offload_stub`'s cap: original 1.76, uncapped 1.36), both from player reports of "too fast".
+- Coverage of later stages: `tools/ssw/trace/stage_rom.py` makes original copies whose title
+  jumps to stage n; `trace.lua AUTO=n` (blind play, HERO for the hero select) traced all 15.
+  `codemap.py`'s op23 probe tier (native routine pointers after object script op $23) found the
+  X-wing tower kill ($81F916: towers could not be destroyed). BANK_IMM gained the sprite cache's
+  `CMP #$007F` ($81BC4C): stale sprites made stage 12 run its stack away, in every build.
+- I/O inside offloaded frames, all stages (`iotree.lua AUTO` on the stage copies): object
+  scripts reach $8286B8 (window registers), $80EBF2 (end of stage) and $81CB15 (stage 12 section
+  switch, DMA between $4212 polls: the SA-1 hung there); now HOOKS. Mode inits seen under frames
+  come through JMP $809E66, which the S-CPU takes over. RTL_IN[$82] moved to $8286F0 (the
+  $8286B8 hook covers the old one; the build now checks this).
+- Stage 4 boss death froze (play test): an object script calls $81CC30 (section graphics,
+  $4212 poll) directly. The vblank-polling uploads $809B6B and $8194FD and $81CC30 are now
+  HOOKS, so the S-CPU runs them whoever calls. Found with an SA-1 PC sampler (`--sample`, or
+  `prof-stages/fz/mksample.py` to patch a played build so its play-test states still load): the
+  S-CPU's NMI exit sends the SA-1 an NMI whose handler stores PC/stack at I-RAM $31E0.
+- Stage 6 Bantha arena had no ground (play test): the Bantha's AI ($9F:C99D, objdef $82:ED23)
+  was rejected by the probe (5 of its 14 low-RAM operands are variables only it uses; tables'
+  own entries now need half known), so it and the IRQ split handler $00:A1F5 (IRQ table
+  $00:9F95 by `$04E4`, entry 2 never traced) read unrelocated RAM; and the arena set-up
+  $9F:CA49 ends with CLI, which on the SA-1 never enabled the S-CPU's IRQ. Now relocated
+  (+ BANK_IMM $9FC9D6) and HOOKS for $9FCA49/$9FCA40. Found by replaying the play test with
+  mode 4's frames moved back to the S-CPU (`prof-stages/fz/`: offload table byte cleared in the
+  played ROM, so its states load), where miss.lua/iotree.lua can see every access.
+- Stage 13 tractor beam boss missing/garbled and the trench's exhaust port never registering a
+  hit (play test): small object-script natives (op $23) with a single low-RAM operand were
+  rejected by the probe (e.g. $9F:D212 `SBC $0FC9`, $9F:E10A `STA $0A79,X`, $9F:F014 the port
+  test reading `$0FC9`). op $0C/$23 targets whose every low-RAM operand is a known variable are
+  now accepted (12 more sites). Two of them set BG2's tilemap base ($2108) after a section
+  switch: HOOKS $9FD25E and $9FC7F3 run them on the S-CPU. Checked with
+  `prof-stages/fz2/iofrom3.lua` (I/O inside offloaded frames, outside HOOKS and $809E66).
+- Stage 4 Lava Beast fight at ~40 fps (play test): not CPU time but the VRAM upload queue
+  ($8196AB, ring of 4, NMI $8195BB drains 2 a vblank, $8196D7 waits for a vblank when full).
+  The boss adds 4 entries most frames, so every other frame waited. Ring now 8 entries in
+  I-RAM $3580-$35BF, NMI drains up to 4 (`upload_queue()`); the fight measured 99.7% 1-vblank
+  frames (`prof-stages/fz2/pacefeed.lua`, UPQ=1 moves a pending queue of an older build's state).
+- Still on the S-CPU: mode 4's pre-frame ($81B3AE: PPU multiply $80AA54, $4202 at $81AB05),
+  mode 8's $819CCA, the attract/title modes.
+
+## Open questions
+
+- Does any code read ROM through banks $40-$7D or $C0-$FF (BW-RAM / HiROM on SA-1)? Check in traces.
+- 3.58 MHz ROM access for the S-CPU on an SA-1 board: nocash says not allowed; the shell
+  turns MEMSEL off (S-CPU slower until milestone 3 moves the logic).

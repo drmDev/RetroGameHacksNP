@@ -36,7 +36,7 @@ for k, v in pairs(joypad.get()) do if type(v) == "boolean" then BTN[#BTN + 1] = 
 table.sort(BTN)
 local WATCH = {}
 for l in ((readall(DIR .. "/watch.txt") or "") .. "\n"):gmatch("([^\n]*)\n") do
-  local n, a, d = l:gsub("#.*", ""):match("^%s*(%S+)%s+(%x+)%s*(%S*)")
+  local n, a, d = l:gsub("#.*", ""):match("^%s*(%S+)%s+(%x+)%s*(.-)%s*$")
   if n then WATCH[#WATCH + 1] = {n, tonumber(a, 16), d ~= "" and d or MAIN} end
 end
 local info = io.open(DIR .. "/info.txt", "w")

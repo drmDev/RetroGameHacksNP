@@ -1,0 +1,6 @@
+# Makes title.State (title menu, START GAME highlighted) for prof.lua: run.sh <rom> title.txt <workdir>
+wait 1000
+press Start 2
+wait 150
+save title.State
+shot title
