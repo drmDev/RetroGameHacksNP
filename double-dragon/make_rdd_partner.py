@@ -18,7 +18,7 @@ next mission the player who was out comes back with 2 lives. In 2 PLAYERS a deat
 anyone back to the start of the area: the player loses a life and gets up on the partner's
 last safe spot (or on their own when alone), or drops out with no lives left; only the last
 life of the last player standing takes the original path (game over). Choosing mission n
-starts both players with n hearts (level n - 1), so the moves of later missions are there. If Billy is out while the CPU
+starts both players with n hearts (level n - 1; mission 4: 5 hearts), so the moves of later missions are there. If Billy is out while the CPU
 drives Jimmy, pad 1 drives Jimmy until then. The title menu gets "MISSION n" (Left/Right, 1-4).
 
 ROM. MMC3 (mapper 4), 128 KiB PRG, 128 KiB CHR. RDD emulates the original MMC1 layout: the
@@ -41,7 +41,7 @@ RAM (found here; Data Crystal has no RAM map for this game).
       8 lying, $C attacking/jumping; bit 7 = state initialised.
   Players: HP $03B4/$03B5 ($40 full), control mode $011F/$0120 (pad Select toggles it, $A71B
       in bank 6; 0 = mode A).
-  Free RAM used here: $0140-$017A (stack page; the stack never went below $01E2, nothing else
+  Free RAM used here: $0140-$017D (stack page; the stack never went below $01E2, nothing else
       wrote $0125-$01E1 from title to Game Over).
 
 GAME FLOW (fixed bank).
@@ -63,11 +63,18 @@ PATCHES (fixed bank; each checks the original bytes).
   $E259 20 46 EC        -> JSR MENU_DRAW   ("MISSION I".."MISSION IV" at $2B0C, row 24, then
         JMP $EC46). Title font: 'A' = $D0 .. 'Z' = $E9, space 0; the only digits are '1' $EB,
         '2' $EC, '8', '9' (for "1 PLAYER", "1988"), hence Roman numerals.
+  $C282 4C 32 FD        -> JMP CRED_X     (end of the screen loader $C240: A = screen, pointer
+        table bank 2 $8000 via $C20D; stream = 00 hi lo inc-flag, then count/len/bytes groups,
+        00 00 ends). After screen 0 (the title with the credits) it also runs CRED_TXT (bank 2):
+        "AI BY NP" at $2A6E (row 19 cols 14-21, above TRADEWEST) and attribute bytes
+        $2BE3-$2BE5 = $5A $5A $9A (bottom quadrants palette 1, white, except the kanji tiles at row 18
+        cols 22-23; top stays palette 2 for the kanji).
+        The menu clears rows 19+ ($E19D), so the text shows only on the credits title.
   $E734 A9 00 85 3D     -> JSR NEW_GAME / NOP (checkpoint $06AB = STAGE_SEL, $3D = 0 so the intro
         plays in mission 1, AI on, AI state cleared, A = 0 for the following STA $3E). Both
         players' level $010B/$010C (zeroed at $E28A; +1 per 1000 exp at $FA36, max 6; hearts
-        shown = level + 1, more moves unlock with it, e.g. $AD72 needs level 4) = STAGE_SEL, so
-        mission n starts with n hearts.
+        shown = level + 1, more moves unlock with it, e.g. $AD72 needs level 4) = STAGE_SEL (+1 for
+        mission 4), so missions 1-3 start with 1-3 hearts and mission 4 with 5.
   $E4CA 20 84 FB        -> JSR GAMEPAD. In a real 2 PLAYERS game: pad 2 Start toggles AI_ON and
         is removed from $F6 (no pause from pad 2); then bank 3 PAD2P runs TRACK and, with AI_ON and not paused, pad 1 Select is
         removed from $F5 and sets WARP_REQ, and AI_MAIN (bank 3) writes Jimmy's pad: held $F8,
@@ -104,7 +111,10 @@ PATCHES (fixed bank; each checks the original bytes).
         Jimmy). While the CPU drives Jimmy (2 PLAYERS, AI_ON) it follows Billy alone as in
         1 PLAYER when both are on the same floor or Jimmy is hidden: no lag from a trailing
         Jimmy (e.g. mission 2's floors, which only scroll up once the camera reaches their
-        right end). On different floors (Billy on a ladder or mission 3's moving platforms,
+        right end). $E900 A5 11 05 12 -> JSR CAM_PICK / NOP too: the vertical scroll (floors
+        that scroll down/up, e.g. mission 3's cave ledges) averages both players' heights
+        ($0117/$0118) unless one is out ($E949: one player), so a Jimmy left behind held the
+        screen; it now follows Billy the same way. On different floors (Billy on a ladder or mission 3's moving platforms,
         Jimmy waiting) it keeps the midpoint, else the screen's edge pushes Jimmy off his ledge.
   $E6E1 E6 3D A9 00 85 3E -> JSR NEXT_MISSION / NOP x3: INC $3D, in 2 PLAYERS any player with
         negative lives gets 2, then $3E = 0.
@@ -124,28 +134,34 @@ GAME LOGIC OF THE CPU PARTNER (30 Hz from GAMEPAD).
   Jimmy), pad 1 Select (CPU driving: WARP_REQ 1 = warp, 2 = Jimmy is not on screen: revive with
   3 lives if out), then FIND: the closest enemy (class 1, set up (bit 7; enemies waiting in a
   doorway are $03), not down: 4/7/8, on Jimmy's floor) within SEE px of Jimmy and LEASH px of
-  Billy (closest by |dx|/2 + |dy|) -> AI_TGT.
+  Billy, and on screen at least EDGE px from its sides (camera left $DB/$DC: enemies walk in
+  from the sides, and fighting them there kept them out) (closest by |dx|/2 + |dy|) -> AI_TGT.
   AI_MAIN (bank 3 $BCF1-, free $FF space $BCF1-$BFFF): Billy out: pad 1's bytes are copied to
   pad 2's. Jimmy out or hidden: no buttons. Jimmy's control mode is forced to A (A+B = jump).
   A warp request also comes from being $80+ px from Billy for 1.5 s, from 4 jumps that did not
   get unstuck, or from 5 s on another floor than Billy; it waits until Billy is in state 0.
   While Jimmy is busy (state != 0) only the held direction is kept (so a climb goes on).
+  Billy jumped a gap (JS_D) and Jimmy is within EDGE_P px of the screen's trailing side: warp
+  request (a screen change scroll pushes him into the gap). Billy jumping or landing and no
+  target: Jimmy stands still (JUMP_POST takes the gap once Billy has landed).
   Other floor than Billy (LADDER): walk to where Billy got on the ladder (within 2 px, same
   depth) and hold his direction there. Target (FIGHT): line up in depth (|dy| < 3); the enemy
   attacking (state $C) and closer than DODGE_X: step away; HIT_MAX-JK_MAX px away, lined up and
   facing it and Jimmy has 3 hearts ($010C >= 2; no jump kick before): jump kick (A+B towards
-  it, then JK_CD ticks without one); HIT_MIN-HIT_MAX: face it
+  it, on 1 chance tick in JK_MASK+1 (JK_T counts them), then JK_CD ticks without one); HIT_MIN-HIT_MAX: face it
   and alternate B and A every ATK_CD + 1 ticks. No target: walk to within FOLLOW_X px of Billy and FOLLOW_Y in
   depth (no copying Billy's jumps from wherever Jimmy stands: that jumped into the water short
   of mission 3's bridge; JUMP_POST below copies them from Billy's spot). Holding a direction without moving for 8 ticks presses A+B (jump)
   to get over the obstacle, except within JK_MAX px of the target (enemies block him). Before
   Jimmy's 3rd heart ($010C < 2) a_emit drops every A+B: no jumps at all (stuck counts still
-  end in a warp). Jimmy holding an enemy in a headlock (state $B) presses B and A in turn (the
+  end in a warp). Jimmy holding an enemy in a headlock (state $B) or sitting on one (state $3) presses B and A in turn (the
   game waits for the holder, so doing nothing there soft-locks it).
+  MP_POST (bank 5 $BED0, after JUMP_POST; MP_FLAG $017D): Billy rode a moving platform Jimmy is
+  not on, then reached a solid floor: Jimmy stands still and is warped to him.
   JUMP_POST (bank 1 $BE52, after AI_MAIN; RAM $0170-$017A): copies Billy's gap jumps. A jump
-  of Billy's (only states $C/7 between two free logic frames) that skips a terrain record
-  ($0370 changes by 2 or more, e.g. mission 3's broken bridge: 3 -> 5) and JS_MIN-JS_MAX px
-  sideways marks his take-off spot. While Billy is past it and Jimmy, on his floor, is within
+  of Billy's (only states $C/7 between two free logic frames) that lands on another terrain
+  record ($0370: mission 3's broken bridge 3 -> 5, the cave's lava ledges 2 -> 3 -> 4) and
+  JS_MIN-JS_MAX px sideways marks his take-off spot. While Billy is past it and Jimmy, on his floor, is within
   JS_MAX px behind it (or up to JS_MIN - 1 px past it, on the edge), Jimmy walks onto the spot
   (same depth) and jumps the same way. Jump spots are the only jumps allowed before 3 hearts.
   Moving platforms (mission 3): a player riding one has floor $0368 = 3 and $0370 = the
@@ -173,8 +189,10 @@ RDD_IPS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Real Double 
 FIXED_ORG, FIXED_END = 0xFE80, 0xFFFA
 AI_BANK, AI_ORG, AI_END = 3, 0xBCF1, 0xC000
 PRE_BANK, PRE_ORG, PRE_END = 2, 0xBD90, 0xC000
+CRED_PAL = 1   # BG palette of the "AI BY NP" title credit
 JUMP_BANK, JUMP_ORG, JUMP_END = 1, 0xBE52, 0xC000
 PD_BANK, PD_ORG, PD_END = 0, 0xBD40, 0xC000
+MP_BANK, MP_ORG, MP_END = 5, 0xBED0, 0xC000   # bank 5 $BEC4-$BFFF is unused
 
 RAM = dict(
     STAGE_SEL=0x0150, AI_ON=0x0151, AI_HELD=0x0152, WARP_REQ=0x0153, AI_LASTX=0x0154,
@@ -185,10 +203,10 @@ RAM = dict(
     B_LAYER=0x016B, LAD_T=0x016C,
     LAD_TICKS=150,
     CX=0x0170, CXH=0x0171, CY=0x0172, CREC=0x0173, B_BAD=0x0174, JS_X=0x0175, JS_XH=0x0176,
-    JS_Y=0x0177, JS_D=0x0178, T0=0x017A, T1=0x017B, JS_MIN=0x10, JS_NMIN=0xF1, JS_MAX=0x60, JS_NMAX=0xA0, JS_MAX1=0x61,
-    SEE=0x70, LEASH=0xB0, HIT_MIN=0x0C, HIT_MAX=0x1C, FOLLOW_X=0x28, FOLLOW_Y=0x08,
+    JS_Y=0x0177, JS_D=0x0178, JS_LX=0x0179, T0=0x017A, T1=0x017B, JK_T=0x017C, MP_FLAG=0x017D, JS_MIN=0x10, JS_NMIN=0xF1, JS_MAX=0x60, JS_NMAX=0xA0, JS_MAX1=0x61,
+    SEE=0x70, LEASH=0xB0, EDGE=0x28, EDGE_P=0x18, HIT_MIN=0x0C, HIT_MAX=0x1C, FOLLOW_X=0x28, FOLLOW_Y=0x08,
     FAR_X=0x80, FAR_TICKS=45, STUCK_TICKS=8, MAX_JUMPS=4,
-    DODGE_X=0x30, JK_MAX=0x2C, JK_CD=12, ATK_CD=1,
+    DODGE_X=0x30, JK_MAX=0x2C, JK_CD=12, JK_MASK=0x0F, ATK_CD=1,
     FD32=0xFD32, IRQ_WAIT=13, FB84=0xFB84, EC46=0xEC46, E3B2=0xE3B2, E679=0xE679,
 )
 
@@ -245,13 +263,14 @@ ROMAN:      .db $D8, $00, $00, $D8, $D8, $00, $D8, $D8, $D8, $D8, $E5, $00   ; I
 NEW_GAME:   LDA STAGE_SEL
             AND #$03
             STA $06AB           ; checkpoint copy of $3D, restored at the first area start
-            STA $010B           ; level (hearts - 1) of both players = mission - 1
+            CMP #3              ; level (hearts - 1) of both players = mission - 1, but mission 4
+            ADC #0              ; gets level 4 (5 hearts): +1 when A >= 3
+            STA $010B
             STA $010C
-            LDA #0
-            STA $3D             ; the intro still plays in mission 1
             LDA #1
             STA AI_ON
             LDA #0
+            STA $3D             ; the intro still plays in mission 1
             STA WARP_REQ
             STA AI_HELD
             STA AI_STUCK
@@ -288,6 +307,9 @@ gp_sel:     LDA $0104
             LDA #JUMP_BANK
             JSR FD32
             JSR JUMP_POST
+            LDA #MP_BANK
+            JSR FD32
+            JSR MP_POST
 gp_back:    PLA
             JMP FD32
 gp_rts:     RTS
@@ -339,6 +361,20 @@ io_loop:    DEX
             STA $2001
             RTS
 
+; end of the screen loader $C240 (A = 6, bank 2 still mapped): after the title screen (screen 0)
+; run the CRED_TXT stream too, once ($22 then points into it)
+CRED_X:     LDX $16
+            BNE cx_out
+            LDX $22
+            CPX #>CRED_TXT
+            BEQ cx_out
+            LDX #<CRED_TXT
+            STX $21
+            LDX #>CRED_TXT
+            STX $22
+            JMP $C265
+cx_out:     JMP $FD32
+
 NEXT_MISSION: INC $3D
             LDA $0527
             BEQ nm_done
@@ -370,15 +406,36 @@ a_p1in:     LDA $12
             LDA $4B
             BMI a_in
 a_none:     JMP a_emit          ; out or not spawned: no buttons
-a_in:
+a_in:       LDX JS_D            ; Billy jumped a gap and Jimmy is within EDGE_P px of the
+            BEQ a_in2           ; screen's trailing side: a scroll (mission 4's screen change
+            LDA $5B             ; after the first gap freezes him) is pushing him into it, so
+            SEC                 ; warp him to Billy
+            SBC $DB
+            TAY
+            LDA $63
+            SBC $DC
+            BNE a_in2
+            TYA
+            DEX
+            BNE a_epl
+            CMP #EDGE_P
+            BCS a_in2
+            BCC a_ewarp
+a_epl:      CMP #$100-EDGE_P
+            BCC a_in2
+a_ewarp:    LDA #1
+            STA WARP_REQ
+a_in2:
             LDA #0
             STA $0120           ; control mode A
             LDA $03A9
             AND #$0F
             BEQ a_free
-            CMP #$0B            ; holding an enemy (headlock): knee / throw, or the game waits
+            CMP #$0B            ; holding an enemy (headlock, $B) or sitting on one ($3):
+            BEQ a_hold          ; punch / knee / throw, or the game waits for him
+            CMP #$03
             BNE a_busy
-            INC AI_ALT
+a_hold:     INC AI_ALT
             LDA AI_ALT
             AND #1
             TAY
@@ -421,7 +478,13 @@ a_leash:    LDX AI_TGT          ; FIND ran in PRE (bank 2)
             LDA #0
             STA AI_STUCK
             BEQ a_emit
-a_follow:   JSR FOLLOW
+a_follow:   LDA $03A8           ; Billy jumping ($C) or landing (7): wait where he is (he may
+            AND #$0F            ; be jumping a gap; following him walked off mission 4's ledge,
+            CMP #$0C            ; JUMP_POST jumps it once Billy has landed)
+            BEQ a_emit
+            CMP #$07
+            BEQ a_emit
+            JSR FOLLOW
 a_stuck:    JSR STUCK
 a_emit:     LDA $010C           ; no jumping at all before the 3rd heart (level 2)
             CMP #2
@@ -505,6 +568,10 @@ fi_dist:    LDA T_ADX
             AND #$80
             BNE fi_walk
             LDA AI_CD
+            BNE fi_walk
+            INC JK_T            ; only on 1 tick in JK_MASK+1 of these chances (it was too
+            LDA JK_T            ; frequent: walking in through the band gives ~8 of them)
+            AND #JK_MASK
             BNE fi_walk
             LDA $010C           ; the jump kick comes with the 3rd heart (level 2)
             CMP #2
@@ -725,6 +792,18 @@ f_loop:     LDA $4A,X
             LDA $0368,X         ; same floor as Jimmy (not on a ladder)
             CMP $0369
             BNE f_next
+            LDA $5A,X           ; on screen, EDGE px or more from its sides (camera left = $DB/$DC):
+            SEC                 ; enemies walk in from there, fighting them at the edge holds them back
+            SBC $DB
+            TAY
+            LDA $62,X
+            SBC $DC
+            BNE f_next
+            TYA
+            CMP #EDGE
+            BCC f_next
+            CMP #$100-EDGE
+            BCS f_next
             LDA $5A,X           ; |enemy - Billy| < LEASH
             SEC
             SBC $5A
@@ -951,15 +1030,58 @@ w_drop:     LDA #0
             STA AI_FAR
             STA LAD_T
 w_rts:      RTS
+
+; extra nametable stream for the title screen (format of the loader $C240): "AI BY NP" at row 19
+; cols 14-21 ($2A6E, lined up with TRADEWEST; green tiles from CRED_TILES), and attribute bytes $2BE3-$2BE5
+; (bottom quadrants CRED_PAL, except $2BE5's right one: kanji tiles at row 18 cols 22-23) = palette 2 above (kanji), palette CRED_PAL below
+CRED_TXT:   .db $00, $2A, $6E, $00, $01, $08, $7C, $9C, $00, $CD, $E0, $00, $E7, $E9
+            .db $00, $2B, $E3, $00, $01, $03, CRED_ATTR, CRED_ATTR, CRED_ATTR2, $00, $00
+"""
+
+MP_SRC = """
+; After JUMP_POST, CPU driving Jimmy. Billy rode a moving platform (floor 3) that Jimmy is not on:
+; note it; once Billy is off it on a solid floor, warp Jimmy to him (the warp waits for Billy to
+; stand free). Jimmy never tries the lifts (mission 4's are timing jumps; on the same floor as
+; Billy's landing ledge he used to follow him by walking into the gap).
+MP_POST:    LDA $0368
+            CMP #3
+            BNE mp_solid
+            LDA $0369
+            CMP #3
+            BEQ mp_rts
+            LDA #1
+            STA MP_FLAG
+            RTS
+mp_solid:   LDA MP_FLAG         ; 1: Billy just left the platform: request the warp (MP_FLAG 2)
+            BEQ mp_rts          ; 2: until the warp is done (WARP_REQ 0 again) Jimmy stands still
+            CMP #2              ; and no gap jump is copied (JUMP_POST took Billy's jump off
+            BNE mp_req          ; the platform for one and walked Jimmy into the gap)
+            LDA WARP_REQ
+            BNE mp_hold
+            STA MP_FLAG
+            RTS
+mp_req:     LDA #2
+            STA MP_FLAG
+            LDA #1
+            STA WARP_REQ
+mp_hold:    LDA #0
+            STA JS_D
+            STA $F8
+            STA $F6
+            STA AI_HELD
+mp_rts:     RTS
 """
 
 JUMP_SRC = """
 ; After AI_MAIN, CPU driving Jimmy. Billy's gap jumps: on each logic frame where Billy is free
 ; (state 0) note x, depth and terrain record ($0370); if since the last such frame he was only
-; jumping/landing (states $C, 7) and the record moved by 2 or more (he skipped one: a gap) and x
-; by JS_MIN..JS_MAX, his take-off spot and direction become the jump spot (JS_D 1 right, 2 left,
+; jumping/landing (states $C, 7), landed on another record (mission 3: the bridge skips the
+; broken record, the cave's lava ledges are records side by side) and moved JS_MIN..JS_MAX
+; px (walking across a record boundary moves 2 px a frame), his take-off spot and direction become the jump spot (JS_D 1 right, 2 left,
 ; 0 none). While Billy is past it and Jimmy is free, on his floor, within JS_MAX px behind it:
-; walk Jimmy onto the spot (x +-1, same depth) and jump the same way, overriding AI_MAIN's pad.
+; walk Jimmy onto the spot (x +-1, same depth; a tick without x movement walks without the depth
+; direction: mission 4's ledge blocked a diagonal walk, and the screen scroll after Billy's jump
+; then pushed Jimmy into the pit) and jump the same way, overriding AI_MAIN's pad.
 JUMP_POST:  JSR JTRACK
             JMP jt_done
 JTRACK:     LDA $4A
@@ -981,14 +1103,9 @@ jt_free:    LDA B_BAD
             BNE jt_cand
             JSR JT_CHK
             JMP jt_cand
-JT_CHK:     LDA $0370
-            SEC
-            SBC CREC
-            BCS jt_ad
-            EOR #$FF
-            ADC #1
-jt_ad:      CMP #2
-            BCC jt_c_rts
+JT_CHK:     LDA $0370           ; landed on another terrain record than he took off from
+            CMP CREC
+            BEQ jt_c_rts
             LDA $5A             ; |x - CX| within JS_MIN..JS_MAX
             SEC
             SBC CX
@@ -1130,9 +1247,14 @@ jj_v:       LDA JS_Y
             LDA #$08
             BNE jj_vs
 jj_dn:      LDA #$04
-jj_vs:      ORA OUT
-            STA OUT
-            JMP jp_emit
+jj_vs:      LDY $5B             ; x unchanged since the last tick: a diagonal into the floor's
+            CPY JS_LX           ; edge moves neither way, so walk only (depth when he stopped)
+            STY JS_LX
+            BNE jj_or
+            LDY OUT
+            BNE jp_emit
+jj_or:      ORA OUT
+            STA OUT             ; nonzero: on through jj_at to jp_emit
 jj_at:      LDA OUT
             BNE jp_emit
             TXA                 ; on the spot: jump (A+B) the way Billy did
@@ -1259,6 +1381,8 @@ HOOKS = [
     (0xFE2D, 'A9 00 8D 01 20', ('JSR', 'IRQ_OFF'), 2),
     (0xB333, 'A9 80 05 47 85 47 8E A7 03 60', ('JMP', 'PDOWN'), 7, 6),
     (0xE886, 'A5 11 05 12', ('JSR', 'CAM_PICK'), 1),
+    (0xE900, 'A5 11 05 12', ('JSR', 'CAM_PICK'), 1),
+    (0xC282, '4C 32 FD', ('JMP', 'CRED_X'), 0),
     # camera midpoint: 16-bit add then halve (RDD halves the low and high sums separately)
     (0xE88C, 'A5 5A 18 65 5B 6A 85 15 A5 62 18 65 63 6A 85 16',
      'A5 5A 18 65 5B 85 15 A5 62 65 63 6A 85 16 66 15', 0),
@@ -1279,8 +1403,31 @@ def put(rom, off, data, end_off, what):
     rom[off:off + len(data)] = data
 
 
+# Green copies of the title font's A I B Y N P for "AI BY NP" (the font draws in colour 1, which is
+# white in palette 1; colour 2 is the DOUBLE DRAGON logo's green). Title BG CHR = 1 KiB banks
+# $6C-$6F at $1000 (mapped only by the title screens); each new tile replaces one the title never
+# shows: the blank tiles $7C, $9C, $CD and the letters Q $E0, X $E7, Z $E9.
+CRED_TILES = [(0xD0, 0x7C), (0xD8, 0x9C), (0xD1, 0xCD), (0xE8, 0xE0), (0xDD, 0xE7), (0xDF, 0xE9)]
+
+
+def title_tile_off(t):
+    return 16 + 0x20000 + (0x6C + t // 64) * 0x400 + (t % 64) * 16
+
+
+def green_tiles(rom):
+    for src, dst in CRED_TILES:
+        so, do = title_tile_off(src), title_tile_off(dst)
+        old = bytes(rom[do:do + 16])
+        if any(old[8:]) or (dst in (0x7C, 0x9C, 0xCD) and any(old)) or any(rom[so + 8:so + 16]):
+            sys.exit(f'title CHR tile ${dst:02X}: unexpected bytes {old.hex()} (not Real Double Dragon v1.0?)')
+        rom[do:do + 16] = bytes(8) + bytes(rom[so:so + 8])
+
+
 def apply(rom):
+    green_tiles(rom)
     syms = dict(RAM)
+    syms['CRED_ATTR'] = 0x0A | CRED_PAL * 0x50
+    syms['CRED_ATTR2'] = 0x8A | CRED_PAL * 0x10   # cols 22-23 of row 18 are kanji: palette 2
     ai, ai_labels = assemble(AI_SRC, AI_ORG, syms)
     syms.update(ai_labels)
     pd, pd_labels = assemble(PD_SRC, PD_ORG, syms)
@@ -1291,12 +1438,16 @@ def apply(rom):
     syms.update(jump_labels)
     syms['AI_BANK'], syms['PD_BANK'], syms['PRE_BANK'] = AI_BANK, PD_BANK, PRE_BANK
     syms['JUMP_BANK'] = JUMP_BANK
+    mp, mp_labels = assemble(MP_SRC, MP_ORG, syms)
+    syms.update(mp_labels)
+    syms['MP_BANK'] = MP_BANK
     fixed, fixed_labels = assemble(FIXED_SRC, FIXED_ORG, syms)
     syms.update(fixed_labels)
     put(rom, bank_off(AI_BANK, AI_ORG), ai, bank_off(AI_BANK, AI_END), 'AI code')
     put(rom, bank_off(PD_BANK, PD_ORG), pd, bank_off(PD_BANK, PD_END), 'death code')
     put(rom, bank_off(PRE_BANK, PRE_ORG), pre, bank_off(PRE_BANK, PRE_END), 'bank 2 code')
     put(rom, bank_off(JUMP_BANK, JUMP_ORG), jump, bank_off(JUMP_BANK, JUMP_END), 'bank 1 code')
+    put(rom, bank_off(MP_BANK, MP_ORG), mp, bank_off(MP_BANK, MP_END), 'bank 5 code')
     put(rom, fixed_off(FIXED_ORG), fixed, fixed_off(FIXED_END), 'fixed-bank code')
     for addr, orig, repl, pad, *bank in HOOKS:
         o = bank_off(bank[0], addr) if bank else fixed_off(addr)
