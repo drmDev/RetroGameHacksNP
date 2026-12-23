@@ -18,6 +18,7 @@ dump name addr len [wram|save] | save f | load f):
 """
 import ctypes as C
 import os
+import struct
 import sys
 
 CORES = {'snes': r'C:\Games\_MISC\RetroArch\cores\bsnes_libretro.dll',
@@ -56,9 +57,10 @@ class Core:
         self.frame = None
         self.maps = []
         self.buttons = 0
+        self.audio = None        # set to a bytearray to collect the sound (16-bit stereo, av_info()[1] Hz)
         self.sysdir = C.c_char_p(os.path.dirname(CORES[system]).encode())
-        self._cbs = [ENV_CB(self._env), VIDEO_CB(self._video), AUDIO_CB(lambda l, r: None),
-                     AUDIOB_CB(lambda d, n: n), POLL_CB(lambda: None), STATE_CB(self._state)]
+        self._cbs = [ENV_CB(self._env), VIDEO_CB(self._video), AUDIO_CB(self._audio1),
+                     AUDIOB_CB(self._audion), POLL_CB(lambda: None), STATE_CB(self._state)]
         d = self.dll
         d.retro_set_environment(self._cbs[0])
         d.retro_set_video_refresh(self._cbs[1])
@@ -98,6 +100,15 @@ class Core:
         if data:
             self.frame = (C.string_at(data, pitch * h), w, h, pitch)
 
+    def _audio1(self, left, right):
+        if self.audio is not None:
+            self.audio += bytes(C.c_int16(left)) + bytes(C.c_int16(right))
+
+    def _audion(self, data, n):
+        if self.audio is not None:
+            self.audio += C.string_at(data, n * 4)
+        return n
+
     def _state(self, port, device, index, id_):
         return 1 if port == 0 and device == 1 and self.buttons >> id_ & 1 else 0
 
@@ -116,6 +127,12 @@ class Core:
         for _ in range(frames):
             self.dll.retro_run()
         self.buttons = 0
+
+    def av_info(self):
+        """(frames per second, sound samples per second), after load()."""
+        b = C.create_string_buffer(40)       # 5 x u32/float geometry, pad, 2 x double
+        self.dll.retro_get_system_av_info(b)
+        return struct.unpack_from('dd', b, 24)
 
     def ram(self, kind='wram'):
         n = self.dll.retro_get_memory_size(MEM[kind])

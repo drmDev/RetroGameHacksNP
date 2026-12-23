@@ -5,13 +5,15 @@ rem later by replaying the recording headless (trace.lua REPLAY=...).
 rem usage: play_trace.bat [rom]   (default: the original ROM in ssw-original)
 rem Output: ssw-original\prof\rec_play_<number>\ (a new folder per session).
 rem Savestates are fine (load only ones made with the same ROM); avoid Reboot/Power in BizHawk.
-rem Sound is on here: it runs with play_config.ini, a copy of the headless config.ini (bsnes core,
-rem sound off) remade at every launch with "SoundEnabled": true.
+rem Sound is on here: it runs with play_config.ini, the user's BizHawk config.ini with the bsnes
+rem core selected and "SoundEnabled": true, remade at every launch.
 set REPO=%~dp0..\..\..
 set ROM=%~1
 if "%ROM%"=="" set ROM=%REPO%\ssw-original\Super Star Wars (USA) (Rev 1).sfc
 set BH_DIR=%REPO%\ssw-original\prof
 set TAG=play_%RANDOM%
-powershell -NoProfile -Command "$t = [IO.File]::ReadAllText($env:BH_DIR + '\config.ini') -replace '\"SoundEnabled\": false', '\"SoundEnabled\": true'; [IO.File]::WriteAllText($env:BH_DIR + '\play_config.ini', $t)"
+if not exist "%BH_DIR%" mkdir "%BH_DIR%"
+rem play_config.ini: the user's BizHawk config with the bsnes core (WRAM domain) and sound on
+powershell -NoProfile -Command "$t = [IO.File]::ReadAllText('C:\Games\_MISC\BizHawk\config.ini') -replace '\"SNES\": \"Snes9x\"', '\"SNES\": \"BSNESv115+\"' -replace '\"SoundEnabled\": false', '\"SoundEnabled\": true'; [IO.File]::WriteAllText($env:BH_DIR + '\play_config.ini', $t)"
 cd /d C:\Games\_MISC\BizHawk
 EmuHawk.exe --config="%BH_DIR%\play_config.ini" --lua="%REPO%\tools\ssw\trace\record.lua" "%ROM%"

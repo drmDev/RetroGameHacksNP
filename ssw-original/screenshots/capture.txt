@@ -14,8 +14,8 @@ press Up+Y 90
 wait 2
 press Up+Y 90
 wait 2
-press Up+Y 90
+press Up+Y 20
 wait 2
-press Up+Y 90
+press Up+Y 20
 wait 2
 shot landspeeder

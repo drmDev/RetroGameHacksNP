@@ -1890,7 +1890,9 @@ ss_names: .dw {', '.join(f'${int.from_bytes(names[i:i + 2], 'little'):04X}' for 
 # the NMI drains 2 entries a vblank; $8196D7 waits for a vblank whenever the ring fills. Boss
 # fights such as the stage 4 Lava Beast add 4 entries ($80-$1C0 bytes) almost every frame, which
 # capped them at ~40 fps once the SA-1 had made the frames short. The ring now holds 8 entries in
-# I-RAM ($3580-$35BF, both CPUs; the SA-1 stack grows down from $37FF) and the NMI sends up to 4 a vblank (<= $700 bytes).
+# I-RAM ($3580-$35BF, both CPUs; the SA-1 stack grows down from $37FF) and the NMI sends 2 a vblank, up to 4 if they fit.
+UPQ_MORE = 0xA0E800     # free ROM after the stage select code
+UPQ_LAST_LINE = 248
 UPQ = {0x09B9: 0x3580, 0x09C1: 0x3590, 0x09C9: 0x35A0, 0x09D1: 0x35B0}
 
 
@@ -1904,18 +1906,68 @@ def upload_queue(rom):
         patch(rom, a, bytes([op]) + (var + 0x6000).to_bytes(2, 'little'),
               bytes([op]) + UPQ[var].to_bytes(2, 'little'))
     old = bytes.fromhex('AD B5 69 CD B7 69 F0 0E 20 E7 95 AD B5 69 CD B7 69 F0 03 20 E7 95')
-    new, _ = assemble('''
+    # The original's two uploads always go; a third and fourth only if they end before the
+    # picture starts (UPQ_LAST_LINE). The trench queues 2 KiB entries (13 lines each): four of
+    # them ran ~20 lines into the picture, which stayed black there while HDMA started late.
+    more, _ = assemble(f'''
+        LDA $69B5       ; carry set = do one more ($04,S = uploads left)
+        CMP $69B7
+        BEQ upq_no
+        LDA $04,S
+        DEC
+        STA $04,S
+        BMI upq_no
+        CMP #$0002
+        BCS upq_yes
+        LDA $69B5
+        AND #$000F
+        TAY
+        LDA $35A0,Y     ; bytes / 128: a little over the lines it takes (165 bytes a line)
+        LSR
+        LSR
+        LSR
+        LSR
+        LSR
+        LSR
+        LSR
+        PHA
+        SEP #$20
+        LDA $2137       ; latch the V counter, as $80DE64 does later in this NMI
+        LDA $213F
+        LDA $213D
+        XBA
+        LDA $213D
+        AND #$01
+        XBA
+        REP #$20
+        CMP #$00E1
+        BCC upq_late    ; already in the picture
+        CLC
+        ADC $01,S
+        CMP #{UPQ_LAST_LINE + 1}
+        BCS upq_late
+        PLA
+upq_yes: LDA $69B5      ; $8195E7 takes the read index in A
+        SEC
+        RTL
+upq_late: PLA
+upq_no: CLC
+        RTL
+''', UPQ_MORE, m=0, x=1)
+    patch(rom, UPQ_MORE, b'\xFF' * len(more), more)
+    new, _ = assemble(f'''
         LDA #$0004
         PHA
-upq_l:  LDA $69B5
-        CMP $69B7
-        BEQ upq_x
+upq_l:  JSL ${UPQ_MORE:06X}
+        BCC upq_x
         JSR $95E7
-        PLA
-        DEC
-        PHA
-        BNE upq_l
+        BRA upq_l
 upq_x:  PLA
+        NOP
+        NOP
+        NOP
+        NOP
+        NOP
         NOP
 ''', 0x8195CE, m=0, x=1)
     assert len(new) == len(old), len(new)

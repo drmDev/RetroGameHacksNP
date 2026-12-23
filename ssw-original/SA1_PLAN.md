@@ -149,7 +149,7 @@ intermediate step):
 - Stage 4 boss death froze (play test): an object script calls $81CC30 (section graphics,
   $4212 poll) directly. The vblank-polling uploads $809B6B and $8194FD and $81CC30 are now
   HOOKS, so the S-CPU runs them whoever calls. Found with an SA-1 PC sampler (`--sample`, or
-  `prof-stages/fz/mksample.py` to patch a played build so its play-test states still load): the
+  `tools/ssw/sa1/mksample.py` to patch a played build so its play-test states still load): the
   S-CPU's NMI exit sends the SA-1 an NMI whose handler stores PC/stack at I-RAM $31E0.
 - Stage 6 Bantha arena had no ground (play test): the Bantha's AI ($9F:C99D, objdef $82:ED23)
   was rejected by the probe (5 of its 14 low-RAM operands are variables only it uses; tables'
@@ -157,7 +157,7 @@ intermediate step):
   $00:9F95 by `$04E4`, entry 2 never traced) read unrelocated RAM; and the arena set-up
   $9F:CA49 ends with CLI, which on the SA-1 never enabled the S-CPU's IRQ. Now relocated
   (+ BANK_IMM $9FC9D6) and HOOKS for $9FCA49/$9FCA40. Found by replaying the play test with
-  mode 4's frames moved back to the S-CPU (`prof-stages/fz/`: offload table byte cleared in the
+  mode 4's frames moved back to the S-CPU (offload table byte cleared in a copy of the
   played ROM, so its states load), where miss.lua/iotree.lua can see every access.
 - Stage 13 tractor beam boss missing/garbled and the trench's exhaust port never registering a
   hit (play test): small object-script natives (op $23) with a single low-RAM operand were
@@ -165,12 +165,18 @@ intermediate step):
   test reading `$0FC9`). op $0C/$23 targets whose every low-RAM operand is a known variable are
   now accepted (12 more sites). Two of them set BG2's tilemap base ($2108) after a section
   switch: HOOKS $9FD25E and $9FC7F3 run them on the S-CPU. Checked with
-  `prof-stages/fz2/iofrom3.lua` (I/O inside offloaded frames, outside HOOKS and $809E66).
+  `tools/ssw/sa1/iofrom3.lua` (I/O inside offloaded frames, outside HOOKS and $809E66).
 - Stage 4 Lava Beast fight at ~40 fps (play test): not CPU time but the VRAM upload queue
   ($8196AB, ring of 4, NMI $8195BB drains 2 a vblank, $8196D7 waits for a vblank when full).
   The boss adds 4 entries most frames, so every other frame waited. Ring now 8 entries in
   I-RAM $3580-$35BF, NMI drains up to 4 (`upload_queue()`); the fight measured 99.7% 1-vblank
-  frames (`prof-stages/fz2/pacefeed.lua`, UPQ=1 moves a pending queue of an older build's state).
+  frames (`tools/ssw/sa1/pacefeed.lua`, UPQ=1 moves a pending queue of an older build's state).
+- Trench (stage 15) broken picture every 4th frame (player report, all emulators): the 4-a-vblank
+  drain above. The trench queues 2 KiB entries (13 lines each); with 3-4 the NMI ended up to ~50
+  lines into the picture (black band, HDMA started late). The NMI now always sends 2, a 3rd/4th
+  only if the V counter says it fits (`UPQ_MORE`, `UPQ_LAST_LINE`). Check the scanline at $00A097
+  (`emu.getregister("V")`, bsnes; `ppu.scanline` in Mesen): Lua reads of $4212 always give 0, so
+  pacefeed.lua's old "outside vblank" count meant nothing.
 - Still on the S-CPU: mode 4's pre-frame ($81B3AE: PPU multiply $80AA54, $4202 at $81AB05),
   mode 8's $819CCA, the attract/title modes.
 
@@ -179,3 +185,11 @@ intermediate step):
 - Does any code read ROM through banks $40-$7D or $C0-$FF (BW-RAM / HiROM on SA-1)? Check in traces.
 - 3.58 MHz ROM access for the S-CPU on an SA-1 board: nocash says not allowed; the shell
   turns MEMSEL off (S-CPU slower until milestone 3 moves the logic).
+
+- OPEN: landspeeder drawn half for ~4 refreshes now and then while the jets fire (seen in the stage
+  2 comparison video, 0:04). Not the upload queue: the pool of 96 16x16 sprite tiles runs dry
+  ($81C19A, free index $19AF) and $81C1B3 skips the tile (count $04FA), because an object holds its
+  old pose's tiles until the new pose is uploaded. The original does it too, less often (5 times
+  against 22 in the same 45 s, snes9x). Untested idea: at $81C796, when $04FA is not 0 and the
+  object has a pose on screen, free the partial pose ($81C82D) and keep the old one; $1183 = $FFFF
+  already makes the game retry next frame. `tools/ssw/video/halfspeeder.py` counts bad refreshes.

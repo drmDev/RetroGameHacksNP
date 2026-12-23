@@ -147,15 +147,15 @@ The shared tools in `tools/common/` need no changes:
 
 1. `playtest.py status <session>`, then `goto --seg S --at K --out NAME` (replays in sync on the
    session's own ROM).
-2. Replay the recorded inputs from that state (`prof-stages/fz2/feed.lua`, `SPANS=seg:a-b`) on:
+2. Replay the recorded inputs from that state (`tools/ssw/sa1/feed.lua`, `SPANS=seg:a-b`) on:
    - the session ROM, to see the bug;
    - a fixed copy patched in place, to check the fix;
-   - a copy with the offload byte cleared, to run `missfrom.lua`/`iofrom3.lua`.
+   - a copy with the offload byte cleared, to run `tools/ssw/trace/miss.lua`/`tools/ssw/sa1/iofrom3.lua`.
 3. Put the fix in `make_ssw_sa1.py` (or the code map), rebuild, and check every stage start
-   (`prof-menu/lrall.py`). Then copy the result to the playable ROM.
+   (`tools/ssw/sa1/lrall.py`). Then copy the result to the playable ROM.
 
-The scripts under `ssw-original/prof*/` are local only (gitignored) and may be missing. They are
-short and simple to rewrite from these descriptions.
+These scripts and the Super Star Wars code map (`codemap.tsv`, `codemap_traced.tsv`, `probe.txt`)
+are kept in `tools/ssw/sa1/`. Work dirs `ssw-original/prof*/` are local only (gitignored).
 
 ## Open questions for the sequels
 
