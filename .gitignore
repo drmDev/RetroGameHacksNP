@@ -56,5 +56,9 @@ __pycache__/
 /tools/esb/
 /tools/ssw-esb/
 
+# Return of the Jedi SA-1 port: same
+/tools/rotj/
+/tools/ssw-rotj/
+
 # Local Claude Code notification sound (used by a hook, not part of the hacks)
 /sounds/
