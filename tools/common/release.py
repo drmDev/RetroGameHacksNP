@@ -5,8 +5,8 @@
 
 Each game has its own release line, tagged <folder>-v<version>
 (rock-n-roll-racing-v1.0). Steps:
-  1. Check: dist/ holds readme.txt and exactly one .ips; the readme names that
-     .ips; the working tree is clean; the tag is not taken locally or on GitHub.
+  1. Check: dist/ holds readme.txt and exactly one .ips (parts of the hack as
+     separate patches go in dist/optional/); the readme names that .ips; the working tree is clean; the tag is not taken locally or on GitHub.
      (--dry-run only warns about uncommitted changes.)
   2. Verify: if a ROM matching the readme's CRC32 is in the game folder, apply
      the patch to it (catches a corrupt or mismatched .ips). Skipped when the
@@ -132,6 +132,10 @@ def main(argv):
         built = [p for p in roms if p != orig and p.read_bytes() == patched]
         if built:
             print(f"Verified: result is identical to {built[0].name}")
+        for extra in sorted(p for p in dist.rglob("*.ips") if p.parent != dist):
+            if ips.apply(data, extra.read_bytes()) == data:
+                fail(f"{extra.name} changes nothing")
+            print(f"Verified: {extra.relative_to(dist).as_posix()} applies too")
     else:
         print(f"Note: no local ROM with CRC32 {want_crc:08X}; skipped patch check")
 

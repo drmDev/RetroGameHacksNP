@@ -1,0 +1,34 @@
+Cabal - Enhanced
+
+Quick, steady aiming, a computer partner and a stage select for the NES version of Cabal.
+
+WHAT'S CHANGED
+- Better aiming: The crosshair moves at a steady, quick speed as soon as you press a direction, and stops as soon as you let go. In the original it starts slowly, builds up speed and drifts when you change direction.
+- AI partner: Press Select during play and the computer joins as the second player. He takes cover, dodges, shoots at enemies and helps against bosses. No second controller is needed. If you run out of lives, you take one of his. A player who is out of lives returns at the next stage with 3, also in a game with two human players.
+- Stage select: Start a new game at any stage from 1-1 to 5-4.
+The rest of the game is unchanged.
+
+CONTROLS
+- Left/Right on the title screen: Select stage
+- Select during play: Call the partner, or send him away
+- Start on controller 2: Join as a human player, or take over from the computer
+
+ROM REQUIRED
+- Game: Cabal (USA)
+- Format: .nes with 16-byte iNES header
+- Size: 131,088 bytes
+- CRC32: 4D5F2EB0
+- MD5: C75CF9D1F0AAC7343BE5EF0E03C98795
+- SHA-1: 2CA85D4D144A9C61BC9E14580B66EBCC68B7DAB9
+- Headerless CRC32: BDF046EF
+
+HOW TO PATCH
+Apply Cabal - Enhanced.ips to a copy of your original ROM using Floating IPS, Lunar IPS, or ROM Patcher JS. This one patch includes everything.
+
+OPTIONAL PATCHES
+If you only want some of the changes, use the patches in the optional folder instead. Apply any of them to the original ROM, in any order.
+- Cabal - Better Aiming.ips
+- Cabal - AI Partner.ips
+- Cabal - Stage Select.ips
+
+Tested in BizHawk (NesHawk core).
