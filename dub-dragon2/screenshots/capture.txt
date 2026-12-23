@@ -1,0 +1,9 @@
+load menu.State
+wait 4
+shot mission-select
+load mission1.State
+wait 2
+shot mission1-ai-partner
+load mission4.State
+wait 2
+shot mission4-ai-partner

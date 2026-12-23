@@ -10,7 +10,7 @@ Every shot is copied to <game>/screenshots/NAME.png at the system's size:
         2x with sharp pixels to 512x448, then smoothly stretched to 478 lines.
 The system comes from the original ROM's extension in the game folder. Steps:
   1. Patched ROM: the original ROM (found by the CRC32 in dist/readme.txt, in the
-     game folder, never committed) with dist/*.ips applied, written to the work folder.
+     game folder, never committed) with the patch in dist/ applied, written to the work folder.
   2. Run tools/common/bizhawk/run.sh with capture.txt. The work folder
      release/shot-work/<folder>/ keeps the savestates (`load`/`save` paths are
      relative to it) and a fresh shots/ folder for each run.
@@ -31,7 +31,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).parent))
-import ips  # noqa: E402
+import patches  # noqa: E402
 
 HARNESS = ROOT / "tools" / "common" / "bizhawk" / "run.sh"
 ROM_EXTS = {".sfc", ".smc", ".nes", ".gen", ".bin", ".smd"}
@@ -91,15 +91,15 @@ def capture(game_dir, dist=None):
     if not cmds_file.is_file():
         return []
 
-    # Find the original ROM from the readme's CRC32 and apply the .ips to it.
+    # Find the original ROM from the readme's CRC32 and apply the patch to it.
     readme = dist / "readme.txt"
     m = re.search(r"CRC32:\s*([0-9A-Fa-f]{8})", readme.read_text(encoding="utf-8")) if readme.is_file() else None
     if not m:
         fail(f"{readme} has no CRC32 line; cannot find the original ROM")
     want = int(m.group(1), 16)
-    patches = sorted(dist.glob("*.ips"))
-    if len(patches) != 1:
-        fail(f"expected exactly one .ips in {dist}, found {len(patches)}")
+    found = patches.find(dist)
+    if len(found) != 1:
+        fail(f"expected exactly one .ips or .bps in {dist}, found {len(found)}")
     orig = next((p for p in game_dir.iterdir()
                  if p.suffix.lower() in ROM_EXTS and zlib.crc32(p.read_bytes()) == want), None)
     if orig is None:
@@ -109,7 +109,7 @@ def capture(game_dir, dist=None):
     work = ROOT / "release" / "shot-work" / game_dir.name
     work.mkdir(parents=True, exist_ok=True)
     rom = work / f"patched{orig.suffix.lower()}"
-    rom.write_bytes(ips.apply(orig.read_bytes(), patches[0].read_bytes()))
+    rom.write_bytes(patches.apply(orig.read_bytes(), found[0]))
 
     shots = work / "shots"
     shutil.rmtree(shots, ignore_errors=True)  # a missing shot must not reuse an old file
