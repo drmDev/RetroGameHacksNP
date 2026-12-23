@@ -1,9 +1,9 @@
 load menu.State
 wait 4
 shot mission-select
-load mission1.State
+load mission1-knee.State
 wait 2
-shot mission1-ai-partner
-load mission4.State
+shot mission1-flying-knee
+load mission5-knee.State
 wait 2
-shot mission4-ai-partner
+shot mission5-flying-knee

@@ -1,6 +1,6 @@
-"""Build the 'AI Partner' hack of Double Dragon II - The Revenge (USA) (Rev 1).nes.
+"""Build the 'Flying Jimmy' hack of Double Dragon II - The Revenge (USA) (Rev 1).nes.
 
-Usage: python make_dd2_partner.py "<Double Dragon II - The Revenge (USA) (Rev 1).nes>" [output.nes]
+Usage: python make_dd2_flyingjimmy.py "<Double Dragon II - The Revenge (USA) (Rev 1).nes>" [output.nes]
 
 2P PLAY A/B start with the computer as player 2 (Jimmy). Pad 2 Start: computer <-> human. Pad 1
 Select: warp him to player 1, or bring him back with 3 lives when he is out. Mission select on the
@@ -80,10 +80,16 @@ PARTNER (bank 8, once per game pass).
   too, so he can go on (a knee every ~72 frames).
   CLAWS: the four claws further on in that corridor: he waits in front of one and walks through as it goes up.
   BELTS: mission 4's last room (area 4, two belts, two doors): he walks down off the belt and waits; EXIT takes him along.
-  Attacks elsewhere: every SPCD passes (by area, a little fewer later on) a jump at the enemy with a spin kick (attack pressed
-  at vertical speed 0-2; at 4 and more it is only the weak jump kick), and the flying knee when he crouches after a jump or
-  getting up. Like a person he doesn't always get them: SPIN_P and KNEE_P of 256, else the weak kick or no knee (RANDOM is
-  his own, the game's random numbers stay as they are). Never knee after knee. Damage: spin kick up to 24, knee ~15, punch ~3.
+  FIGHTING: with an enemy within SEE_J px, PICK chooses the next move (PLAN), and he makes it without waiting. P_KICK and
+  P_JUMPS set how often it is the regular jump kick or the punch combo; else a spin kick or a knee: whichever he has done less
+  (BAL = spins minus knees really done, counted in BUSY), at random when even (RANDOM is his own; the game's stay as they are).
+    0 spin kick: jump, attack at vertical speed 0-2. 1 knee: jump without an attack, knee in the crouch after landing.
+    2 jump kick: jump, attack at speed 5-6 or on the way down (4 can still become a spin kick). 3 punches: PUNCHES presses
+    beside the enemy; the last ones are the uppercut. A move that comes to nothing within PLAN_T passes is dropped (PT).
+  Any crouch (landing, getting up) with an enemy in reach is used for a knee, but never knee after knee, nor when knees are ahead.
+  Jumps go forward only over a floor with depth and not into the screen's edge (SIDE_X); otherwise straight up. In the belt room
+  only straight up and no knees. In 2P PLAY B hits hurt the other brother: with player 1 in reach (INWAY) only punches.
+  Damage: spin kick up to 24, knee ~15, punch ~3.
   GHOST: he never dies on spikes, a deadly floor or in a pit: when he drops below where he stood over one, or the screen's
   edge drags him while he waits at one, he is taken out of play ($3D = 0, HID counts) with his health kept, and put on
   player 1 once that one has stood safely for WAITT / 2 passes (Select: at once).
@@ -105,19 +111,25 @@ NEW_BANK = 8
 
 RAM = dict(
     HUM=0x0110, SEL=0x0111, CONT=0x0112, RAW2=0x0113, AIH=0x0114, OUT=0x0115, WARP=0x0116,
-    FAR=0x0117, FARH=0x0118, HEAD=0x0119, TAIL=0x011A, PEND=0x011B, PDIR=0x011C, GND=0x011D,
-    DOING=0x011E, MOVX=0x011F, MOVY=0x0120, TGT=0x0121, BEST=0x0122, ATK=0x0123, SPEC=0x0124,
+    FAR=0x0117, HEAD=0x0119, TAIL=0x011A, PEND=0x011B, PDIR=0x011C, GND=0x011D,
+    DOING=0x011E, MOVX=0x011F, MOVY=0x0120, TGT=0x0121, BEST=0x0122, ATK=0x0123,
     ALT=0x0125, D0=0x0126, D1=0x0127, ADX=0x0128, SGN=0x0129, ADY=0x012A, SGY=0x012B, BURST=0x012C,
-    SLOW=0x012D, FREE=0x012E,
+    FREE=0x012E,
     # last place player 1 stood, then the ring of 8 events (same order)
     LX=0x0130, LXH=0x0131, LY=0x0132, LZ=0x0133, LZH=0x0134, LPC=0x0135,
     EX=0x0140, EXH=0x0148, EY=0x0150, EZ=0x0158, EZH=0x0160, ETYPE=0x0168, EDIR=0x0170,
-    OVER=0x0178, SAFE=0x0179, DRAWING=0x017A, HID=0x017B, GZ=0x017C, GZH=0x017D, HPS=0x017E, CLW=0x017F, CGO=0x0180, KN=0x0181, RND=0x0182, KRD=0x0183, SPOK=0x0184,
+    OVER=0x0178, SAFE=0x0179, DRAWING=0x017A, HID=0x017B, GZ=0x017C, GZH=0x017D, HPS=0x017E, CLW=0x017F, CGO=0x0180, KN=0x0181, RND=0x0182,
     # tuning
     EDGE=0x10, EDGE_P1=0x38, HOME=0x30, NEAR_X=0x18, GO_X=0x28, NEAR_Y=0x03, GO_Y=0x0A, SEE=0x70, LEASH=0xA0, HIT_X=0x13, FAR_X=0x90,
-    FAR_T=130, ATK_CD=5, BURST_N=3, BURST_CD=16, SPEC_CD=200,
-    LAD_GAP=0x28, LAD_MIN=0x18, CEIL_X=0x38, KNEE_X=0x30, DRAG_L=0x17, DRAG_R=0xEE, CLAW_L=8, CLAW_W=24, CLAW_H=12, KNEE_P=90, SPIN_P=110, BELT_Y=0x2A, SPIN_X=0x20, JUMP_X=0x38, JUMP_N=0x14,
+    FAR_T=130,
+    LAD_GAP=0x28, LAD_MIN=0x18, CEIL_X=0x38, KNEE_X=0x30, DRAG_L=0x17, DRAG_R=0xEE, CLAW_L=8, CLAW_W=24, CLAW_H=12, BELT_Y=0x2A, SPIN_X=0x20,
     LIVES3=4,
+    # fighting (see FIGHTING)
+    PLAN=0x0185, PT=0x0186, JMPD=0x0187, BAL=0x0188, LST=0x0189,
+    P_KICK=64, P_JUMPS=90,  # of 256: jump kicks below P_KICK, punches from there to P_JUMPS
+    KNEE_HALF=173,          # half way from P_JUMPS to 256
+    PLAN_T=60, PUNCHES=5, PUNCH_CD=4,
+    SEE_J=0x58, KNEE_R=0x48, KNEE_Y=8, SIDE_X=0x38, WAY_X=0x40, WAY_Y=0x0C,
     FD7B=0xFD7B, F51F=0xF51F, FEA8=0xFEA8, SOUND=0xFC20,
 )
 
@@ -371,10 +383,12 @@ RESET:   LDA #0
          STA OVER
          STA SAFE
          STA HID
+         STA JMPD
+         STA BAL
+         STA LST
          LDA #$80
          STA GZH
-         LDA #SPEC_CD
-         STA SPEC
+         STA PLAN
          RTS
 
 ; X = object: Z set when it stands or walks
@@ -921,10 +935,7 @@ wk_ys:   STY MOVY
 ; ---------------------------------------------------------------- the partner
 THINK:   LDA #0
          STA OUT
-         LDA SPEC
-         BEQ th_0
-         DEC SPEC
-th_0:    LDA ATK
+         LDA ATK
          BEQ th_1
          DEC ATK
 th_1:    LDA $3D
@@ -1271,6 +1282,16 @@ lv_rts:  RTS
 ; ---------------------------------------------------------------- in the air, on a ladder, hit
 BUSY:    LDA $44
          AND #$7F
+         CMP LST
+         BEQ bu_same
+         STA LST
+         CMP #$39
+         BNE bu_c1
+         INC BAL
+bu_c1:   CMP #$3A
+         BNE bu_same
+         DEC BAL
+bu_same:
          CMP #6              ; a new jump, or knocked about: forget the last knee and roll again
          BEQ bu_new
          CMP #8
@@ -1281,9 +1302,7 @@ BUSY:    LDA $44
          BCS bu_cr0
 bu_new:  LDX #0
          STX KN
-         STX KRD
-bu_cr0:
-         CMP #3
+bu_cr0:  CMP #3
          BCC bu_hit
          CMP #6
          BCC bu_trail        ; ladder
@@ -1381,27 +1400,23 @@ bu_k:    JSR SPIKED          ; under the spikes: every time
          BCC bu_k3
 bu_k2:   LDA KN              ; never one knee straight after another
          BNE bu_rt2
-         LDA KRD             ; like a person, he doesn't get it every time: one roll per crouch (1 yes, 2 no)
-         BNE bu_k4
-         LDX #1
-         JSR RANDOM
-         CMP #KNEE_P
-         BCC bu_k5
-         INX
-bu_k5:   STX KRD
-         TXA
-bu_k4:   CMP #1
-         BNE bu_rt2
+         LDA BAL             ; a knee ahead already
+         BMI bu_rt2
          JSR CEIL
          BEQ bu_rt2
+         LDA $0422           ; the belts
+         CMP #4
+         BEQ bu_rt2
+         JSR INWAY
+         BCS bu_rt2
          JSR FIND
          LDA TGT
          BEQ bu_rt2
          LDA ADX
-         CMP #$48
+         CMP #KNEE_R
          BCS bu_rt2
          LDA ADY
-         CMP #8
+         CMP #KNEE_Y
          BCS bu_rt2
 bu_k3:   LDA AIH
          AND #$C0
@@ -1410,9 +1425,8 @@ bu_k3:   LDA AIH
          ORA #$C0
          STA OUT
          INC KN
-         LDX $0422
-         LDA SPCD,X
-         STA SPEC
+         LDA #$80
+         STA PLAN
 bu_rt2:  RTS
 ; his own random numbers (the game's stay as they are)
 RANDOM:  LDA RND
@@ -1425,8 +1439,6 @@ RANDOM:  LDA RND
          EOR $77
          EOR $79
          RTS
-; passes between his jump attacks (spin kick, then maybe the flying knee as he lands), by area: a few more later on
-SPCD:    .db 100, 95, 90, 85, 85, 80, 75, 70, 70, 70, 70, 70, 60, 55, 55, 55
 ; passes player 1 must have stood safely before Jimmy warps over a jump he didn't copy, by area
 WAITT:   .db 45, 45, 45, 45, 45, 45, 90, 90, 90, 150, 90, 45, 45, 45, 45, 45
 ; Z set while player 1 stands on something that won't last: a conveyor (type 2), a gear (4), a vanishing platform
@@ -1472,20 +1484,29 @@ AIRKICK: JSR CEIL            ; up into the spikes: no kick
          BEQ ak_rts
          LDA SGN
          STA OUT
+         LDA PLAN
+         CMP #1
+         BEQ ak_rts          ; the knee comes after the landing
          LDA ADX
          CMP #SPIN_X
          BCS ak_rts
-         LDA $0326           ; 0-2 = spin kick, 4 and more = only the weak jump kick (SPOK = 0: he gets it wrong)
-         LDX SPOK
-         BEQ ak_weak
+         LDA $0326           ; 0-2 = spin kick, 5 and more = the regular jump kick
+         LDX PLAN
+         CPX #2
+         BEQ ak_kick
          CMP #3
          BCS ak_rts
          BCC ak_go
-ak_weak: CMP #4              ; (3 is still a spin kick: the speed drops before the game looks)
+ak_kick: CMP #5              ; (4 can still be a spin kick: the speed drops before the game looks)
          BCC ak_rts
-         CMP #7
+         CMP #7              ; early on the way up, or on the way down (negative)
+         BCC ak_go
+         CMP #$FC
          BCS ak_rts
-ak_go:
+         CMP #$80
+         BCC ak_rts
+ak_go:   JSR INWAY
+         BCS ak_rts
          LDA AIH
          AND #$C0
          BNE ak_rts
@@ -1494,6 +1515,73 @@ ak_go:
          STA OUT
 ak_rts:  RTS
 
+; C set when his flying moves could hit player 1: 2P PLAY B and player 1 near
+INWAY:   LDA $34
+         AND #$40
+         BEQ iw_no
+         LDA $3C
+         BPL iw_no
+         LDA $92
+         SEC
+         SBC $93
+         BCS iw_y
+         EOR #$FF
+         ADC #1
+iw_y:    CMP #WAY_Y
+         BCS iw_no
+         LDA $77
+         SEC
+         SBC $78
+         STA D0
+         LDA $80
+         SBC $81
+         BEQ iw_pos
+         CMP #$FF
+         BNE iw_no
+         LDA D0
+         EOR #$FF
+         JMP iw_x
+iw_pos:  LDA D0
+iw_x:    CMP #WAY_X
+         BCS iw_no
+         SEC
+         RTS
+iw_no:   CLC
+         RTS
+
+; the next move
+PICK:    LDA #PLAN_T
+         STA PT
+         LDA #0
+         STA BURST
+         STA JMPD
+         JSR CEIL            ; under the spikes, or player 1 in the way: punches
+         BEQ pk_pun
+         JSR INWAY
+         BCS pk_pun
+         JSR RANDOM
+         CMP #P_KICK
+         BCC pk_kick
+         CMP #P_JUMPS
+         BCC pk_pun
+         TAY
+         LDX #0
+         LDA BAL
+         BMI pk_set          ; knees ahead
+         BNE pk_kne          ; spins ahead
+         TYA
+         CMP #KNEE_HALF
+         BCC pk_set
+pk_kne:  LDA $0422           ; no knees on the belts
+         CMP #4
+         BEQ pk_set
+         INX
+         BNE pk_set
+pk_kick: LDX #2
+         BNE pk_set
+pk_pun:  LDX #3
+pk_set:  STX PLAN
+         RTS
 ; ---------------------------------------------------------------- enemies
 ; TGT = nearest enemy he can walk to (0 none), with its ADX/SGN/ADY/SGY
 FIND:    LDA #0
@@ -1525,9 +1613,8 @@ fi_ok:
          LDA $0361,X
          AND $0362
          BPL fi_next
-fi_z:    LDA $B6,X
-         CMP $B7
-         BNE fi_next
+fi_z:    JSR ZNEAR
+         BCS fi_next
          LDA $77,X
          STA D0
          LDA $80,X
@@ -1563,6 +1650,29 @@ fi_next: INX
          LDA $92,X
          JMP YDIST
 fi_rts:  RTS
+
+; C set when enemy X is not at his height. Within 64 px counts too when a 256 px line lies between them: mission 5's floor is
+; at 224, and he lost sight of everybody at the top of a jump
+ZNEAR:   LDA $B6,X
+         CMP $B7
+         BEQ zn_yes
+         LDA $AD,X
+         SEC
+         SBC $AE
+         TAY
+         LDA $B6,X
+         SBC $B7
+         BEQ zn_up
+         CMP #$FF
+         BNE zn_no
+         CPY #$C0
+         BCC zn_no
+zn_yes:  CLC
+         RTS
+zn_up:   CPY #$40
+         RTS
+zn_no:   SEC
+         RTS
 
 ; C set when enemy X is not worth going for: off the screen, or at its edge (EDGE px) with player 1 not near it. Enemies
 ; wait out there until the brothers leave the edge, so Jimmy would stand in the corner punching at nothing
@@ -1637,45 +1747,65 @@ fg_x:    JSR SPIKED
          LDA #$C0            ; straight up into the spikes, for the knee after it
          STA OUT
          RTS
-fg_x2:   LDA SPEC            ; a jump: spin kick on the way up, flying knee after landing
-         BNE fg_x3
-         JSR CEIL
-         BEQ fg_x3
+fg_x2:   LDA ADX             ; still far: walk
+         CMP #SEE_J
+         BCS fg_walk
+         LDA PLAN
+         BMI fg_new
+         LDA JMPD            ; landed from it
+         BNE fg_new
+         DEC PT
+         BNE fg_plan
+fg_new:  JSR PICK
+fg_plan: LDA PLAN
+         CMP #3
+         BEQ fg_pun
+         JSR INWAY           ; player 1 stepped in
+         BCS fg_new2
          LDA AIH
          AND #$C0
-         BNE fg_x3
-         LDA ADX
-         CMP #JUMP_X
-         BCS fg_x3
+         BNE fg_wait
          LDY #$C0
-         CMP #JUMP_N
-         BCC fg_jmp          ; close: straight up
          LDA $0362
-         BMI fg_fwd          ; towards him only where there is a floor all around
+         BPL fg_side         ; forward only where there is a floor all around...
+         LDA $0422
+         CMP #4
+         BEQ fg_side
+         LDA $78             ; ...and not into the screen's edge
+         SEC
+         SBC $D0
+         LDX SGN
+         CPX #1
+         BNE fg_left
+         EOR #$FF
+fg_left: CMP #SIDE_X
+         BCC fg_side
+         LDX PLAN
          LDA ADX
-         CMP #SPIN_X
-         BCS fg_x3
-         BCC fg_jmp
-fg_fwd:  LDA SGN
+         CMP FROM,X
+         BCC fg_jmp          ; close: straight up
+         CMP UPTO,X
+         BCS fg_walk
+         LDA SGN
          ORA #$C0
          TAY
+         BNE fg_jmp
+fg_side: LDX PLAN
+         LDA ADX
+         CMP SIDE,X
+         BCS fg_walk
 fg_jmp:  STY OUT
-         LDX $0422
-         LDA SPCD,X
-         STA SPEC
-         LDX #0
-         JSR RANDOM
-         CMP #SPIN_P
-         BCS fg_jm2
-         INX
-fg_jm2:  STX SPOK
+         LDA #1
+         STA JMPD
          RTS
-fg_x3:   LDA ADX
+fg_new2: LDA #3
+         STA PLAN
+fg_pun:  LDA ADX
          CMP #HIT_X
          BCC fg_hit
-         LDY SGN
+fg_walk: LDY SGN
          STY OUT
-         RTS
+fg_wait: RTS
 fg_hit:  LDA $64             ; face him, then attack on his side
          ASL A
          LDA #1
@@ -1685,30 +1815,29 @@ fg_f:    CMP SGN
          BEQ fg_at
          LDX ADX             ; right on top of him: no turning back and forth, the side he faces will do
          CPX #6
-         BCS fg_turn
+         BCS fg_walk
          STA SGN
-         BCC fg_at
-fg_turn: LDA SGN
-         STA OUT
-         RTS
 fg_at:   LDA ATK
          BNE fg_wait
-         LDA #ATK_CD
+         LDA #PUNCH_CD
+         STA ATK
          INC BURST
-         LDX BURST
-         CPX #BURST_N
+         LDA BURST
+         CMP #PUNCHES
          BCC fg_cd
-         LDX #0
-         STX BURST
-         LDA #BURST_CD
-fg_cd:   STA ATK
-         LDA #$80            ; A to the right, B to the left
+         LDA #$80            ; the combo is done
+         STA PLAN
+fg_cd:   LDA #$80            ; A to the right, B to the left
          LDX SGN
          CPX #1
          BEQ fg_b
          LDA #$40
 fg_b:    STA OUT
-fg_wait: RTS
+         RTS
+; by PLAN: jump forward from here on (nearer: straight up), up to here; and how near for a jump straight up
+FROM:    .db $14, $38, $14
+UPTO:    .db $38, $58, $28
+SIDE:    .db $20, $38, $20
 
 ; ---------------------------------------------------------------- menu
 MISSION: .db 0, 1, 2, 3, 5, 6, 7, 12, 13
@@ -1918,7 +2047,7 @@ def build(rom):
 
 def main():
     src = sys.argv[1]
-    dst = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'Double Dragon II - AI Partner.nes')
+    dst = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, 'Double Dragon II - Flying Jimmy.nes')
     rom, syms, n = build(open(src, 'rb').read())
     open(dst, 'wb').write(rom)
     print(f'{dst}: {n} bytes of new code, CRC32 {zlib.crc32(rom):08X}')

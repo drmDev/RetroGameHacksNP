@@ -1,9 +1,9 @@
-Double Dragon II - AI Partner
+Double Dragon II - Flying Jimmy
 
-Play Double Dragon II's co-op with a computer partner, start at any mission, and pull off the special moves more easily.
+Play Double Dragon II's co-op with an all-out computer partner, start at any mission, and pull off the special moves more easily.
 
 WHAT'S CHANGED
-- AI partner: In 2P PLAY A and B the computer controls Jimmy. He fights beside you, follows you up ladders, and waits out the hardest jumps until you are safe, then joins you. No second controller is needed. If you run out of lives, you take one of his. If he runs out, he returns at the next mission with 3, or right away when you press Select.
+- Flying Jimmy: In 2P PLAY A and B the computer controls Jimmy, and he attacks non-stop, mostly with flying knees and jumping spin kicks. He follows you up ladders and waits out the hardest jumps until you are safe, then joins you. No second controller is needed. If you run out of lives, you take one of his. If he runs out, he returns at the next mission with 3, or right away when you press Select.
 - Mission select: Start a new game at any mission of the chosen difficulty.
 - Flying knee: Twice the time to do it, also right after landing or getting up.
 - Jumping spin kick: Twice the time to do it near the top of a jump.
@@ -27,6 +27,6 @@ ROM REQUIRED
 - Headerless CRC32: 8A640AEF
 
 HOW TO PATCH
-Apply Double Dragon II - AI Partner.bps to a copy of your original ROM using Floating IPS or ROM Patcher JS (Lunar IPS cannot read .bps files). If you only want the easier special moves, apply optional/Double Dragon II - Easy Specials.ips instead (not both).
+Apply Double Dragon II - Flying Jimmy.bps to a copy of your original ROM using Floating IPS or ROM Patcher JS (Lunar IPS cannot read .bps files). If you only want the easier special moves, apply optional/Double Dragon II - Easy Specials.ips instead (not both).
 
 Tested in BizHawk (NesHawk core).
