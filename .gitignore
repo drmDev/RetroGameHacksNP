@@ -38,8 +38,23 @@ __pycache__/
 # Original box/cart scans (source for tools/astyanax/make_art.py; only the edited art is shared)
 /astyanax/orig_art/
 
-# Super Star Wars SA-1 work: traces, profiles, recordings, screenshots (regenerable, local only)
-/ssw-original/prof*/
-/ssw-original/dsh*
-/ssw-original/shot*
-/ssw-original/cmp_*.png
+# SA-1 port work: traces, profiles, recordings, screenshots (regenerable, local only)
+/*/prof*/
+/ssw-*/dsh*
+/ssw-*/shot*
+/ssw-*/cmp_*.png
+# Code maps made by codemap.py (megabytes, rebuilt from the traces; probe.txt stays tracked)
+/tools/*/sa1/codemap*.tsv
+/tools/*/trace/codemap*.tsv
+
+# Debug output from one-off runs
+*.log
+*_dbg.*
+*.out
+
+# Empire Strikes Back SA-1 port: research and debug tools (the build script doesn't need them)
+/tools/esb/
+/tools/ssw-esb/
+
+# Local Claude Code notification sound (used by a hook, not part of the hacks)
+/sounds/
