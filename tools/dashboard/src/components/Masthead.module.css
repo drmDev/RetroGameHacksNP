@@ -1,0 +1,41 @@
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 40px;
+  padding: 24px var(--edge) 18px;
+  background: var(--yellow);
+}
+.title {
+  margin-bottom: 14px;
+  font-size: clamp(44px, 7.4vw, 104px);
+  font-style: italic;
+  font-weight: 900;
+  font-stretch: 125%;
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+}
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 32px;
+}
+.figures dt {
+  font-size: 13px;
+}
+.figures dd {
+  font-size: 40px;
+  font-weight: 900;
+  font-stretch: 75%;
+  line-height: 1;
+}
+.figures .note {
+  max-width: 11ch;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 400;
+  font-stretch: 100%;
+  line-height: 1.2;
+}

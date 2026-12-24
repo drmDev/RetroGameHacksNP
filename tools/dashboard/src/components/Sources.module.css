@@ -1,0 +1,46 @@
+.sources {
+  margin-top: 32px;
+}
+.sources h3 {
+  font-size: 18px;
+  font-weight: 800;
+}
+.sources ul {
+  margin-top: 10px;
+  padding: 0;
+  list-style: none;
+}
+.sources li {
+  display: grid;
+  grid-template-columns: minmax(0, 150px) minmax(0, 1fr) 44px auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+}
+.site {
+  overflow-wrap: anywhere;
+}
+.bar {
+  height: 16px;
+  min-width: 2px;
+  background: var(--ink);
+}
+.count {
+  text-align: right;
+  font-weight: 700;
+}
+.trend:empty {
+  display: none;
+}
+.problem {
+  margin-top: 8px;
+  color: var(--red);
+}
+@media (max-width: 560px) {
+  .sources li {
+    grid-template-columns: minmax(0, 140px) minmax(0, 1fr) 44px;
+  }
+  .trend {
+    display: none;
+  }
+}

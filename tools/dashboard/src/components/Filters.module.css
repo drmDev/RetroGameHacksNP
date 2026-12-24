@@ -1,0 +1,8 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  padding: 8px var(--edge);
+  background: var(--ink);
+  color: var(--paper);
+}

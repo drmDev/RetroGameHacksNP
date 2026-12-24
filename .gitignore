@@ -30,6 +30,7 @@
 /AGENTS.md
 /CLAUDE.md
 /.claude/
+/docs/superpowers/
 
 # Build output
 /release/
@@ -62,3 +63,10 @@ __pycache__/
 
 # Local Claude Code notification sound (used by a hook, not part of the hacks)
 /sounds/
+
+# Download dashboard: history and page (tools/common/downloads.py)
+/stats/
+
+# Download dashboard: packages and built page (tools/dashboard, `npm run build`)
+/tools/dashboard/node_modules/
+/tools/dashboard/dist/

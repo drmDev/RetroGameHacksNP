@@ -1,0 +1,54 @@
+.screenshot,
+.noScreenshot {
+  display: block;
+  width: 100%;
+  aspect-ratio: 256 / 224;
+}
+.screenshot {
+  object-fit: cover;
+  image-rendering: pixelated; /* keeps the pixels sharp when enlarged */
+}
+.noScreenshot {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--ink);
+  color: var(--yellow);
+  font-size: clamp(32px, 5vw, 64px);
+  font-style: italic;
+  font-weight: 900;
+  font-stretch: 110%;
+  line-height: 0.9;
+  text-align: center;
+  text-wrap: balance;
+}
+.name {
+  margin: 14px 0 10px;
+  font-size: 36px;
+  font-weight: 900;
+  font-stretch: 85%;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.name a {
+  text-decoration: none;
+}
+.name a:hover {
+  text-decoration: underline;
+}
+.releases {
+  padding: 0;
+  list-style: none;
+}
+.releases li {
+  display: grid;
+  grid-template-columns: 60px 1fr auto;
+  padding: 4px 0;
+  border-top: 1px solid var(--ink);
+}
+.heading {
+  margin: 26px 0 8px;
+  font-size: 18px;
+  font-weight: 800;
+}
