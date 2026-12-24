@@ -1,0 +1,12 @@
+load title.State
+wait 4
+shot title-stage-select
+load fire.State
+wait 1
+shot stage1-ai-partner
+load special.State
+wait 1
+shot stage3-ai-partner
+load heli.State
+wait 1
+shot stage7-helicopter
