@@ -2,6 +2,7 @@
 from the user's screen (BizHawk activates its window at every launch, even started minimized).
 
 usage: python hidden.py [--cwd DIR] [--timeout SECONDS] program [args...]
+At most MOST programs run at once, in all sessions together: the others wait for a free place (the timeout starts after that).
 Waits for the program and returns its exit code (124 on timeout, after killing it).
 The desktop ("RetroGameHacksHeadless") is created on first use and reused.
 """
@@ -12,11 +13,18 @@ import sys
 
 DESKTOP = 'RetroGameHacksHeadless'
 GENERIC_ALL = 0x10000000
+MOST = 10
+PLACE = 'RetroGameHacksRun'    # + number: a named mutex per place, which Windows frees when its owner dies
 
 u32 = C.WinDLL('user32', use_last_error=True)
 k32 = C.WinDLL('kernel32', use_last_error=True)
 u32.CreateDesktopW.restype = W.HANDLE
 u32.CreateDesktopW.argtypes = [W.LPCWSTR, W.LPCWSTR, C.c_void_p, W.DWORD, W.DWORD, C.c_void_p]
+k32.CreateMutexW.restype = W.HANDLE
+k32.CreateMutexW.argtypes = [C.c_void_p, W.BOOL, W.LPCWSTR]
+k32.ReleaseMutex.argtypes = [W.HANDLE]
+k32.WaitForMultipleObjects.argtypes = [W.DWORD, C.POINTER(W.HANDLE), W.BOOL, W.DWORD]
+k32.WaitForMultipleObjects.restype = W.DWORD
 
 
 class STARTUPINFO(C.Structure):
@@ -32,7 +40,26 @@ class PROCINFO(C.Structure):
     _fields_ = [('hProcess', W.HANDLE), ('hThread', W.HANDLE), ('dwProcessId', W.DWORD), ('dwThreadId', W.DWORD)]
 
 
+def take_place():
+    """Waits until fewer than MOST programs run and returns the mutex to release afterwards."""
+    places = (W.HANDLE * MOST)(*[k32.CreateMutexW(None, False, f'{PLACE}{i}') for i in range(MOST)])
+    if not all(places):
+        raise OSError(C.get_last_error(), 'CreateMutexW failed')
+    got = k32.WaitForMultipleObjects(MOST, places, False, 0xFFFFFFFF)
+    if got == 0xFFFFFFFF:
+        raise OSError(C.get_last_error(), 'WaitForMultipleObjects failed')
+    return places[got & 0x7F]   # (bit 7: its last owner was killed)
+
+
 def run(argv, cwd=None, timeout=None):
+    place = take_place()
+    try:
+        return start(argv, cwd, timeout)
+    finally:
+        k32.ReleaseMutex(place)
+
+
+def start(argv, cwd, timeout):
     if not u32.CreateDesktopW(DESKTOP, None, None, 0, GENERIC_ALL, None):
         raise OSError(C.get_last_error(), 'CreateDesktopW failed')
     si = STARTUPINFO()

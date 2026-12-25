@@ -8,9 +8,6 @@ H=$(cd "$(dirname "$0")" && pwd -W 2>/dev/null || pwd)
 case "$1" in /*|?:*) R="$1";; *) R="$(pwd -W 2>/dev/null || pwd)/$1";; esac
 mkdir -p "$2/shots"; rm -f "$2"/shots/a*.png; cp "$3" "$2/" || exit 1
 W=$(cd "$2" && pwd -W 2>/dev/null || pwd)
-[ -f "$W/config.ini" ] || cp /c/Games/_MISC/BizHawk/config.ini "$W/config.ini"
-sed -i 's/"SoundEnabled": true/"SoundEnabled": false/' "$W/config.ini"
-cd /c/Games/_MISC/BizHawk
 JK_DIR="$W" JK_STATE="$(basename "$3")" JK_N="$4" JK_INV="$5" JK_SHOT="${6:-150}" JK_RING="$JK_RING" \
-  timeout 600 ./EmuHawk.exe --config="$W/config.ini" --lua="$H/aitest.lua" "$R" >/dev/null 2>&1
+  TIMEOUT=600 sh "$H/../../common/bizhawk/lua.sh" "$H/aitest.lua" "$R" "$W"
 cat "$W/ai.log"

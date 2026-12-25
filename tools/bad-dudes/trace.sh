@@ -13,7 +13,6 @@ if [ ! -f "$W/config.ini" ]; then
       -e 's/"NTSC_BottomLine": 231,/"NTSC_BottomLine": 239,/' \
       /c/Games/_MISC/BizHawk/config.ini > "$W/config.ini"
 fi
-cd /c/Games/_MISC/BizHawk
-BH_DOM=${BH_DOM:-RAM} BH_DIR="$W" BH_CMDS="$CMDS" BH_TRACE="$4" BH_NOCHAIN="${BH_NOCHAIN:-0}" BH_REGS="${BH_REGS:-0}" BH_RUNLUA="$C/run.lua" \
-  ./EmuHawk.exe --config="$W/config.ini" --lua="$H/trace.lua" "$ROM" >/dev/null 2>&1
+BH_DOM=${BH_DOM:-RAM} BH_CMDS="$CMDS" BH_TRACE="$4" BH_NOCHAIN="${BH_NOCHAIN:-0}" BH_REGS="${BH_REGS:-0}" BH_RUNLUA="$C/run.lua" \
+  sh "$C/lua.sh" "$H/trace.lua" "$ROM" "$W"
 cat "$W/run.log"

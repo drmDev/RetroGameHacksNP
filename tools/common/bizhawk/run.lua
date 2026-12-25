@@ -10,6 +10,7 @@ local log = io.open(dir .. "run.log", "w")
 local D = os.getenv("BH_DOM") or "WRAM"
 local watched, written = {}, {}
 client.speedmode(6400)
+local prev
 for line in io.lines(cmdfile) do
   local w = {}
   for t in line:gmatch("%S+") do w[#w + 1] = t end
@@ -23,6 +24,9 @@ for line in io.lines(cmdfile) do
     end
     for i = 1, tonumber(w[3]) do joypad.set(p); emu.frameadvance() end
   elseif c == "shot" then
+    if prev == "press" then  -- the picture is taken before this frame's PPU updates land
+      log:write("warning: shot ", w[2], " right after a press shows the screen one step behind; put `wait 2` between\n")
+    end
     client.screenshot(dir .. "shots/" .. w[2] .. ".png")
   elseif c == "poke" then
     memory.write_u8(tonumber(w[2], 16), tonumber(w[3], 16), D)
@@ -64,6 +68,7 @@ for line in io.lines(cmdfile) do
   elseif c and not c:match("^#") then
     log:write("unknown command: ", line, "\n")
   end
+  prev = c
   log:flush()
 end
 log:close()

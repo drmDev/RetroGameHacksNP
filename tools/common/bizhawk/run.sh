@@ -3,6 +3,10 @@
 # usage: run.sh <rom> <cmds.txt> <workdir>
 #   workdir receives run.log, shots/, savestates, and a private config.ini that
 #   selects the bsnes core (Snes9x in BizHawk 2.9 exposes no WRAM domain).
+# NES: BH_DOM=RAM. Zapper games: in the workdir's config.ini set "NesRightPort": "Zapper" (then zap / aim).
+# Menus ignore input for a while after a transition: wait about 120 frames before the next press.
+# BizHawk reloads cartridge RAM from <system>/SaveRAM/<rom name>.SaveRAM, so such games don't start clean.
+# Start as many as you like: hidden.py runs 10 at once, the others wait.
 # BizHawk runs from its own folder, so the ROM, command file and workdir are made absolute here.
 # BizHawk runs on a hidden desktop (tools/common/hidden.py) so it never takes the focus
 HID="$(cd "$(dirname "$0")" && git rev-parse --show-toplevel)/tools/common/hidden.py"
