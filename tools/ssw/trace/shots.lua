@@ -9,7 +9,7 @@ local EVERY = tonumber(os.getenv("EVERY") or "60")
 local TAG = os.getenv("TAG") or ("demo" .. DEMO)
 local LOWRAM = os.getenv("LOWRAM") or "WRAM"
 local dir = W .. "/shots_" .. TAG
-os.execute('mkdir "' .. dir:gsub("/", "\\") .. '" 2>nul')
+luanet.load_assembly("mscorlib"); luanet.import_type("System.IO.Directory").CreateDirectory(dir)  -- (os.execute flashes a window)
 client.speedmode(6400)
 local first = nil
 event.onmemoryexecute(function() memory.write_u16_le(0x0903, DEMO - 1, LOWRAM) end, 0x81E604)

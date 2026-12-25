@@ -3,7 +3,7 @@
 local W = os.getenv("BH_DIR") or "."
 local TAG = os.getenv("TAG") or "x"
 local dir = W .. "/as_" .. TAG
-os.execute('mkdir "' .. dir:gsub("/", "\\") .. '" 2>nul')
+luanet.load_assembly("mscorlib"); luanet.import_type("System.IO.Directory").CreateDirectory(dir)  -- (os.execute flashes a window)
 local log = io.open(W .. "/as_" .. TAG .. ".log", "w")
 event.onframeend(function()
   local f = emu.framecount()

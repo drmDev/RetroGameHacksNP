@@ -8,7 +8,7 @@ local here = debug.getinfo(1, "S").source:sub(2):match("(.*[/\\])") or ""
 local S = dofile(here .. "scenario.lua")
 local D = os.getenv("DOM") or ""
 local dir = W .. "/" .. TAG
-os.execute('mkdir "' .. dir:gsub("/", "\\") .. '" 2>nul')
+luanet.load_assembly("mscorlib"); luanet.import_type("System.IO.Directory").CreateDirectory(dir)  -- (os.execute flashes a window)
 local log = io.open(W .. "/" .. TAG .. ".log", "w")
 local pads = io.open(W .. "/" .. TAG .. ".pads", "w")
 local given

@@ -7,7 +7,7 @@
 local W = os.getenv("BH_DIR") or "."
 local TAG = os.getenv("TAG") or "play"
 local DIR = W .. "/rec_" .. TAG
-os.execute('mkdir "' .. DIR:gsub("/", "\\") .. '" 2>nul')
+luanet.load_assembly("mscorlib"); luanet.import_type("System.IO.Directory").CreateDirectory(DIR)  -- (os.execute flashes a window)
 local BTN = {"Up", "Down", "Left", "Right", "Select", "Start", "Y", "B", "X", "A", "L", "R"}
 
 local seg, out, segframes = 0, nil, 0

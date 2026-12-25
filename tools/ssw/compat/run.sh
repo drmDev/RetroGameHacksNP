@@ -26,7 +26,7 @@ if [ "$1" = "--job" ]; then
     lr-snes9x) python "$C/lrrun.py" s9x "$R1" "$W" "$T" "$SEL" ;;
     mesen|mesen-zero)
       # the test runner stops after 100 s: mesen.lua runs in parts, exit 2 = part done, go on
-      rm -f "$W/mesen/Saves/compat_$T".* "$W/$T.part"
+      rm -f "$W/mesen/Saves/compat_$T".* "$W/$T.part"; mkdir -p "$W/$T"
       while :; do
         rc=0
         (cd "$W/mesen" && BH_DIR="$W" TAG=$T SEL=$SEL COMPAT_DIR="$C" python "$HID" --timeout 300 \

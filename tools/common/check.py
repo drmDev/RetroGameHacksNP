@@ -1,11 +1,12 @@
 """Checks the repo's rules that a program can judge, so AGENTS.md doesn't have to repeat them.
 
-  python tools/common/check.py              check every launcher, build script and readme
+  python tools/common/check.py              check every launcher, Lua script, build script and readme
   python tools/common/check.py FILE...      check these files only
   python tools/common/check.py --hook       Claude Code hook: tool call as JSON on stdin; exit 2 = refused
 
 Rules (each message says how to fix it):
   *.sh              EmuHawk runs through hidden.py (it steals the focus otherwise), with the sound off
+  *.lua             no os.execute / io.popen: each call opens a Terminal window on the user's screen, hidden desktop or not
   <game>/make_*.py  has a docstring (it records the patches)
   AGENTS.md         stays under AGENTS_MAX bytes: it is loaded into every session
   <game>/dist/readme.txt  release.py's readme_problems()
@@ -55,6 +56,13 @@ def check_launcher(text):
     return probs
 
 
+def check_lua(text):
+    code = re.sub(r"--.*", "", text)
+    return ["os.execute / io.popen opens a Terminal window over the user's work. A folder without it: "
+            'luanet.load_assembly("mscorlib"); luanet.import_type("System.IO.Directory").CreateDirectory(dir)'
+            ] if re.search(r"\bos\.execute\b|\bio\.popen\b", code) else []
+
+
 def in_game(rel):
     """The parts of a path inside its game's folder ("dist", "readme.txt")."""
     return rel.parts[3:] if rel.parts[0] == "games" else rel.parts[1:]
@@ -76,6 +84,8 @@ def check_file(path):
             "a rule as a check here or in release.py"]
     if path.suffix == ".sh":
         return check_launcher(path.read_text(encoding="utf-8"))
+    if path.suffix == ".lua":
+        return check_lua(path.read_text(encoding="utf-8"))
     if len(in_game(rel)) == 1 and path.match("make_*.py"):
         try:
             doc = ast.get_docstring(ast.parse(path.read_text(encoding="utf-8")))
@@ -115,7 +125,7 @@ def hook():
 def main(argv):
     if argv == ["--hook"]:
         return hook()
-    files = argv or sorted([*ROOT.glob("AGENTS.md"), *ROOT.glob("tools/**/*.sh"),
+    files = argv or sorted([*ROOT.glob("AGENTS.md"), *ROOT.glob("tools/**/*.sh"), *ROOT.glob("tools/**/*.lua"),
                             *(f for g in games.folders(ROOT).values() for f in [*g.glob("make_*.py"), *g.glob("dist/readme.txt")])])
     bad = report(files)
     print(f"check: {bad} problem(s) in {len(files)} files")

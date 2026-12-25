@@ -25,7 +25,7 @@ if not DIR then
 end
 DIR = DIR:gsub("\\", "/")
 for _, d in ipairs({"", "/shots", "/timeline"}) do
-  os.execute('if not exist "' .. (DIR .. d):gsub("/", "\\") .. '" mkdir "' .. (DIR .. d):gsub("/", "\\") .. '"')
+  luanet.load_assembly("mscorlib"); luanet.import_type("System.IO.Directory").CreateDirectory(DIR .. d)  -- (os.execute flashes a window)
 end
 
 local MAIN = mainmemory.getname()

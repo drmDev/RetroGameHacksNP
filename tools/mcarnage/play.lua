@@ -6,7 +6,7 @@
 W = os.getenv("BH_DIR") .. "/"
 local LEVEL = tonumber(os.getenv("LEVEL") or "02", 16)
 local out = io.open(W .. "play.log", "w")
-os.execute('mkdir "' .. (W .. "shots"):gsub("/", "\\") .. '" 2>nul')
+luanet.load_assembly("mscorlib"); luanet.import_type("System.IO.Directory").CreateDirectory(W .. "shots")  -- (os.execute flashes a window)
 client.speedmode(6400)
 function log(...)
   local t = {...}

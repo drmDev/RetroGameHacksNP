@@ -52,6 +52,15 @@ class Launchers(unittest.TestCase):
         self.assertIn("sound", check.check_launcher(GOOD_LAUNCHER.replace("false", "true"))[0])
 
 
+class Lua(unittest.TestCase):
+    def test_terminal_window(self):
+        self.assertIn("Terminal", check.check_lua("os.execute('mkdir x')")[0])
+        self.assertIn("Terminal", check.check_lua("local p = io.popen('dir')")[0])
+
+    def test_good(self):
+        self.assertEqual(check.check_lua("CreateDirectory(dir)  -- (os.execute flashes a window)"), [])
+
+
 class Commands(unittest.TestCase):
     def test_direct_launch_refused(self):
         for c in ("cd /c/BizHawk && ./EmuHawk.exe --lua=x.lua rom.nes", "C:/BizHawk/EmuHawk.exe rom",

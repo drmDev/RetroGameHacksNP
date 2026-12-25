@@ -8,8 +8,7 @@ local W = os.getenv("BH_DIR") or "."
 local TAG = os.getenv("TAG") or "x"
 local src = io.open(os.getenv("COMPAT_DIR") .. "/scenario.lua"):read("a")
 local S = load(src)()
-local dir = W .. "/" .. TAG
-os.execute('mkdir "' .. dir:gsub("/", "\\") .. '" 2>nul')
+local dir = W .. "/" .. TAG  -- made by run.sh
 local PART = tonumber(os.getenv("PART") or "6000")
 local partf = W .. "/" .. TAG .. ".part"
 local resume = io.open(partf, "rb")
