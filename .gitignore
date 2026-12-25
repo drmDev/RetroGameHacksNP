@@ -79,3 +79,4 @@ __pycache__/
 # Download dashboard: packages and built page (tools/dashboard, `npm run build`)
 /tools/dashboard/node_modules/
 /tools/dashboard/dist/
+/tools/common/*.html
