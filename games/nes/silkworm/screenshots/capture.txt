@@ -1,6 +1,0 @@
-load title.State
-wait 4
-shot title-stage-select
-load p08s07.State
-wait 1
-shot stage4-ai-partner

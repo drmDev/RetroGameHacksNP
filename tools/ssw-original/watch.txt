@@ -1,7 +1,0 @@
-# Super Star Wars SA-1 build: the game RAM is in BW-RAM (SA1 BWRAM = low RAM $0000-$1FFF)
-mode 4DA SA1 BWRAM
-level 368 SA1 BWRAM
-lives 8FB SA1 BWRAM
-ties 886 SA1 BWRAM
-towers 888 SA1 BWRAM
-stagesel 1C0 SA1 IRAM

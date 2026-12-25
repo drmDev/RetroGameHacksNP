@@ -1,6 +1,0 @@
-load select4.State
-wait 2
-shot select-world4
-load stage41.State
-wait 2
-shot world4-1-luigi

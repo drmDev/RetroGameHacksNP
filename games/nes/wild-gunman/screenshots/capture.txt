@@ -1,6 +1,0 @@
-load fire.State
-wait 3
-shot game-a-fire
-load gang.State
-wait 2
-shot game-c-gang

@@ -1,6 +1,0 @@
-load shop-air-blade.State
-wait 2
-shot shop-half-price
-load bogmire.State
-wait 2
-shot bogmire-division-b

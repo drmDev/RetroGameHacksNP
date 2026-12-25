@@ -1,7 +1,0 @@
-.columns {
-  display: grid;
-  grid-template-columns: var(--columns);
-  align-items: start;
-  gap: 40px 44px;
-  padding: 28px var(--edge) 60px;
-}

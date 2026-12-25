@@ -1,6 +1,0 @@
-load title-logo.State
-wait 4
-shot title-assyanax
-load hit.State
-wait 5
-shot stage1-axe-swing

@@ -1,4 +1,16 @@
-# ROMs are never published, original or patched. Hacks ship as .ips patches.
+# This repo shows only what players need: README.md and, per game, the patch with its readme (dist/),
+# screenshots and maps. Everything else (build scripts, tools, notes) stays local.
+/*
+!/.gitignore
+!/README.md
+!/games/
+/games/*/*/*
+!/games/*/*/dist/
+!/games/*/*/screenshots/
+!/games/*/*/maps/
+capture.txt
+
+# ROMs are never published, original or patched. Also zips, emulator saves and states.
 *.nes
 *.fds
 *.sfc
@@ -7,6 +19,8 @@
 *.swc
 *.gen
 *.smd
+*.md
+!/README.md
 *.bin
 *.32x
 *.gb
@@ -17,75 +31,11 @@
 *.pce
 *.iso
 *.cue
-# Zipped ROM dumps (release zips are built in /release/, also ignored)
 *.zip
 *.7z
-
-# Emulator saves and states
 *.State
 *.sav
 *.srm
-
-# Local-only notes for AI agents
-/AGENTS.md
-/CLAUDE.md
-/.claude/
-/docs/superpowers/
-
-# Build output
-/release/
-__pycache__/
-
-# Original box/cart scans (source for tools/astyanax/make_art.py; only the edited art is shared)
-/games/nes/astyanax/orig_art/
-
-# SA-1 port work: traces, profiles, recordings, screenshots (regenerable, local only)
-/*/prof*/
-/games/*/*/prof*/
-/games/snes/ssw-*/dsh*
-/games/snes/ssw-*/shot*
-/games/snes/ssw-*/cmp_*.png
-# Code maps made by codemap.py (megabytes, rebuilt from the traces; probe.txt stays tracked)
-/tools/*/sa1/codemap*.tsv
-/tools/*/trace/codemap*.tsv
-
-# Debug output from one-off runs
 *.log
-*_dbg.*
 *.out
-
-# Empire Strikes Back SA-1 port: research and debug tools (the build script doesn't need them)
-/tools/esb/
-/tools/ssw-esb/
-
-# Return of the Jedi SA-1 port: same
-/tools/rotj/
-/tools/ssw-rotj/
-
-# TMNT III: research and debug tools (the build script doesn't need them). Shared: the rule checks and the sound check
-/tools/tmnt3/*
-!/tools/tmnt3/start.lua
-!/tools/tmnt3/rules.lua
-!/tools/tmnt3/banks.lua
-!/tools/tmnt3/perf/
-/tools/tmnt3/perf/*
-!/tools/tmnt3/perf/sound.py
-
-# nesim, the NES simulator behind the speed-ups, and what it knows about each game: local research tool (no build script needs it)
-/tools/common/nesim/
-/tools/common/nesim.py
-/tools/*/nesim.txt
-
-# Bad Dudes: research and debug tools (the build script doesn't need them)
-/tools/bad-dudes/
-
-# Local Claude Code notification sound (used by a hook, not part of the hacks)
-/sounds/
-
-# Download dashboard: history and page (tools/common/downloads.py)
-/stats/
-
-# Download dashboard: packages and built page (tools/dashboard, `npm run build`)
-/tools/dashboard/node_modules/
-/tools/dashboard/dist/
-/tools/common/*.html
+*_dbg.*
