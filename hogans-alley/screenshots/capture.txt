@@ -1,0 +1,6 @@
+load gang.State
+wait 3
+shot hogans-alley-b-crosshair
+load trick.State
+wait 4
+shot trick-shot-crosshair

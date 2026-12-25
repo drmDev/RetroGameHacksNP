@@ -1,0 +1,6 @@
+load bottle.State
+wait 6
+shot stage1-crosshair
+load balloon.State
+wait 4
+shot stage3-balloon
