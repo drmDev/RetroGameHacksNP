@@ -27,6 +27,7 @@ Patches are on the [Releases](../../releases) page, one release line per game (t
 | Silkworm | NES | AI Partner | [`silkworm`](games/nes/silkworm/) |
 | Spider-Man and Venom: Maximum Carnage | SNES | AI Co-op | [`mcarnage`](games/snes/mcarnage/) |
 | Spider-Man and Venom: Separation Anxiety | Mega Drive | AI Co-op | [`sanxiety`](games/megadrive/sanxiety/) |
+| Spider-Man and Venom: Separation Anxiety | SNES | AI Co-op | [`s-anxiety-snes`](games/snes/s-anxiety-snes/) |
 | Super C | NES | Stage Select | [`super-c`](games/nes/super-c/) |
 | Super Mario Bros. 2 | NES | Stage Select | [`smb2`](games/nes/smb2/) |
 | Super Star Wars | SNES | SA-1 | [`ssw-original`](games/snes/ssw-original/) |
