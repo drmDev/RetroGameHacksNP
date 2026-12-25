@@ -1,5 +1,0 @@
-# Silkworm for tools/common/nesim.py. The main program does the work, the NMI only what has to be done in the vblank (map: games/nes/silkworm/make_silkworm_partner.py).
-wait C7B0-C7B3 B703-B706 D0EA-D0ED
-play 20=02 23>00 23<04 4F=00
-# stage
-show 21

@@ -13,7 +13,7 @@ Patches are on the [Releases](../../releases) page, one release line per game (t
 | Game | Platform | Hack | Folder |
 | --- | --- | --- | --- |
 | Astyanax | NES | Assyanax | [`astyanax`](games/nes/astyanax/) |
-| Bad Dudes | NES | Twice as Bad; Stage Select | [`bad-dudes`](bad-dudes/) |
+| Bad Dudes | NES | Twice as Bad; Stage Select | [`bad-dudes`](games/nes/bad-dudes/) |
 | Batman - The Video Game | NES | Stage Select | [`batman`](games/nes/batman/) |
 | Cabal | NES | Enhanced (Better Aiming, AI Partner, Stage Select) | [`cabal`](games/nes/cabal/) |
 | Double Dragon | NES | Real Double Dragon - AI Partner | [`double-dragon`](games/nes/double-dragon/) |

@@ -71,6 +71,14 @@ __pycache__/
 /tools/tmnt3/perf/*
 !/tools/tmnt3/perf/sound.py
 
+# nesim, the NES simulator behind the speed-ups, and what it knows about each game: local research tool (no build script needs it)
+/tools/common/nesim/
+/tools/common/nesim.py
+/tools/*/nesim.txt
+
+# Bad Dudes: research and debug tools (the build script doesn't need them)
+/tools/bad-dudes/
+
 # Local Claude Code notification sound (used by a hook, not part of the hacks)
 /sounds/
 

@@ -1,8 +1,0 @@
-# Cabal for tools/common/nesim.py. The main program does the work with the NMI switched off, then waits for it (map: games/nes/cabal/make_cabal_partner.py).
-wait A493-A496 A1E9-A1EC A1F2-A1F5 81C7-81D0 814D-8152
-play 31!00
-brk
-# (a JMP that the bank calls put there)
-runs 0000-0002
-# stage, enemies left
-show D2 D3 CF

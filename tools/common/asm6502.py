@@ -14,6 +14,8 @@ Syntax, one statement per line, ';' starts a comment:
     .db $01, 2, sym     raw bytes
 Expressions: a symbol or number, optionally +/- a number; <expr / >expr for
 the low / high byte.
+
+assemble(..., far=True): a branch that doesn't reach its label becomes the opposite branch over a JMP (else: ValueError).
 """
 import re
 from d6502 import OPS, SIZE
@@ -72,7 +74,26 @@ def _parse(operand):
     return 'abs', o
 
 
-def assemble(src, org, symbols=None):
+OPPOSITE = {'BEQ': 'BNE', 'BCC': 'BCS', 'BMI': 'BPL', 'BVC': 'BVS'}
+OPPOSITE.update({b: a for a, b in OPPOSITE.items()})
+
+
+class TooFar(ValueError):
+    pass
+
+
+def assemble(src, org, symbols=None, far=False):
+    long = set()
+    while True:
+        try:
+            return _assemble(src, org, symbols, long)
+        except TooFar as e:
+            if not far:
+                raise
+            long.add(e.args[1])
+
+
+def _assemble(src, org, symbols, long):
     syms = dict(symbols or {})
     lines = []
     for raw in src.splitlines():
@@ -97,10 +118,13 @@ def assemble(src, org, symbols=None):
         fam, expr = _parse(operand)
         if (mn, 'rel') in ENC:
             if not final:
-                return bytes(2)
+                return bytes(5 if cur[0] in long else 2)
+            if cur[0] in long:
+                v = _num(expr, syms)
+                return bytes([ENC[(OPPOSITE[mn], 'rel')], 3, ENC[('JMP', 'abs')], v & 0xFF, v >> 8])
             d = _num(expr, syms) - (pc + 2)
             if not -128 <= d <= 127:
-                raise ValueError(f'branch out of range at ${pc:04X}: {stmt}')
+                raise TooFar(f'branch out of range at ${pc:04X}: {stmt}', cur[0])
             return bytes([ENC[(mn, 'rel')], d & 0xFF])
         if fam in ('imp', 'acc'):
             mode = fam if (mn, fam) in ENC else ('imp' if fam == 'acc' else 'acc')

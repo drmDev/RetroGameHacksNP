@@ -1,7 +1,0 @@
-# TMNT II for tools/common/nesim.py. Everything runs inside the NMI; the main program only waits and stirs the random number.
-wait FDE7-FDF2
-play 18=05 3C=03
-busy 1C
-random 22
-# area, scrolling
-show 42 B1 B4
