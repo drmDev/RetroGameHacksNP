@@ -78,11 +78,24 @@ event.onexit(function() if out then out:close() end wlog:close() end)
 
 new_segment()
 console.log("playtest.lua: recording to " .. DIR .. " (keyboard M = mark)")
+-- PT_NOTE: a warning from playtest.py start, shown for the first 10 seconds
+local NOTE, note_frames = os.getenv("PT_NOTE"), 0
+if NOTE and NOTE ~= "" then console.log(NOTE) else NOTE = nil end
+-- PT_EXTRA: a script that returns {before=function, after=function}, called around every frame.
+-- What it sets with joypad.set is recorded like real input; it may also load savestates in after().
+local EXTRA = os.getenv("PT_EXTRA")
+EXTRA = EXTRA and EXTRA ~= "" and dofile(EXTRA) or {}
 local nshot, prevM = 0, false
 while true do
+  if NOTE and note_frames < 600 then
+    if note_frames % 120 == 0 then gui.addmessage(NOTE) end
+    note_frames = note_frames + 1
+  end
+  if EXTRA.before then EXTRA.before() end
   polled = pads()
   local before = emu.framecount()
   emu.frameadvance()
+  if EXTRA.after then EXTRA.after() end
   local f = emu.framecount()
   -- rewind (and anything else that jumps the frame counter) fires no loadstate event
   if f ~= before + 1 then loading = true end

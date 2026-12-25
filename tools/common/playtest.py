@@ -1,13 +1,16 @@
 """Play-test sessions: the user plays a hack in BizHawk while it is recorded, Claude reads it back.
 
-  python tools/common/playtest.py start <game> [--rom ROM] [--name NAME]
+  python tools/common/playtest.py start <game> [--rom ROM] [--name NAME] [--practice]
       (or double-click <game>/playtest.bat, or tools/common/playtest.bat <game>)
       Opens BizHawk (visible, sound as in the user's config) on the game's patched ROM with
       tools/common/bizhawk/playtest.lua recording into release/playtest/<game>/<name>/, which
       becomes the current session. The ROM is copied into the session, so replays use the exact
-      build that was played. ROM default: the newest ROM file in <game>/ that is not the original
-      (the one whose CRC32 dist/readme.txt names). tools/<game>/watch.txt (lines
-      "name hexaddr [domain]") picks the RAM bytes logged every second.
+      build that was played; it runs as "<game> playtest", so each game has its own savestate
+      slots, and slots saved on an older build are named on screen. ROM default: the newest
+      ROM file in <game>/ that is not the original (the one whose CRC32 dist/readme.txt names). tools/<game>/watch.txt (lines
+      "name hexaddr [domain]") picks the RAM bytes logged every second. Controller settings changed
+      in BizHawk during a session are kept for the game's next one. --practice adds
+      tools/<game>/practice.lua, which plays the other player (PT_EXTRA in playtest.lua).
   python tools/common/playtest.py status [session]
       What was played: segments, frames, marks, the last watch.log lines, and two contact sheets
       to look at: last10s.png (the last 10 s, 3 shots a second, oldest first) and timeline.png
@@ -22,11 +25,12 @@
   python tools/common/playtest.py list
 
 Keyboard M in BizHawk marks a moment (mark_N.png and mark_N.State in the session, "MARKn" in
-watch.log), so the user can say "mark 3: he fell in the water". See AGENTS.md, Play tests.
+watch.log), so the user can say "mark 3: he fell in the water".
 """
 import argparse
 import datetime
 import glob
+import json
 import os
 import re
 import shutil
@@ -96,13 +100,61 @@ def current():
     return p if os.path.isdir(p) else None
 
 
+PAD_KEYS = ("AllTrollers", "AllTrollersAutoFire", "AllTrollersAnalog")
+
+
+def keep_pads(cfg, sess):
+    """Controller settings made during a play test live on: each controller type is taken from this
+    game's last session, unless the user has since changed it in their own BizHawk config.
+    base_pads.json in the session = what their own config said when it started."""
+    json.dump({k: cfg.get(k, {}) for k in PAD_KEYS},
+              open(os.path.join(sess, "base_pads.json"), "w", encoding="utf-8"))
+    olds = [p for p in glob.glob(os.path.join(os.path.dirname(sess), "*", "play_config.ini"))
+            if os.path.dirname(p) != sess]
+    for path in sorted(olds, key=os.path.getmtime, reverse=True):
+        try:
+            last = json.load(open(path, encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            continue
+        try:
+            base = json.load(open(os.path.join(os.path.dirname(path), "base_pads.json"), encoding="utf-8"))
+        except (OSError, ValueError):
+            base = {}
+        for k in PAD_KEYS:
+            for pad, keys in last.get(k, {}).items():
+                mine = cfg.setdefault(k, {}).get(pad)
+                if pad not in base.get(k, {}) or base[k][pad] == mine:
+                    cfg[k][pad] = keys
+        return
+
+
+def old_states(game, stem, crc):
+    """Names of the game's play-test savestates (BizHawk's <system>/State/<stem>.*) made on another
+    build than crc. <game>/builds.json: "last" = build of the session before this one, "states" =
+    {file: [mtime, build]}; a file that is new or rewritten since then was made in that session."""
+    path = os.path.join(ROOT, game, "builds.json")
+    try:
+        b = json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        b = {}
+    known, now = b.get("states", {}), {}
+    for p in glob.glob(os.path.join(BH, "*", "State", glob.escape(stem) + ".*.State")):
+        n, t = os.path.basename(p), int(os.path.getmtime(p))
+        now[n] = known[n] if n in known and known[n][0] == t else [t, b.get("last", "")]
+    json.dump({"last": crc, "states": now}, open(path, "w", encoding="utf-8"), indent=1)
+    return sorted(n for n, (_, c) in now.items() if c and c != crc)
+
+
 def play_config(sess):
     """The user's BizHawk config with the cores the headless harness uses (so savestates load
-    in replays): SNES on BSNESv115+. Sound and display stay as the user has them."""
+    in replays): SNES on BSNESv115+. Sound and display stay as the user has them; controller
+    settings changed in an earlier play test of the game are kept (keep_pads)."""
     src = open(os.path.join(BH, "config.ini"), encoding="utf-8-sig").read()
     src = src.replace('"SNES": "Snes9x"', '"SNES": "BSNESv115+"')
+    cfg = json.loads(src)
+    keep_pads(cfg, sess)
     path = os.path.join(sess, "play_config.ini")
-    open(path, "w", encoding="utf-8").write(src)
+    json.dump(cfg, open(path, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
     return path
 
 
@@ -117,6 +169,14 @@ def cmd_start(a):
         os.makedirs(os.path.join(sess, d), exist_ok=True)
     srom = os.path.join(sess, "rom" + os.path.splitext(rom)[1].lower())
     shutil.copyfile(rom, srom)
+    # BizHawk names savestates and cartridge saves after the ROM file, so it plays a name of the
+    # game's own (as rom.*, every game shared the same slots: a Jedi state loaded into Empire crashed
+    # BizHawk). A second name for the same file: replays and tools keep using rom.*.
+    stem = f"{game} playtest"
+    played = os.path.join(sess, stem + os.path.splitext(srom)[1])
+    if os.path.exists(played):
+        os.remove(played)
+    os.link(srom, played)
     watch = os.path.join(REPO, "tools", game, "watch.txt")
     if os.path.isfile(watch):
         shutil.copyfile(watch, os.path.join(sess, "watch.txt"))
@@ -124,9 +184,19 @@ def cmd_start(a):
     open(CURRENT, "w", encoding="utf-8").write(sess + "\n")
     cfg = play_config(sess)
     env = dict(os.environ, PT_DIR=fwd(sess))
+    old = old_states(game, stem, f"{zlib.crc32(open(srom, 'rb').read()):08X}")
+    if old:
+        slots = ", ".join(re.sub(r".*QuickSave(\d+)\.State", r"slot \1", n) for n in old)
+        env["PT_NOTE"] = f"Saved on an older build, may misbehave: {slots}"
+        print(env["PT_NOTE"])
+    if a.practice:
+        extra = os.path.join(REPO, "tools", game, "practice.lua")
+        if not os.path.isfile(extra):
+            sys.exit(f"no {extra}")
+        env["PT_EXTRA"] = fwd(extra)
     lua = os.path.join(REPO, "tools", "common", "bizhawk", "playtest.lua")
     # the user plays this one: a normal window, detached from this shell
-    subprocess.Popen([os.path.join(BH, "EmuHawk.exe"), f"--config={cfg}", f"--lua={lua}", srom],
+    subprocess.Popen([os.path.join(BH, "EmuHawk.exe"), f"--config={cfg}", f"--lua={lua}", played],
                      cwd=BH, env=env, creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP,
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     print(f"session {sess}\nrom {rom}")
@@ -261,6 +331,7 @@ def main():
     s.add_argument("game")
     s.add_argument("--rom")
     s.add_argument("--name")
+    s.add_argument("--practice", action="store_true", help="also run tools/<game>/practice.lua (a scripted second player)")
     s.set_defaults(fn=cmd_start)
     s = sub.add_parser("status")
     s.add_argument("session", nargs="?")
