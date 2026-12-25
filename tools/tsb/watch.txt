@@ -1,0 +1,16 @@
+poss 70
+play 71
+ball 72
+types 75
+quarter 76
+call1 78
+call2 79
+p1man_lo 84
+p1man_hi 85
+co_hi 65F
+co_lo 6F7
+co_on 6F8
+co_off 6F9
+co_def 6FA
+co_ctrl 6FB
+co_lock 6FC
