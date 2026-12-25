@@ -21,7 +21,11 @@
   --yellow: #ffd900;
   --pale-yellow: #fff6bf;
   --red: #e4002b;
-  --edge: 32px; /* space at the left and right of the page */
+  /* Space at the left and right of the page: at least 32px, and on a wide window
+     whatever centers the content at 1296px (648px on each side of the middle). */
+  --edge: max(32px, calc(50% - 648px));
+  /* The masthead and the content below share these columns, so they line up. */
+  --columns: minmax(0, 1.25fr) minmax(0, 1fr);
 }
 
 * {
@@ -49,5 +53,6 @@ a {
 @media (max-width: 860px) {
   :root {
     --edge: 16px;
+    --columns: minmax(0, 1fr);
   }
 }

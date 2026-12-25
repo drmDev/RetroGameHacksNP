@@ -1,13 +1,7 @@
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: var(--columns);
   align-items: start;
   gap: 40px 44px;
-  max-width: 1360px;
   padding: 28px var(--edge) 60px;
-}
-@media (max-width: 860px) {
-  .columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }

@@ -12,11 +12,10 @@ export function Masthead({ ranking, data }: { ranking: RankedHack[]; data: Dashb
           <br />
           chart
         </h1>
-        <p>GitHub checked {dateTime(data.updated)}</p>
+        <p>Last Updated: {dateTime(data.updated)}</p>
       </div>
       <dl className={styles.figures}>
         <Figure label="Downloads" value={number(sum(ranking.map((r) => r.hack.count)))} />
-        <Figure label="Hacks" value={number(ranking.length)} />
         <Gain label="24 hours" value={sumKnown(ranking.map((r) => r.day))} />
         <Gain label="7 days" value={sumKnown(ranking.map((r) => gain(data, r.hack, 7)))} />
       </dl>

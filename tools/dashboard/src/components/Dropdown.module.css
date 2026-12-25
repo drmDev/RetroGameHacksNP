@@ -4,12 +4,16 @@
   gap: 8px;
   min-width: 0;
 }
+/* The label is plain yellow text; the box around the value says "click here". */
+.label {
+  color: var(--yellow);
+}
 .trigger {
   display: flex;
   gap: 8px;
   min-width: 0;
-  padding: 4px 6px;
-  border: 0;
+  padding: 3px 10px;
+  border: 2px solid var(--paper);
   background: none;
   font-weight: 700;
   text-align: left;
@@ -17,6 +21,7 @@
 }
 .trigger:hover,
 .trigger[data-state='open'] {
+  border-color: var(--yellow);
   background: var(--yellow);
   color: var(--ink);
 }

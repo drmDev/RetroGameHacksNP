@@ -13,7 +13,7 @@ type Props = {
 export function Dropdown({ label, value, options, onChange }: Props) {
   return (
     <div className={styles.dropdown}>
-      <span>{label}</span>
+      <span className={styles.label}>{label}</span>
       <Select.Root value={value} onValueChange={onChange}>
         <Select.Trigger className={styles.trigger} aria-label={label}>
           <Select.Value />
