@@ -36,7 +36,7 @@ add(0x9FD25E, bytes.fromhex('a9f2002259ce80'), bytes.fromhex('a9f200 2259ce80 5c
 add(0x9FC7F3, bytes.fromhex('e220a90b'), bytes.fromhex('e220a90b5cf7c79f'), 0x81D546, 8, 0xD546,
     bytes.fromhex('a98101'), bytes.fromhex('a99f01'))
 n = 0
-for l in open('ssw-original/sa1_lowram.txt'):
+for l in open('games/snes/ssw-original/sa1_lowram.txt'):
     if l.startswith('#'): continue
     f = l.split()
     a = int(f[0], 16); b = bytes.fromhex(''.join(f[1:4]))

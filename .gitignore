@@ -37,13 +37,14 @@
 __pycache__/
 
 # Original box/cart scans (source for tools/astyanax/make_art.py; only the edited art is shared)
-/astyanax/orig_art/
+/games/nes/astyanax/orig_art/
 
 # SA-1 port work: traces, profiles, recordings, screenshots (regenerable, local only)
 /*/prof*/
-/ssw-*/dsh*
-/ssw-*/shot*
-/ssw-*/cmp_*.png
+/games/*/*/prof*/
+/games/snes/ssw-*/dsh*
+/games/snes/ssw-*/shot*
+/games/snes/ssw-*/cmp_*.png
 # Code maps made by codemap.py (megabytes, rebuilt from the traces; probe.txt stays tracked)
 /tools/*/sa1/codemap*.tsv
 /tools/*/trace/codemap*.tsv

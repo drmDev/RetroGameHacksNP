@@ -1,13 +1,13 @@
 """Play-test sessions: the user plays a hack in BizHawk while it is recorded, Claude reads it back.
 
   python tools/common/playtest.py start <game> [--rom ROM] [--name NAME] [--practice]
-      (or double-click <game>/playtest.bat, or tools/common/playtest.bat <game>)
+      (or double-click playtest.bat in the game's folder, or tools/common/playtest.bat <game>)
       Opens BizHawk (visible, sound as in the user's config) on the game's patched ROM with
       tools/common/bizhawk/playtest.lua recording into release/playtest/<game>/<name>/, which
       becomes the current session. The ROM is copied into the session, so replays use the exact
       build that was played; it runs as "<game> playtest", so each game has its own savestate
       slots, and slots saved on an older build are named on screen. ROM default: the newest
-      ROM file in <game>/ that is not the original (the one whose CRC32 dist/readme.txt names). tools/<game>/watch.txt (lines
+      ROM file in the game's folder (games.py finds it) that is not the original (the one whose CRC32 dist/readme.txt names). tools/<game>/watch.txt (lines
       "name hexaddr [domain]") picks the RAM bytes logged every second. Controller settings changed
       in BizHawk during a session are kept for the game's next one. --practice adds
       tools/<game>/practice.lua, which plays the other player (PT_EXTRA in playtest.lua).
@@ -37,6 +37,10 @@ import shutil
 import subprocess
 import sys
 import zlib
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import games  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ROOT = os.path.join(REPO, "release", "playtest")
@@ -50,9 +54,13 @@ def fwd(p):
     return os.path.abspath(p).replace("\\", "/")
 
 
+def game_dir(game):
+    return str(games.find(game) or sys.exit(f"no game {game!r}: python tools/common/games.py lists them"))
+
+
 def original_crc(game):
     try:
-        txt = open(os.path.join(REPO, game, "dist", "readme.txt"), encoding="utf-8").read()
+        txt = open(os.path.join(game_dir(game), "dist", "readme.txt"), encoding="utf-8").read()
     except OSError:
         return None
     m = re.search(r"^- CRC32: ([0-9A-Fa-f]{8})", txt, re.M)
@@ -62,7 +70,7 @@ def original_crc(game):
 def pick_rom(game):
     orig = original_crc(game)
     roms = []
-    for p in glob.glob(os.path.join(REPO, game, "*")):
+    for p in glob.glob(os.path.join(glob.escape(game_dir(game)), "*")):
         if p.lower().endswith(ROM_EXT) and os.path.isfile(p):
             data = open(p, "rb").read()
             crcs = {zlib.crc32(data), zlib.crc32(data[16:]) if data[:4] == b"NES\x1a" else None}
@@ -159,9 +167,7 @@ def play_config(sess):
 
 
 def cmd_start(a):
-    game = a.game.strip("/\\")
-    if not os.path.isdir(os.path.join(REPO, game)):
-        sys.exit(f"no game folder {game}/")
+    game = os.path.basename(game_dir(a.game))
     rom = os.path.abspath(a.rom) if a.rom else pick_rom(game)
     name = a.name or datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     sess = os.path.join(ROOT, game, name)

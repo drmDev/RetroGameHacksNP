@@ -2,7 +2,7 @@
 over the pcs.txt of the work dirs. Routine = from one JSR/JMP target to the next (tools/silkworm/rd.py style labels)."""
 import os, re, sys, bisect, collections
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')
-rom = open(os.path.join(ROOT, 'silkworm', 'Silk Worm (USA).nes'), 'rb').read()[16:]
+rom = open(os.path.join(ROOT, 'games', 'nes', 'silkworm', 'Silk Worm (USA).nes'), 'rb').read()[16:]
 lab = collections.defaultdict(set)
 A, H = collections.Counter(), collections.Counter()
 pcs = collections.Counter()

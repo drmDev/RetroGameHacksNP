@@ -1,9 +1,9 @@
 """Package a hack's dist/ folder and publish it as a GitHub release.
 
-  python tools/common/release.py <game folder> <version> [--dry-run]
+  python tools/common/release.py <game> <version> [--dry-run]
   e.g. python tools/common/release.py rock-n-roll-racing 1.0
 
-Each game has its own release line, tagged <folder>-v<version>
+The game is found by its folder name (games.py). Each game has its own release line, tagged <folder>-v<version>
 (rock-n-roll-racing-v1.0). Steps:
   1. Check: dist/ holds readme.txt and exactly one patch, .ips or .bps (parts of the hack as
      separate patches go in dist/optional/); the readme names that patch; the game's folder has no uncommitted changes; the tag is not taken locally or on GitHub.
@@ -28,6 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).parent))
+import games  # noqa: E402
 import patches  # noqa: E402
 import screenshots  # noqa: E402
 
@@ -126,11 +127,11 @@ def rom_problems(orig, new, ext, patch_ext):
     return probs
 
 
-def uncommitted(game):
-    """(changes in the game's folder, changes elsewhere), as git status lines. Only the first block a release:
-    the zip holds nothing but <game>/dist, and other games may be in the middle of work."""
+def uncommitted(folder):
+    """(changes in the game's folder (relative to ROOT), changes elsewhere), as git status lines. Only the first block a release:
+    the zip holds nothing but <folder>/dist, and other games may be in the middle of work."""
     own, other = (run("git", "status", "--porcelain", "--", *spec).stdout.splitlines()
-                  for spec in ([game], [".", f":(exclude){game}"]))
+                  for spec in ([folder], [".", f":(exclude){folder}"]))
     return own, other
 
 
@@ -139,8 +140,10 @@ def main(argv):
     dry = "--dry-run" in argv
     if len(args) != 2:
         sys.exit(__doc__)
-    game, version = args[0].strip("/\\"), args[1].lstrip("v")
-    game_dir, dist = ROOT / game, ROOT / game / "dist"
+    game_dir, version = games.find(args[0]), args[1].lstrip("v")
+    if not game_dir:
+        fail(f"no game {args[0]!r}: python tools/common/games.py lists them")
+    game, folder, dist = game_dir.name, game_dir.relative_to(ROOT).as_posix(), game_dir / "dist"
     tag = f"{game}-v{version}"
 
     # 1. Check inputs.
@@ -159,14 +162,14 @@ def main(argv):
         fail("readme.txt:\n  " + "\n  ".join(probs))
     secs = sections(text)
 
-    own, other = uncommitted(game)
+    own, other = uncommitted(folder)
     if own:
-        msg = f"{game}/ has uncommitted changes; commit them first:\n" + "\n".join(own)
+        msg = f"{folder}/ has uncommitted changes; commit them first:\n" + "\n".join(own)
         if not dry:
             fail(msg)
         print(f"Warning: {msg}\n(a real release would stop here)")
     if other:
-        print(f"Note: {len(other)} uncommitted change(s) outside {game}/, not part of this release")
+        print(f"Note: {len(other)} uncommitted change(s) outside {folder}/, not part of this release")
     if run("git", "rev-parse", "-q", "--verify", f"refs/tags/{tag}", check=False).returncode == 0:
         fail(f"tag {tag} already exists locally")
     if run("git", "ls-remote", "--tags", "origin", tag).stdout.strip():
@@ -203,7 +206,7 @@ def main(argv):
     # 2b. Regenerate the screenshots from screenshots/capture.txt, if the game has one.
     shots = screenshots.capture(game_dir, dist)
     if shots:
-        changed = run("git", "status", "--porcelain", "--", f"{game}/screenshots").stdout.strip()
+        changed = run("git", "status", "--porcelain", "--", f"{folder}/screenshots").stdout.strip()
         if changed:
             msg = f"screenshots changed; review and commit them first:\n{changed}"
             if not dry:

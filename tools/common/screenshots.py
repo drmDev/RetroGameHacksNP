@@ -1,6 +1,6 @@
 """Regenerate a hack's representative screenshots with the BizHawk harness.
 
-  python tools/common/screenshots.py <game folder>
+  python tools/common/screenshots.py <game>
 
 Each game may have <game>/screenshots/capture.txt: harness commands (see
 tools/common/bizhawk/run.lua) that load a savestate and take `shot NAME` frames.
@@ -31,6 +31,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).parent))
+import games  # noqa: E402
 import patches  # noqa: E402
 
 HARNESS = ROOT / "tools" / "common" / "bizhawk" / "run.sh"
@@ -159,7 +160,7 @@ def check_sizes(game_dir):
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    game = ROOT / sys.argv[1].strip("/\\")
+    game = games.find(sys.argv[1]) or fail(f"no game {sys.argv[1]!r}: python tools/common/games.py lists them")
     if not capture(game):
         print("Nothing to capture (no screenshots/capture.txt, or no original ROM).")
     for p, size in check_sizes(game):

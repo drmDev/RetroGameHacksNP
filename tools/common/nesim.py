@@ -91,7 +91,7 @@ def rom_path(game, name):
         return path if os.path.isfile(path) else sys.exit(f"{path} is missing: copy the ROM there that the new one must be like")
     if name == "orig":
         crc = playtest.original_crc(game)
-        for p in glob.glob(os.path.join(REPO, game, "*.nes")):
+        for p in glob.glob(os.path.join(playtest.game_dir(game), "*.nes")):
             if zlib.crc32(open(p, "rb").read()) == crc:
                 return p
         sys.exit(f"no ROM with the CRC32 of {game}/dist/readme.txt")

@@ -1,5 +1,5 @@
 -- Tecmo Super Bowl co-op practice partner: test both players with one controller. Loaded by playtest.lua
--- (`playtest.py start tsb --practice`, or tsb/practice.bat), so everything is recorded as usual.
+-- (`playtest.py start tsb --practice`, or games/nes/tsb/practice.bat), so everything is recorded as usual.
 -- Your controller 1 plays the chosen seat and a script plays the other one:
 --   seat 2 (start)  you are player 2 from the line of scrimmage to the end of the play; in between (menus,
 --                   play calls, kicks) your pad is player 1's. The script snaps, hands off, passes (to your man if
@@ -7,7 +7,7 @@
 --                   If you press nothing on the play call screen, a play is picked after 6 s on offense, 3 s on defense.
 --   seat 1          you are player 1, the script moves player 2's man. Real pad 2 buttons still work and win.
 -- Keys: T other seat, R or Select on your controller = same play again from the line, your man kept, Y helper off/on.
--- It only presses buttons (no RAM writes), so recordings replay in sync. RAM map: tsb/make_tsb_coop.py.
+-- It only presses buttons (no RAM writes), so recordings replay in sync. RAM map: games/nes/tsb/make_tsb_coop.py.
 -- Tests: PR_FAKE=<lua returning function(ctx) -> {buttons}, {keys}> replaces the real pads, PR_ST loads a state first.
 local r = function(a) return mainmemory.read_u8(a) end
 local w = function(a) return r(a) + 256 * r(a + 1) end

@@ -1,8 +1,8 @@
-"""Play a stage in BizHawk and get an MP4 of it (double-click "ssw-original/Record stage 1 - original.bat",
+"""Play a stage in BizHawk and get an MP4 of it (double-click "games/snes/ssw-original/Record stage 1 - original.bat",
 "Record stage 1 - SA-1 hack.bat"; stage 2, the landspeeder: "Record original.bat", "Record SA-1 hack.bat").
 BizHawk records every emulated frame and the sound losslessly while you play; after you close it,
 the recording is cut to start at the stage's first frame (record.lua notes it) and made into a
-1440x1080 MP4 in ssw-original/prof-video/, which opens in Explorer.
+1440x1080 MP4 in games/snes/ssw-original/prof-video/, which opens in Explorer.
 Keyboard M while playing: also makes a clip from 5 s before that moment to the next M (or the end).
 usage: python tools/ssw/video/record.py <original|sa1> [--stage 1|2] [--test FRAMES]   (--test: hidden, muted, plays itself)
 Original, stage 2: a copy whose START GAME goes to stage 2 (stage_rom.py; the original has no stage select)."""
@@ -17,7 +17,7 @@ import subprocess
 import sys
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
-SSW = os.path.join(REPO, 'ssw-original')
+SSW = os.path.join(REPO, 'games', 'snes', 'ssw-original')
 OUT = os.path.join(SSW, 'prof-video')
 BH = r'C:\Games\_MISC\BizHawk'
 FPS = 10738636 / 178683             # BizHawk's SNES frame rate, 60.0988

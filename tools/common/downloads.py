@@ -26,6 +26,9 @@ import webbrowser
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).parent))
+import games  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 BUILT_PAGE = ROOT / "tools" / "dashboard" / "dist" / "index.html"
 PLACEHOLDER = "__DASHBOARD_DATA__"
@@ -62,8 +65,9 @@ def console(readme):
 
 def hack_info(folder):
     """What the repo knows about a hack: its console and a gameplay screenshot."""
-    readme = ROOT / folder / "dist" / "readme.txt"
-    shots = [p for p in sorted((ROOT / folder / "screenshots").glob("*.png"))
+    game = games.find(folder) or ROOT / folder
+    readme = game / "dist" / "readme.txt"
+    shots = [p for p in sorted((game / "screenshots").glob("*.png"))
              if not p.name.startswith("title")]
     return {
         "console": console(readme.read_text(encoding="utf-8")) if readme.exists() else "Other",

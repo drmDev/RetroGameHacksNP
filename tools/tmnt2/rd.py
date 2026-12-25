@@ -5,7 +5,7 @@ import os,sys
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..')
 sys.path.insert(0,os.path.join(ROOT,'tools','common'))
 from d6502 import OPS,SIZE,FMT
-rom=open(os.path.join(ROOT,'tmnt-2-nes','Teenage Mutant Ninja Turtles II - The Arcade Game (USA).nes'),'rb').read()[16:]
+rom=open(os.path.join(ROOT,'games', 'nes', 'tmnt-2-nes','Teenage Mutant Ninja Turtles II - The Arcade Game (USA).nes'),'rb').read()[16:]
 SEEDS=[(0x3c,a) for a in ()]+[(int(p,16),int(a,16)) for p,a in (s.split(':') for s in sys.argv[2:])]
 def rb(p,a):
     return rom[0x3C000+a-0xC000] if a>=0xC000 else rom[(p&31)*8192+a-0x8000]

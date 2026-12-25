@@ -1,7 +1,7 @@
 """Sprite sheet of the hero frames the Assyanax hack changes: original vs modified.
 
   python tools/astyanax/sprite_sheet.py [original rom] [modified rom] [out.png]
-  defaults: astyanax/Astyanax (U).nes, astyanax/Assyanax.nes, astyanax/sprite_changes.png
+  defaults: games/nes/astyanax/Astyanax (U).nes, games/nes/astyanax/Assyanax.nes, games/nes/astyanax/sprite_changes.png
 """
 import sys
 from pathlib import Path
@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).parent))
 import hero  # noqa: E402
 
-GAME = Path(__file__).resolve().parents[2] / "astyanax"
+GAME = Path(__file__).resolve().parents[2] / "games" / "nes" / "astyanax"
 SCALE, PAD, LABEL, PER_ROW = 6, 12, 22, 3
 
 

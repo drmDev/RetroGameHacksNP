@@ -5,7 +5,7 @@ from lr import Core
 from PIL import Image
 import os
 rom = sys.argv[1]
-out = sys.argv[2] if len(sys.argv) > 2 else 'ssw-original/prof-lr'
+out = sys.argv[2] if len(sys.argv) > 2 else 'games/snes/ssw-original/prof-lr'
 os.makedirs(out, exist_ok=True)
 c=Core('s9x'); c.load(rom); c.run(1500)
 base=c.save_state()

@@ -1,7 +1,7 @@
 """Turn the Astyanax box and cartridge art into Assyanax art.
 
   python tools/astyanax/make_art.py [src dir] [out dir]
-  defaults: astyanax/orig_art -> astyanax/dist/art
+  defaults: games/nes/astyanax/orig_art -> games/nes/astyanax/dist/art
 
 The logo reads ASTYANAX in a stencil font whose S top bar runs on into the
 T crossbar. For each picture we:
@@ -127,8 +127,8 @@ def convert(src, dst, p):
 
 
 def main():
-    src_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "astyanax" / "orig_art"
-    out_dir = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "astyanax" / "dist" / "art"
+    src_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "games" / "nes" / "astyanax" / "orig_art"
+    out_dir = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "games" / "nes" / "astyanax" / "dist" / "art"
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, p in ART.items():
         convert(src_dir / name, out_dir / name, p)

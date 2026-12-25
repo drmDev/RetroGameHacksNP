@@ -1,9 +1,9 @@
-"""Play TMNT III in BizHawk and get an MP4 of it, for the promotional video: double-click "tmnt3-nes/Record original.bat" or
-"tmnt3-nes/Record AI Co-op hack.bat".
+"""Play TMNT III in BizHawk and get an MP4 of it, for the promotional video: double-click "games/nes/tmnt3-nes/Record original.bat" or
+"games/nes/tmnt3-nes/Record AI Co-op hack.bat".
 
 It skips to the title with the stage already set (2, the surfing one): press Start, pick a turtle, play, close BizHawk. BizHawk records every
 frame and the sound losslessly at its own speed, so slowdown in the video is the game's own. The recording is then cut to start at the
-stage's first frame (record.lua notes it) and made into a 1440x1080 MP4 in tmnt3-nes/prof-video/, which opens in Explorer.
+stage's first frame (record.lua notes it) and made into a 1440x1080 MP4 in games/nes/tmnt3-nes/prof-video/, which opens in Explorer.
 Keyboard M while playing: also makes a clip from 5 s before that moment to the next M (or the end).
 
 usage: python tools/tmnt3-nes/record.py <original|hack> [--stage 1-8] [--test FRAMES]   (--test: hidden, muted, plays itself)
@@ -20,7 +20,7 @@ import sys
 import zlib
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-GAME = os.path.join(REPO, "tmnt3-nes")
+GAME = os.path.join(REPO, "games", "nes", "tmnt3-nes")
 OUT = os.path.join(GAME, "prof-video")
 BH = r"C:\Games\_MISC\BizHawk"
 ROM = {"original": "Teenage Mutant Ninja Turtles III - The Manhattan Project (USA).nes",

@@ -1,7 +1,7 @@
 """Pixel editor for the Astyanax hero's animation frames (Assyanax hack).
 
   python tools/astyanax/sprite_editor.py [original rom] [edits json] [output rom]
-  defaults: astyanax/Astyanax (U).nes, astyanax/hero_edits.json, astyanax/Assyanax.nes
+  defaults: games/nes/astyanax/Astyanax (U).nes, games/nes/astyanax/hero_edits.json, games/nes/astyanax/Assyanax.nes
 
 Shows one assembled frame (see hero.py for how frames are built) enlarged:
 the original on the left, the edited copy on the right, plus actual-size
@@ -23,8 +23,8 @@ be painted; the game has no sprite anywhere else.
 
 "Save edits" writes the edits JSON (tile, file offset, original bytes,
 new pixels). "Export ROM" saves, then runs the full Assyanax build
-(astyanax/make_assyanax.py) on the original ROM and writes the output ROM;
-for the default output it also rewrites astyanax/dist/Assyanax.ips.
+(games/nes/astyanax/make_assyanax.py) on the original ROM and writes the output ROM;
+for the default output it also rewrites games/nes/astyanax/dist/Assyanax.ips.
 "Run in BizHawk" exports, then opens the ROM in BizHawk.
 """
 import json
@@ -41,7 +41,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import hero  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-GAME = ROOT / "astyanax"
+GAME = ROOT / "games" / "nes" / "astyanax"
 IPS_PATH = GAME / "dist" / "Assyanax.ips"
 BIZHAWK = Path(r"C:\Games\_MISC\BizHawk\EmuHawk.exe")
 PIXELS = ".#op"  # edits JSON letters for colours 0-3
@@ -83,7 +83,7 @@ def save_edits(path, orig, tiles, users):
         })
     doc = {
         "about": "Assyanax hero sprite edits, made with tools/astyanax/sprite_editor.py and "
-                 "applied by astyanax/make_assyanax.py. tile = 8x8 CHR tile number from the "
+                 "applied by games/nes/astyanax/make_assyanax.py. tile = 8x8 CHR tile number from the "
                  "start of CHR ROM; rom_offset = its 16 bytes in the .nes file (with header); "
                  "original = those bytes in the original ROM; pixels = new rows, "
                  "'.' transparent, '#' outline, 'o' armour, 'p' skin.",

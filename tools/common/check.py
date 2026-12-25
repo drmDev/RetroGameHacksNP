@@ -6,10 +6,11 @@
 
 Rules (each message says how to fix it):
   *.sh              EmuHawk runs through hidden.py (it steals the focus otherwise), with the sound off
-  */make_*.py       has a docstring (it records the patches)
+  <game>/make_*.py  has a docstring (it records the patches)
   AGENTS.md         stays under AGENTS_MAX bytes: it is loaded into every session
-  */dist/readme.txt release.py's readme_problems()
+  <game>/dist/readme.txt  release.py's readme_problems()
   shell commands    EmuHawk.exe is not started directly (hook only)
+<game>: games/<platform>/<game>/ or a folder at the root, as in games.py.
 Python and .bat launchers are not checked: some open a visible window on purpose (the user plays).
 """
 import ast
@@ -20,6 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).parent))
+import games  # noqa: E402
 import patches  # noqa: E402
 import release  # noqa: E402
 
@@ -53,6 +55,11 @@ def check_launcher(text):
     return probs
 
 
+def in_game(rel):
+    """The parts of a path inside its game's folder ("dist", "readme.txt")."""
+    return rel.parts[3:] if rel.parts[0] == "games" else rel.parts[1:]
+
+
 def check_file(path):
     """The problems of one file ([] if no rule covers it)."""
     path = Path(path).resolve()
@@ -69,13 +76,13 @@ def check_file(path):
             "a rule as a check here or in release.py"]
     if path.suffix == ".sh":
         return check_launcher(path.read_text(encoding="utf-8"))
-    if len(rel.parts) == 2 and path.match("make_*.py"):
+    if len(in_game(rel)) == 1 and path.match("make_*.py"):
         try:
             doc = ast.get_docstring(ast.parse(path.read_text(encoding="utf-8")))
         except SyntaxError as e:
             return [f"syntax error: {e}"]
         return [] if doc else ["no docstring: record every patch there (ROM offset, old bytes, new bytes, why)"]
-    if len(rel.parts) == 3 and rel.parts[1:] == ("dist", "readme.txt"):
+    if in_game(rel) == ("dist", "readme.txt"):
         found = patches.find(path.parent)
         return release.readme_problems(path.read_text(encoding="utf-8"),
                                        found[0].name if len(found) == 1 else None)
@@ -108,7 +115,8 @@ def hook():
 def main(argv):
     if argv == ["--hook"]:
         return hook()
-    files = argv or sorted([*ROOT.glob("AGENTS.md"), *ROOT.glob("tools/**/*.sh"), *ROOT.glob("*/make_*.py"), *ROOT.glob("*/dist/readme.txt")])
+    files = argv or sorted([*ROOT.glob("AGENTS.md"), *ROOT.glob("tools/**/*.sh"),
+                            *(f for g in games.folders(ROOT).values() for f in [*g.glob("make_*.py"), *g.glob("dist/readme.txt")])])
     bad = report(files)
     print(f"check: {bad} problem(s) in {len(files)} files")
     return 1 if bad else 0

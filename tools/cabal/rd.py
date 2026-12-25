@@ -6,7 +6,7 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'common'))
 from d6502 import OPS, SIZE, FMT
-rom = open(os.path.join(ROOT, 'cabal', 'Cabal (USA).nes'), 'rb').read()[16:]
+rom = open(os.path.join(ROOT, 'games', 'nes', 'cabal', 'Cabal (USA).nes'), 'rb').read()[16:]
 B = [rom[i * 0x8000:(i + 1) * 0x8000] for i in range(4)]
 w = lambda b, a: B[b][a - 0x8000] | B[b][a - 0x7FFF] << 8
 seeds = {0: {0x8000, 0xA45C, 0xB165}, 1: set(), 2: set(), 3: set()}

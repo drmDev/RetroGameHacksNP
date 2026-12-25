@@ -4,7 +4,7 @@ import os, sys, re
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'common'))
 from d6502 import OPS, SIZE, FMT
-rom = open(os.path.join(ROOT, 'silkworm', 'Silk Worm (USA).nes'), 'rb').read()[16:]
+rom = open(os.path.join(ROOT, 'games', 'nes', 'silkworm', 'Silk Worm (USA).nes'), 'rb').read()[16:]
 def rb(b, a): return rom[(7 if a >= 0xC000 else b) * 0x4000 + (a & 0x3FFF)]
 def rw(b, a): return rb(b, a) | rb(b, a + 1) << 8
 ins = [dict() for _ in range(8)]

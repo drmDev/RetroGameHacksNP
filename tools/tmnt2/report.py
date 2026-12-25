@@ -1,6 +1,6 @@
 """python tools/tmnt2/report.py <workdir with prof.txt, pcs.txt> [n] [heavy]: cycles per routine (a routine = from one JSR target to the next)."""
 import os, re, sys, collections
-here = os.path.dirname(os.path.abspath(__file__)); dis = os.path.join(here, '..', '..', 'tmnt-2-nes', 'prof', 'dis')
+here = os.path.dirname(os.path.abspath(__file__)); dis = os.path.join(here, '..', '..', 'games', 'nes', 'tmnt-2-nes', 'prof', 'dis')
 d = sys.argv[1]; n = int(sys.argv[2]) if len(sys.argv) > 2 else 25; col = 1 if 'heavy' in sys.argv else 0
 tg = collections.defaultdict(set)
 for f in os.listdir(dis):
