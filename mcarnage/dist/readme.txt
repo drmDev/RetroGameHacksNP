@@ -5,7 +5,7 @@ Play Maximum Carnage in co-op with a computer partner: Venom fights beside Spide
 WHAT'S CHANGED
 - AI partner: The other hero joins you from the first stage, controlled by the computer. He follows you, fights the nearest enemies and leaves all items to you. No second controller is needed. He has his own health and lives, shown below yours. If you run out of lives, you take one of his. If he runs out, call him back with Select or he returns at the next stage. He steps aside while you climb, swing after an enemy or call a helper hero, and in the final battle.
 - Stage select: Start a new game at any of the 22 stages, with all the helper heroes you could have collected by then.
-The rest of the game is unchanged. With two heroes on the screen, the busiest fights run a little slower than in the original.
+The rest of the game is unchanged.
 
 CONTROLS (CONTROLLER 1)
 - Left/Right on the title screen: Select stage
