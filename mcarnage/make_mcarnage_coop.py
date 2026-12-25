@@ -18,26 +18,40 @@ HOW IT WORKS
   uses them, except the helper heroes the player calls with R, who load at $0A00. So he hides while a helper is out.
 - Enemies' hits: each enemy tests the hero in its own update ($81:C7BC). HITS2 repeats that test for the partner while he
   is swapped in. An attack hits only one of the two (the enemy's $27 bit 7). Enemies always walk to player 1.
+- Heroes' hits: an attack marks each enemy it hit (+02 bit $0800, count $0950) so that it hits once; a hero's next attack clears all
+  marks if his $0950 is not 0 ($81:A18C). $0950 is swapped, so the marks must be too (MARKS, his are in MARK): else an enemy
+  whom the partner hit last can't be hit by player 1 until the partner attacks again (Carrion, floating out of his reach).
 - Grabs: $94/$96 (holder, held) are single, so the partner never grabs or lifts (GRABCHK in $81:B48F and $81:B44C); without
   it, lifting the dumpster of stage 14 hangs the game. Web shots (A) are blocked for him too: a web finds its owner through
   $099C, which is player 1's in the objects' update; with two owners the attack loop $81:8339 never ends (stage 1E).
-- The partner's $0A10 writes (game over, end of stage) are undone; game over = he is out until the next stage (STAGE).
+- The partner's $0A10 writes (game over, end of stage) are undone; game over = he is out until Select (FRESH) or
+  the next stage (STAGE; his health is refilled there when player 1's is, $0AA0).
   $1A44/$1A1E (camera requests) are cleared after his update: his revival waits for $1A44, which only the camera clears.
 - He isn't there while the game itself has both heroes ($0992 not 0, or an object of type $0838: the last battle, $34), nor
   until player 1 stands on the ground (the chase $0C, climbing).
 - Speed: the original never drops a frame; a second hero cost up to 18 % in crowds. SPR replaces the sprite loop $82:C13E
   (same output, about half the time; objects 256 pixels off the screen are skipped, no piece lies more than 170 from its
-  object), GLOBALS holds only what the hero code needs, AI and HITS2 take turns. Left: 0-1 % on most stages, 5 % on $30.
-- HUD2 draws his bar and lives in OAM 32-39, which the game leaves blank.
+  object), GLOBALS holds only what the hero code needs, AI and HITS2 take turns. Left: 0-2 % on most stages, 8 % on $30, 11 % in
+  the boss fight of $06 (type $8048; not looked into yet).
+- HUD2 draws his bar and lives in OAM 33-40: the game leaves 33-39 blank, and its objects now start at 41 ($82:BD36). 17 and 32
+  are its helper icons ($82:D6C3), which slide while the pause begins ($81:A8D0). While he is out (OUT) the empty bar and a 0 stay.
+- Lives: $81:997F adds A to $0990 when the dying starts ($81:98EE). BORROW: at 0 player 1 takes one of the partner's lives if he
+  has 2 or more; else the game over stays. Not in the final battle.
+- FREE: an enemy who holds player 1 ($84:D02E: $94 = him, $96 = player 1, hero state $180) lets go only in his own holding state
+  ($84:D071). The partner's hit takes him out of it, and player 1 hung in the air; so a hit holder frees him at once.
 - Stage select: the title's menu (START GAME, $82:FA56) shows STAGE n and the name (STDRAW, one line per vblank); KEYS takes
   Left/Right on pad 1 before the menu does. The choice (STSEL) stays until power-off. TITLE: stage 1 goes on as the original
   (comic); another one is started like the next stage after a finished one ($82:EA9B), with the hero of STAGES. Where the
   game leaves the hero open, its hero choice ($82:EC73) comes first. It always runs as stage $14 and CHOSEN leaves it
   afterwards: running it as stage $18, or entering $18 from it, crashes. $34 needs lives for the other hero ($0992).
+  The chosen stage starts with the helpers of every icon in the stages before it (ICONS; stage 1 with none). The game selects
+  the first one itself at every stage start ($81:A651); in $34 it makes X = $10 the selected one and its count $FFFF.
 
 AI (runs in the swapped state: "me" = $0B3B, player 1 = P2): nearest living enemy on the screen (depth counts double); walk up
-to it, face it, tap Y. After an enemy goes down he waits REACT / 30 s. Else he follows player 1. Pad 1 Select, or
-FAR_N frames at another height or far across, brings him over (HEIGHT);
+to it, face it, tap Y. He stays on that enemy until it is knocked down, dead or KEEP away, so the game's 4-hit combo (about 20
+frames a punch) runs to its end; $27 bit $0400 only means "being hit", such an enemy can be hit again. He goes on to the
+next enemy without a pause (the user's rule). Else he follows player 1. Pad 1 Select, or
+FAR_N frames at another height or far across, brings him over (HEIGHT), blinking and safe for SAFE frames;
 while player 1 climbs for AWAY_N frames he leaves and joins again when player 1 stands. After every update he is kept inside the screen.
 
 ENGINE MAP
@@ -53,12 +67,18 @@ ENGINE MAP
 - Record: +00 bit 0 in use, bit 14 faces left, bits 9-11 palette; +02 bit 15 on the ground, bit 14 hidden; +04 type ($8000+ enemies,
   $2000/$2002 heroes, $0800+ effects); +06 X, +08 Y, +0A depth (screen X = X + depth - $4E - $100, same for Y with $54);
   +0C/0E/10 moves this frame; +18 frame, +1A frame in video memory; +1F video address, +21 bytes, +3F attribute; +23/+25 state;
-  +27 bits $4400 can't be hit; +41 HP (full $30); +45 slot index.
+  +27 bit $4000 knocked down (can't be hit), $0400 being hit; +41 HP (full $30); +45 slot index.
 - Globals: $0990 lives, $0992 the other hero's, $0996 blinking, $09A8 0 Spider-Man / 2 Venom, $19CD/$19CF starting HP/lives.
   Hero states: 28 stand, 50 jump, 68 punch, 80 swing, A0 web, D8 dying. $4E/$54 camera.
+- Helpers: nine counts $0B18+X (words, at most 9), selected X in $0B0E ($FFFF none); X = 0 Black Cat, 2 Cloak, 4 Dagger,
+  6 Morbius, 8 Firestar, $0A Captain America, $0C Iron Fist, $0E Deathlok, $10 the other hero. Icons are objects of type $1C + X,
+  worth 2 each ($82:CE90); Shriek ($8040, stage $26): Morbius and Iron Fist do nothing to her, Firestar
+  nearly all; R calls ($82:D35B: stages $0E-$34 without $18/$1A/$2A), L changes. New game clears them ($84:E17D).
+- Spawn scripts ($81:CA47, bank $85, pointer $1C5A): type word ($2000: an HP word, $4000: a word with the item it drops), place kind
+  $B9xx with 0-3 words; $80xx are commands.
 - Video slots $1B84 (32 units of 16 tiles), OBJ palettes $1BEC (8 words). HUD sprites $7F:AC10 (OAM 0-31); OAM $00FC, index $70.
 Tests: tools/mcarnage/play.lua (any stage from power-on + a scenario; pad 2 needs "RightPort": 1 in the bsnes
-settings of the work dir's config.ini), trace.lua + list.py (code listing), owned.lua.
+settings of the work dir's config.ini), rules.lua (PASS/FAIL of the partner's rules), trace.lua + list.py (code listing), owned.lua.
 """
 import os
 import sys
@@ -73,7 +93,7 @@ NAME = 'Spider-Man - Venom - Maximum Carnage - AI Co-op.sfc'
 ROM_CRC = 0x7EF2BB0C
 ORG = 0xC08000
 
-P1, P2, REC, G2 = 0x0B3B, 0x15A7, 0x74, 0x7EF800
+P1, P2, REC, G2, MARK = 0x0B3B, 0x15A7, 0x74, 0x7EF800, 0xF7C0
 # hero state outside the record, swapped with the partner's copy at G2: (address, bytes)
 GLOBALS = [(0x0094, 4), (0x0950, 0x16), (0x0970, 6), (0x097A, 4), (0x0990, 4), (0x0996, 2), (0x099C, 4), (0x09A0, 0x0A),
            (0x0A0A, 4), (0x0A72, 2), (0x0AFE, 2), (0x0B08, 4), (0x19FC, 2), (0x1A1E, 6), (0x1A44, 2), (0x1A4E, 2),
@@ -89,11 +109,11 @@ def copy_of(addr):
     raise KeyError(hex(addr))
 
 
-VARS = ['INP2', 'HUMAN', 'LIVES2', 'HP2', 'OUT', 'PADT', 'RAWT', 'SA2', 'SA4', 'S10', 'S94', 'S96', 'S9A', 'TGT', 'PAUSE',
-        'FOLLOW', 'FAR', 'TELEREQ', 'BTN', 'LASTX', 'LASTZ', 'STUCK', 'SIDE', 'BAR', 'AWAY', 'STSEL', 'REPT', 'PEND']
+VARS = ['INP2', 'HUMAN', 'LIVES2', 'HP2', 'OUT', 'PADT', 'RAWT', 'SA2', 'SA4', 'S10', 'S94', 'S96', 'S9A', 'TGT', 'MX',
+        'FOLLOW', 'FAR', 'TELEREQ', 'BTN', 'LASTX', 'LASTZ', 'STUCK', 'SIDE', 'BAR', 'AWAY', 'STSEL', 'REPT', 'PEND', 'FLOOR', 'M950']
 SYM = {v: 0x7EF700 + 2 * i for i, v in enumerate(VARS)}
-LONG = set(VARS)
-SYM.update(P1=P1, P2=P2, REACT=22, FAR_N=150, AWAY_N=240, HIT_X=0x2E, HIT_Z=8, NEAR_X=0x26, LO=0x28, HI=0x3A)
+LONG = set(VARS) | {'G990', 'G950', 'G996'}
+SYM.update(G990=copy_of(0x0990), G950=copy_of(0x0950), G996=copy_of(0x0996), SAFE=120, LISTA=0xF740, LISTB=0xF770, P1=P1, P2=P2, FAR_N=150, AWAY_N=240, HIT_X=0x2E, HIT_Z=8, NEAR_X=0x26, KEEP=0x60, LO=0x28, HI=0x3A)
 
 # title screen: (stage id, hero: 0 Spider-Man, 2 Venom, $8000 the game's hero choice screen, name on two lines)
 ASK = 0x8000
@@ -105,6 +125,9 @@ STAGES = [(0x02, 0, 'NEW YORK', 'STREET'), (0x04, 0, 'CLIMB', ''), (0x06, 0, 'RO
           (0x26, 0, 'MANHATTAN', 'ROOFTOP'), (0x2A, 2, 'STATUE', 'OF LIBERTY'), (0x2C, 0, 'MANHATTAN', 'STREET 1'),
           (0x30, ASK, 'MANHATTAN', 'STREET 2'), (0x34, 0, 'RUINED', 'BOYS HOME')]
 SYM['STEND'] = 2 * len(STAGES)
+# helper icons in each stage, lying there or dropped by an enemy (read from the spawn scripts); numbers = helper / 2
+ICONS = {0x0E: [1], 0x16: [1, 0, 0], 0x1C: [8, 0, 4], 0x1E: [3], 0x20: [7, 4, 0], 0x26: [3, 6], 0x2A: [2, 5, 7], 0x2C: [4, 7, 5],
+         0x30: [2, 6]}
 
 
 def stages():
@@ -123,6 +146,11 @@ def stages():
     for i, (_, _, a, b) in enumerate(STAGES):
         for ln in (line(6, 'STAGE %d' % (i + 1)), line(7, a), line(8, b)):
             out.append(' .db ' + ', '.join('$%02X' % v for v in ln))
+    out += ['STHPTR: .dw ' + ', '.join('%d' % (9 * i) for i in range(len(STAGES))), 'STHELP:']  # nine counts for each stage
+    have = []
+    for s in STAGES:
+        out.append(' .db ' + ', '.join('%d' % min(9, 2 * have.count(i)) for i in range(9)))
+        have += ICONS.get(s[0], [])
     return '\n'.join(out) + '\n'
 
 
@@ -136,6 +164,18 @@ def swap():
     pairs = [(P1 + o, P2 + o) for o in range(0, REC, 2)] + [(a, copy_of(a) & 0xFFFF) for a in words()]
     s = ['LDX $%04X\n LDA $%04X\n STA $%04X\n STX $%04X' % (a, b, a, b) for a, b in pairs]
     return 'SWAP: PEA $807E\n PLB\n' + '\n'.join(s) + '\n PLB\n RTS\n'
+
+
+def marks():
+    """Exchanges the "already hit" bits of all enemies with the other hero's (MARK, one word per slot) and lists the changed
+    words (LISTA, LISTB, MX = 2 * their number)."""
+    s = ['MARKS: PEA $807E', 'PLB', 'LDY #$0000']
+    for i, a in enumerate(range(P1 + 3 * REC + 2, P2, REC)):
+        m = MARK + 2 * i
+        s += ['LDA $%04X' % a, 'EOR $%04X' % m, 'AND #$0800', 'BEQ mk_%d' % i, 'TAX', 'EOR $%04X' % a, 'STA $%04X' % a,
+              'TXA', 'EOR $%04X' % m, 'STA $%04X' % m, 'LDA #$%04X' % a, 'STA LISTA,Y', 'LDA #$%04X' % m, 'STA LISTB,Y',
+              'INY', 'INY', 'mk_%d:' % i]
+    return '\n'.join(s) + '\n PLB\n TYA\n STA.l MX\n RTS\n'
 
 
 def sprites():
@@ -203,14 +243,53 @@ NEWGAME: LDA $19CF            ; a new game or a continue: starting lives
          RTL
 
 STAGE:   LDA OUT              ; a stage is set up: a partner who was out is back
-         BEQ st_ok
-         LDA $19CF
+         BEQ st_hp
+         JSR FRESH
+st_hp:   LDA $19CD            ; player 1 starts it with full health: he too
+         CMP $0AA0
+         BNE st_ok
+         STA HP2
+st_ok:   JML $81BB1D
+
+FRESH:   LDA $19CF            ; new lives, full health
          STA LIVES2
          LDA $19CD
          STA HP2
          LDA #$0000
          STA OUT
-st_ok:   JML $81BB1D
+         RTS
+
+LOSE:    JSL $81997F          ; a hero dies: one life less
+         JSR BORROW
+         LDA $0990            ; Z for the game: no life left
+         RTL
+LOSE2:   DEC $0990            ; the same where a death starts the stage again
+         JSR BORROW
+         LDA $0990
+         BEQ lo_over
+         JML $819843
+lo_over: JML $819867
+
+BORROW:  LDA $0990            ; player 1's last life: he takes one of the partner's, unless that is his last too
+         BNE bo_rts
+         LDA INP2
+         ORA $0992
+         BNE bo_rts
+         LDA $0A0E            ; the final battle has its own second hero
+         CMP #$0032
+         BEQ bo_rts
+         CMP #$0034
+         BEQ bo_rts
+         LDA LIVES2
+         BMI bo_rts
+         CMP #$0002
+         BCC bo_rts
+         DEC
+         STA LIVES2
+         STA G990             ; his own copy while he plays
+         LDA #$0001
+         STA $0990
+bo_rts:  RTS
 
 GRABCHK: LDA INP2             ; $81:B48F walking into an enemy, $81:B44C Y beside a thing: grabs it, not for the partner
          BNE gc_no
@@ -230,6 +309,9 @@ FRAME:   JSL $8181DA          ; player 1's hero, as the original
          AND #$2000
          BEQ fr_sel
          STA TELEREQ
+         LDA OUT              ; Select: back in the game when he is out
+         BEQ fr_sel
+         JSR FRESH
 fr_sel:  LDA P2
          LSR
          BCS fr_p2
@@ -257,8 +339,43 @@ fr_hide: LDA P2+$02
          STA P2+$02
          LDA P2+$18
          STA P2+$1A
-fr_go:   JSL $81AA03
+fr_go:   JSR FREE
+         JSL $81AA03
          RTL
+
+; An enemy who holds player 1 ($94 him, $96 player 1) is hit by the partner: he forgets his grip, and player 1 would hang in
+; the air. Set him down where he stood.
+FREE:    LDA $96
+         CMP #P1
+         BEQ fe_held
+         LDA #$0000
+         BIT $0B3D
+         BPL fe_set
+         LDA $0B43
+fe_set:  STA FLOOR            ; his height on the ground, 0 in the air
+fe_rts:  RTS
+fe_held: LDX $94
+         BMI fe_go
+         LDA $00,X
+         LSR
+         BCC fe_go
+         LDA $41,X
+         BEQ fe_go
+         BMI fe_go
+         LDA $27,X
+         BIT #$4400
+         BEQ fe_rts
+fe_go:   LDA #$FFFF
+         STA $94
+         STA $96
+         LDA FLOOR
+         BEQ fe_fall
+         STA $0B43
+         LDA #$0028
+         BRA fe_st
+fe_fall: LDA #$00C0           ; grabbed in the air: he falls
+fe_st:   JSL $81A0DF
+         RTS
 
 PAD2:    LDA $421A            ; Start on pad 2: computer / human
          BIT #$000F
@@ -293,6 +410,7 @@ UPDATE2: LDA $A2
          STA S9A
          LDA #$0001
          STA INP2
+         JSR MARKIN
          JSR SWAP
          JSR HEIGHT
          LDA HUMAN
@@ -323,6 +441,7 @@ up_btn:  STA $A2
          STA LIVES2
          LDA $0B7C
          STA HP2
+         JSR MARKOUT
          JSR SWAP
          LDA #$0000
          STA INP2
@@ -348,6 +467,38 @@ up_lv:   LDA #$0000
          STA AWAY
          JSR LEAVE
 up_rts:  RTS
+
+; during his update the "already hit" marks are his own, not player 1's
+MARKIN:  LDA G950
+         STA M950
+         ORA $0950
+         BNE mi_go
+         STA MX
+         RTS
+mi_go:   JMP MARKS
+MARKOUT: LDA $0950            ; no new hit or attack of his: undo only what MARKIN changed
+         CMP M950
+         BEQ mo_go
+         JMP MARKS
+mo_go:   PEA $807E
+         PLB
+         LDA MX
+         BEQ mo_x
+         TAY
+mo_l:    DEY
+         DEY
+         LDX LISTA,Y
+         JSR mo_flip
+         LDX LISTB,Y
+         JSR mo_flip
+         CPY #$0000
+         BNE mo_l
+mo_x:    PLB
+         RTS
+mo_flip: LDA $0000,X
+         EOR #$0800
+         STA $0000,X
+         RTS
 
 LEAVE:   STZ P2
          STZ P2+$04
@@ -468,6 +619,8 @@ he_on:
          LDA #$0000
          STA TELEREQ
          STA FAR
+         LDA #SAFE
+         STA $0996
          LDA #$8000
          TSB $0B3D
          LDA #$0028
@@ -550,10 +703,11 @@ jo_v:    LDA #$0000
          LDA #$0004
          TSB $9E
          JSR GINIT
+         LDA #SAFE            ; blinks and can't be hit for 2 seconds
+         STA G996
          LDA #$0000
          STA PADT
          STA TGT
-         STA PAUSE
          STA FAR
          STA STUCK
          STA SIDE
@@ -565,7 +719,7 @@ jo_v:    LDA #$0000
          JSR SWAP
          RTS
 
-; ---- the computer player: BTN = held buttons. Runs every second frame (so REACT and the counts here are in 1/30 s)
+; ---- the computer player: BTN = held buttons. Runs every second frame (so the counts here are in 1/30 s)
 AI:      LDA #$0000
          STA BTN
          LDA $0B41
@@ -576,25 +730,40 @@ AI:      LDA #$0000
          CLC
          ADC #$0108
          STA $30              ; left edge of the screen
-         LDA TGT              ; the enemy I was fighting went down: a short rest
+         LDA TGT              ; the enemy I am fighting
          BEQ ai_find
          TAX
          LDA $00,X
          LSR
-         BCC ai_down
+         BCC ai_find
          LDA $41,X
-         BEQ ai_down
-         BPL ai_find
-ai_down: LDA #REACT
-         STA PAUSE
+         BEQ ai_find
+         BMI ai_find
+         LDA $27,X            ; still up and close: stay on him, a hit or two is not the end of it
+         BIT #$4000
+         BNE ai_find
+         LDA $06,X
+         CLC
+         ADC $0A,X
+         SEC
+         SBC $30
+         CMP #$00F0
+         BCS ai_find
+         JSR DIST
+         LDA $36
+         JSR ABS
+         ASL
+         STA $2E
+         LDA $32
+         JSR ABS
+         CLC
+         ADC $2E
+         CMP #KEEP
+         BCS ai_find
+         JMP ai_go2
 ai_find: LDA #$0000
          STA TGT
-         LDA PAUSE
-         BEQ ai_scan
-         DEC
-         STA PAUSE
-         JMP FOLL
-ai_scan: LDA #$7FFF
+         LDA #$7FFF
          STA $34
          LDX #$0C97
 ai_l:    LDA $00,X
@@ -607,7 +776,7 @@ ai_l:    LDA $00,X
          BEQ ai_n
          BMI ai_n
          LDA $27,X
-         BIT #$4400
+         BIT #$4000           ; not $0400: that is only "being hit", and he can be hit again
          BNE ai_n
          LDA $06,X
          CLC
@@ -650,7 +819,7 @@ ai_n:    TXA
 
 ai_go:   TAX                  ; fight it: $32 = distance across, $36 = depth
          JSR DIST
-         LDA $36
+ai_go2:  LDA $36
          JSR ABS
          CMP #HIT_Z
          BCS ai_walk
@@ -784,7 +953,6 @@ un_1:    LDA BTN
          LDA #12
          STA SIDE
          LDA #45
-         STA PAUSE
          LDA #$0000
          STA TGT
          BRA un_z
@@ -898,11 +1066,19 @@ sp_word: PHX                  ; a full word; C = OAM is full
          CPX #$0200
          RTS
 
-; ---- his health bar and lives under player 1's: OAM sprites 32-39 ($017C-$019B, high bits $0304), blank in the game
+; ---- his health bar and lives under player 1's: OAM sprites 33-40 ($0180-$019F, high bits $0304/$0306)
 HUD2:    LDA P2
          LSR
          BCS hu_go
-         LDA BAR
+         LDA OUT              ; out of lives: the empty bar and a 0 stay, during play
+         BEQ hu_none
+         LDA P1
+         LSR
+         BCC hu_none
+         LDA $0A0E
+         CMP #$0042
+         BCC hu_go
+hu_none: LDA BAR
          BNE hu_hide
          JML $85D1CA
 hu_hide:
@@ -910,7 +1086,7 @@ hu_hide:
          STA BAR
          LDX #$001C
          LDA #$E020
-hu_off:  STA $017C,X
+hu_off:  STA $0180,X
          DEX
          DEX
          DEX
@@ -920,6 +1096,8 @@ hu_off:  STA $017C,X
 hu_go:   LDA #$0001
          STA BAR
          STZ $0304
+         LDA OUT
+         BNE hu_0
          LDA P2+$41
          BMI hu_0
          CMP #$0030
@@ -930,9 +1108,12 @@ hu_0:    LDA #$0000
 hu_v:    STA $29
          CLC
          ADC #$2229           ; the end cap, over the bar
-         STA $017C
+         LDY $29
+         BNE hu_cap
+         LDA #$E029           ; empty: it would cover the lives
+hu_cap:  STA $0180
          LDA #$3203
-         STA $017E
+         STA $0182
          LDA $29
          LSR
          LSR
@@ -946,7 +1127,7 @@ hu_l:    LDA $2E
          ASL
          CLC
          ADC #$2230
-         STA $0180,X
+         STA $0184,X
          LDA #$3202
          LDY $2E
          CPY $2C
@@ -955,7 +1136,7 @@ hu_l:    LDA $2E
          CPY #$0005
          BNE hu_c
          LDA #$3213
-hu_c:    STA $0182,X
+hu_c:    STA $0186,X
          INX
          INX
          INX
@@ -965,7 +1146,7 @@ hu_c:    STA $0182,X
          CMP #$0006
          BCC hu_l
          LDA #$2224
-         STA $0198
+         STA $019C
          LDA LIVES2
          CMP #$000A
          BCC hu_d
@@ -974,7 +1155,7 @@ hu_d:    ASL
          TAX
          LDA $80B6C8,X
          ORA #$3200
-         STA $019A
+         STA $019E
          JML $85D1CA
 
 ; ---- stage select on the title. STSEL = 2 * the line of STAGES
@@ -1092,7 +1273,20 @@ ti_go:   PLA
          BNE ti_hero
          LDA $0990            ; the last battle has both heroes: lives for the other
          STA $0992
-ti_hero: LDA.l STHERO,X
+ti_hero: PHX
+         LDA.l STHPTR,X       ; the helpers of all the icons before this stage
+         TAX
+         LDY #$0000
+ti_help: LDA.l STHELP,X
+         AND #$00FF
+         STA $0B18,Y
+         INX
+         INY
+         INY
+         CPY #$0012
+         BNE ti_help
+         PLX
+         LDA.l STHERO,X
          BMI ti_ask
          STA $09A8
          JML $82EA9B          ; as after a finished stage
@@ -1144,6 +1338,8 @@ HOOKS = [  # address, original bytes, our routine, NOPs after the JSL
     (0x85CBBB, 'AD CF 19 8D 90 09', 'NEWGAME', 2),
     (0x81B48F, '24 96 10 54', 'GRABCHK', 0),
     (0x81B44C, '24 96 10 3D', 'GRABCHK', 0),
+    (0x8198EE, '22 7F 99 81', 'LOSE', 0),
+    (0x81983E, 'CE 90 09 F0 24', 'LOSE2', 1),
     (0x82F139, '22 CE F6 85', 'TITLE', 0),
     (0x85F76A, '22 56 FA 82', 'MENU', 0),
     (0x82FA8F, '22 97 FA 85', 'KEYS', 0),
@@ -1155,18 +1351,21 @@ def build(rom):
     if zlib.crc32(rom) != ROM_CRC:
         sys.exit('Expected Spider-Man - Venom - Maximum Carnage (USA), 2 MiB without header, CRC32 7EF2BB0C.')
     d = bytearray(rom) + bytearray(b'\xff' * len(rom))
-    code, lab = assemble(longs(CODE + ginit()) + swap() + sprites() + stages(), org=ORG, symbols=SYM, m=0, x=0)
+    code, lab = assemble(longs(CODE + ginit()) + swap() + marks() + sprites() + stages(), org=ORG, symbols=SYM, m=0, x=0)
     assert len(code) <= 0x8000
     d[0x200000:0x200000 + len(code)] = code
     for pc, old, name, nops in HOOKS:
         o, old, t = ((pc >> 16) & 0x7F) * 0x8000 + (pc & 0x7FFF), bytes.fromhex(old), lab[name]
         assert d[o:o + len(old)] == old, 'unexpected bytes at %06X' % pc
-        new = (b'\x5C' if name == 'SPR' else b'\x22') + t.to_bytes(3, 'little') + b'\xEA' * nops
+        new = (b'\x5C' if name in ('SPR', 'LOSE2') else b'\x22') + t.to_bytes(3, 'little') + b'\xEA' * nops
         assert len(new) == len(old)
         d[o:o + len(new)] = new
     o = 0x4 * 0x8000 + 0x3EA7              # $84:BEA7 START GAME: from row 6 to 5, above the stage
     assert d[o:o + 5] == bytes.fromhex('FC 03 06 46 48')
     d[o + 2] = 5
+    o = 0x2 * 0x8000 + 0x3D36              # $82:BD36 first sprite of the objects: 41 instead of 40
+    assert d[o:o + 10] == bytes.fromhex('A9 A0 00 85 70 A9 28 00 85 72')
+    d[o + 1], d[o + 6] = 0xA4, 0x29
     d[0x7FD7] = 0x0C                       # header: 4 MiB
     d[0x7FDC:0x7FE0] = b'\xff\xff\x00\x00'
     c = sum(d) & 0xFFFF

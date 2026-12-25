@@ -1,21 +1,19 @@
 Spider-Man and Venom: Maximum Carnage - AI Co-op
 
-Play Maximum Carnage in co-op with a computer partner: Venom fights beside Spider-Man, and Spider-Man beside Venom.
+Play Maximum Carnage in co-op with a computer partner: Venom fights beside Spider-Man, and Spider-Man beside Venom. You can also start from any stage.
 
 WHAT'S CHANGED
-- AI partner: The other hero joins you from the first stage and is controlled by the computer. He follows you, fights the nearest enemy and leaves the items to you. No second controller is needed.
-- Own health and lives: They are shown below yours. If he runs out of lives, he returns at the next stage.
-- When he sits out: He steps aside while you climb, swing after an enemy, or call a helper hero, and in the final battle, where you switch between both heroes yourself.
-- Stage select: Start a new game at any of 22 stages. On stages where the story lets you choose your hero, you choose first.
-The rest of the game is unchanged.
+- AI partner: The other hero joins you from the first stage, controlled by the computer. He follows you, fights the nearest enemies and leaves all items to you. No second controller is needed. He has his own health and lives, shown below yours. If you run out of lives, you take one of his. If he runs out, call him back with Select or he returns at the next stage. He steps aside while you climb, swing after an enemy or call a helper hero, and in the final battle.
+- Stage select: Start a new game at any of the 22 stages, with all the helper heroes you could have collected by then.
+The rest of the game is unchanged. With two heroes on the screen, the busiest fights run a little slower than in the original.
 
 CONTROLS (CONTROLLER 1)
-- Left/Right on the title screen: Choose the stage
+- Left/Right on the title screen: Select stage
 - Select during play: Bring your partner to you
 
 CONTROLS (CONTROLLER 2)
 - Start during play: Switch the partner between computer and human
-- D-pad, Y, B, X: Move, punch, jump, swing (a human partner cannot shoot webs, grab enemies or lift objects)
+- D-pad, Y, B, X: Move, punch, jump, swing (a human partner can't shoot webs, grab enemies or lift objects)
 
 ROM REQUIRED
 - Game: Spider-Man - Venom - Maximum Carnage (USA)
