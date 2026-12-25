@@ -61,6 +61,15 @@ __pycache__/
 /tools/rotj/
 /tools/ssw-rotj/
 
+# TMNT III: research and debug tools (the build script doesn't need them). Shared: the rule checks and the sound check
+/tools/tmnt3/*
+!/tools/tmnt3/start.lua
+!/tools/tmnt3/rules.lua
+!/tools/tmnt3/banks.lua
+!/tools/tmnt3/perf/
+/tools/tmnt3/perf/*
+!/tools/tmnt3/perf/sound.py
+
 # Local Claude Code notification sound (used by a hook, not part of the hacks)
 /sounds/
 
