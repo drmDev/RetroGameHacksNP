@@ -40,7 +40,8 @@ else
     end
     M.adv("", "", 120)
     if M.r16(0xFE60) ~= 0 then M.adv("Start", "", 5); M.adv("", "", 60) end   -- the last Start came too late: paused
-    M.shot("s" .. n); local mode = M.r16(0x1F24)
+    M.shot("s" .. n); local mode = M.r16(0x1F24); local help = ""; for i = 0, 4 do help = help .. M.r16(0x20DE + 2 * i) end; help = help .. ", selected " .. M.r16(0x20D4) // 2
+    local pick = M.r16(0x20D4); local hok = help:sub(1, 5) == "00000" or M.r16(0x20DE + pick) > 0
     local x = M.r16(0x784); M.adv("Right", "", 40)
     local moved = M.r16(0x784) ~= x
     M.adv("", "", 5)
@@ -48,8 +49,8 @@ else
     -- and the stage's end leads to the next one
     M.w16(0x77C, 0x4000); local nx = M.r16(0x13A2)
     for _ = 1, 60 do M.adv("", "", 40); M.w16(0x7BC, 0x30); if M.r16(0x139C) == nx and M.r16(0x7A6) == 2 and M.r16(0x77C) == 0 then break end; M.adv("Start", "", 3) end
-    ok(got and moved and (two ~= nil) == (mode ~= 0) and (n + 0 == 17 or M.r16(0x139C) == ORDER[n + 2]),
-      "place %d: stage %x starts, plays (moved %s, lives %d), next %x", n + 1, L, tostring(moved), M.r16(0x1FA2), M.r16(0x139C))
+    ok(got and moved and hok and (two ~= nil) == (mode ~= 0) and (n + 0 == 17 or M.r16(0x139C) == ORDER[n + 2]),
+      "place %d: stage %x starts, plays (moved %s, lives %d, helpers %s), next %x", n + 1, L, tostring(moved), M.r16(0x1FA2), help, M.r16(0x139C))
   end
 end
 client.exit()

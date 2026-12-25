@@ -8,3 +8,7 @@ lives_v 1FA5
 computer FE41
 swapped 1F30
 lost FE55
+coop FE63
+call FE6D
+target FE6E
+door FE73
