@@ -1,18 +1,41 @@
 # Porting another Super Star Wars game to the SA-1
 
-Handoff for an agent starting the SA-1 conversion of **Super Empire Strikes Back** or **Super
-Return of the Jedi** (SNES). Super Star Wars (`ssw-original/`) is already converted and plays
-start to end without slowdown. All three games come from the same team (Sculptured Software for
-LucasArts), so the sequels probably share much of the engine. Every address below is a **Super
-Star Wars address**: it is a lead to look for in the sequel, never a fact about the sequel.
+Handoff for an agent doing the next SA-1 conversion on this engine. Super Star Wars
+(`ssw-original/`) is converted and released; Super Empire Strikes Back (`ssw-esb/`) is converted
+through milestone 3 and in play testing. Super Return of the Jedi (`ssw-rotj/`) is in progress
+(milestones 1 and 2 done): status in `ssw-rotj/SA1_PLAN.md`.
+
+**Start from Empire's build and tools, not Super Star Wars's.** Copy `ssw-esb/make_esb_sa1.py`
+and `tools/esb/` and retarget them: Empire's versions are newer and Jedi's code is much closer to
+Empire's. Addresses below are **Super Star Wars addresses** unless marked; they are leads, never
+facts about another game.
 
 Read alongside:
 - `ssw-original/make_ssw_sa1.py`: the build. Its docstring and the comments on each table
   record every patch and why it was needed.
 - `ssw-original/SA1_PLAN.md`: milestones, measurements and the history of each bug found.
-- The `ssw-original/` entry in `AGENTS.md`: the RAM map and the tool list.
+- The end of `ssw-original/SA1_PLAN.md`: the RAM map and the tool list.
+- `ssw-esb/make_esb_sa1.py` and `ssw-esb/SA1_PLAN.md`: the second port, with the landmark table
+  Super Star Wars -> Empire.
 - https://github.com/VitorVilela7/SNES-SA-1-doc/: the SA-1 reference used, together with nocash
   fullsnes.
+
+## Order that saves the most time
+
+What the second port showed (details in the steps and traps below):
+
+1. **Map addresses by matching, not by reading.** `tools/esb/xref.py <source codemap> <new rom>
+   out.tsv --min=5 --find=<pcs> --ram=<addresses>` finds the old game's routines and variables in
+   the new ROM in seconds.
+2. **Find every script op that calls native code before making the code map.** One missed op
+   type meant unrelocated RAM and an unhooked I/O routine, both found only a milestone later.
+3. **Trace all menus and the whole end of a game early:** options, password entry, Game Over,
+   continue, name entry, high scores. No stage run gets there.
+4. **Add the title stage select right after milestone 1.** Every later test uses it.
+5. **Get one real play recording on the original ROM before milestone 2.** 26 minutes of play
+   added 987 instructions and a level that blind play never reached.
+6. **Profile each call of the main loop before choosing what to offload** (`steps.lua`).
+7. **Run stages and demos in parallel** (`par.sh`), and rerun the same audits after every change.
 
 ## Steps
 
@@ -31,12 +54,16 @@ against the original before going on.
    build's tables can be retargeted instead of rediscovered.
    **Done:** a page of landmarks for the sequel, each one confirmed in BizHawk.
 2. **Profile the original.** Copy `tools/ssw/profile/` (attract demos as a fixed benchmark),
-   change its constants, and record lag per mode.
+   change its constants, and record lag per mode. Modes with their own loop (Empire's Falcon) do
+   not pass through the main loop and need their own frame address in `prof.lua`. Leave a mode on
+   the S-CPU if it hardly lags: Empire's Falcon lags 1% and was never moved.
    **Done:** a table of vblanks per game frame for each mode, so later builds have a baseline.
 3. **Milestone 1, SA-1 shell.** Change the header to SA-1 and add Super MMC banking at boot.
    Keep the SA-1 in reset.
    **Done:** the game plays exactly as the original, with RAM equal frame for frame
-   (`equiv.lua`/`equiv.py`, `--fastrom`).
+   (`equiv.lua`/`equiv.py`, `--fastrom`). Expect drift after a few dumps in some demos: the RNG
+   and the frame-time check read the H/V counters, and boot takes longer. `RNG=1` removes the first
+   cause. Treat it as a smoke test and don't chase exact equality.
 4. **Trace and code map.** This step makes the list of code that touches RAM, which step 5
    rewrites.
    - Trace the attract demos and real play of every stage (`trace.lua`, `record.lua`).
@@ -47,10 +74,16 @@ against the original before going on.
    **Done:** no unprobed code reachable from object definitions, jump tables or script op
    pointers. Check the probe log and the rejections (`PROBE_WHY`).
 5. **Milestone 2, RAM relocation.** WRAM moves to BW-RAM (the S-CPU's game RAM $0000-$1FFF goes
-   to $6000-$7FFF, banks $7E/$7F to $40/$41) and the direct page to I-RAM.
+   to $6000-$7FFF, banks $7E/$7F to $40/$41). Super Star Wars also moved the direct page to
+   I-RAM; Empire left it in BW-RAM (D = $6000), which is simpler and still removed the slowdown.
+   Do the same first.
    **Done:** `miss.lua` reports no access, DMA source or HDMA table still aimed at moved RAM,
-   over every demo and a played run of every stage.
-6. **Milestone 3, frames on the SA-1.** Move each heavy mode's frame routine to the SA-1.
+   over every demo, every stage, the menus and a full Game Over (`driver.lua` OVER=again|quit with
+   `miss.lua` LATE=1).
+6. **Milestone 3, frames on the SA-1.** Move each heavy mode's frame routine to the SA-1, and its
+   pre-frame routine too (Empire: table $81:A0B2, scrolling and the Mode 7 floor): that is where the
+   snowspeeder spent its time. Routines that drop the current frame (mode start, in-level doors)
+   must be taken over by the S-CPU, which restarts the SA-1.
    Anything touching $21xx/$42xx/$43xx, polling $4212, or using CLI goes back to the S-CPU
    through HOOKS. Replace the multiply/divide registers with the SA-1's arithmetic.
    **Done:** both of these, for every offloaded mode:
@@ -59,8 +92,11 @@ against the original before going on.
    - Every stage plays to its end.
 7. **Frame pacing.** Measure vblanks per frame in each mode (`pace.lua`). Movement in Super Star
    Wars is per frame, not per unit of time, so a mode that used to lag plays too fast once it
-   stops lagging. Cap such modes at the original's typical rate.
+   stops lagging. Cap such modes at the original's typical rate (`FRAME_CAP` in Empire's build: the snowspeeder
+   gets 3 vblanks a frame, a steady 20 fps where the original gave 12-20).
    **Done:** each Mode 7 or 3D stage runs at a fixed rate close to the original's average.
+   Where a cap would feel slow, rebalance per second instead: Empire's side-scrolling snowspeeder keeps
+   60 fps with half the spawns and a longer protection after a hit (`speeder_balance`).
 8. **Play tests.** Have the user play with `playtest.bat` and set marks. Turn each mark into a
    replay state and a fix (see "Debugging a play-test mark").
    **Done:** the user has played start to end with no open marks.
@@ -84,7 +120,8 @@ retargeted:
 `stage_select()` is game-specific in its addresses but simple to redo: it changes one byte read
 by the scene dispatcher. The players use it, and tests use it too (`--stage=n`).
 
-Copy the tools in `tools/ssw/` to `tools/<game>/`. These constants are hard-coded in them:
+Copy the tools in `tools/esb/` to `tools/<game>/` (Empire's values are in `ssw-esb/SA1_PLAN.md`).
+These constants are hard-coded in them, shown with Super Star Wars's values:
 - NMI $00A030 / IRQ $00A012.
 - Mode `$04DA`, frame counter `$04DC`.
 - `PROBE_BANKS` and the object table $82:FDCD in `codemap.py`.
@@ -114,6 +151,54 @@ The shared tools in `tools/common/` need no changes:
 - Vblank waits: $80A2BE/$80A2C2 wait on `$04DC`; $80A2A8 polls `$4212`.
 
 ## Traps that cost the most time
+
+Found in the third port (Jedi), milestone 2:
+
+- Code that walks records with the direct page register (`TDC / ADC #size / CMP #end`): the end value moves too.
+- Coroutines or upload queues with their own stacks: every `LDA #n / TCS`, and compares with `TSC`.
+- The WRAM port $2180-$2183 only reaches real WRAM, and miss.lua does not see it: search for `STA $2181`.
+- IRQ vector in WRAM as well as the NMI's.
+- Reads past the end of a ROM table can land in the low-RAM mirror of the next bank.
+
+Found in Jedi, milestone 3:
+
+- **An engine whose vblank IRQ does game work** (the Falcon): main thread on the SA-1, the handler's PPU/DMA/sound
+  parts on the S-CPU, its game work as an IRQ on the SA-1 (CCNT bit 7). That keeps the engine's own SEI
+  sections valid. `falcon_src` in `ssw-rotj/make_rotj_sa1.py`.
+- The SA-1's vectors ($2203-$2208) are written by the S-CPU, its interrupt enable and acknowledge
+  ($220A/$220B) by the SA-1. A write from the wrong side is ignored.
+- Inline multiplies and divides (`STA $4202` in the middle of a routine) need patches of their own; hooks on
+  the shared math routines miss them.
+- A capped frame time must subtract the time the work itself took, or the cap overshoots (4 became 5).
+
+Found in the second port (Empire); all of them can come back in Jedi:
+
+- **Script ops are renumbered per game, and several call native code.** Super Star Wars: $22
+  (2-byte pointer, bank $80) and $23 (3-byte). Empire: $28 (2-byte, bank $80), $29 (3-byte) and $2A
+  (2-byte, the script's own bank). Read the whole op table and follow every op whose handler ends in
+  a jump through a pointer.
+- **An immediate $7E/$7F is not always a bank.** `$83CB21 LDA #$007E` in Empire is an animation
+  number; patched as a bank, it crashed five stages. See where each value is stored first.
+- **RAM addresses hidden in ROM data.** Text tables, script operands and `LDX #addr` hold RAM
+  pointers that no operand scan finds. Symptoms: a Game Over password of AAAAAA, name entry showing
+  wrong letters. Also check indirect HDMA banks ($43x7), which are set apart from the table banks.
+- **Two NMI handlers.** A mode with its own engine writes its own vector into the RAM trampoline and
+  puts the old one back when it leaves. Check that each NMI leaves through the hooked exit
+  (Empire's snowspeeder NMI left through the IRQs' exit).
+- **Follow the object scripts; don't search them for bytes.** Empire's map took a script's native call only
+  if the target followed a routine end. That missed 30 natives placed after script data, and a boss came out
+  with wrong colours, firing backwards. No crash, and blind play never got that far. `tools/esb/trace/scripts.py`
+  walks every script from the object definitions (it needs the length of every script op, read from the
+  handlers) and must report "0 not in the map". Do this before the first play test. `tools/rotj/trace/codemap.py`
+  still has the old filter.
+- **Static and dynamic I/O audits find different things.** Run both: `iogroup.sh` over all frame
+  entries (code play never reached) and `ioframe.lua` on play recordings (code the walk missed).
+- **A test can pass or crash for the wrong reason.** A forced-door test ran with the game paused and
+  "crashed" both ROMs. Run every new test on the original first and log the state it assumes.
+- **A job with no output is a hung BizHawk, not a result.** It sometimes hangs at launch in parallel
+  batches. Rerun that job.
+
+First seen in Super Star Wars:
 
 - **Code the traces never reach.** Each case below hid code from the traces:
   - An object AI that runs only in one arena.
@@ -157,15 +242,33 @@ The shared tools in `tools/common/` need no changes:
 These scripts and the Super Star Wars code map (`codemap.tsv`, `codemap_traced.tsv`, `probe.txt`)
 are kept in `tools/ssw/sa1/`. Work dirs `ssw-original/prof*/` are local only (gitignored).
 
-## Open questions for the sequels
+## Checks to run on every milestone 3 build
 
-These are things to check, not known facts:
-- **ROM size.** If a sequel is already 2 MiB or larger, new code cannot go in block 1 as it did
-  in Super Star Wars. Grow the ROM to the next block and map it with the Super MMC registers
-  (CXB-FXB, up to 8 MiB).
-- **SRAM.** A sequel with SRAM needs a share of BW-RAM kept for it alongside the relocated RAM.
-- **Mode 7 and 3D stages** (snowspeeder, Falcon, speeder bikes): they probably need the same
-  frame caps as the landspeeder/X-wing/trench (step 7).
-- **Shared code.** Does the sequel's engine share Super Star Wars's object script format (op $23)
-  and upload queue? If so, the code map probes and `upload_queue()` carry over almost as they
-  are.
+Paths are Empire's (`tools/esb/trace/`). All run headless and silent.
+
+| Check | What it proves |
+|---|---|
+| `par.sh pace.lua <rom> <dir> stages demos` | speed per mode, no hangs |
+| `par.sh miss.lua` on a `--no-sa1` build (Lua cannot see the SA-1) | no access to moved RAM; only known boot sites may remain |
+| `iogroup.sh` with the entry list and `hooked.txt` | no I/O outside the hooks |
+| `selftest.lua` on a `--selftest` build | SA-1 math equals the original's |
+| `lrall.py` | every stage starts in a second emulator (snes9x) |
+| `rare.lua`, `driver.lua` OVER=again / quit | pause, death, Game Over, continue, name entry |
+
+None of these cover most bosses, stage ends or in-level doors: ask the user to play those.
+
+## Files that exist only on this PC
+
+`tools/esb/`, `tools/ssw-esb/`, the code maps (`ssw-esb/prof/codemap.tsv`,
+`tools/ssw/sa1/codemap.tsv`) and all `prof*/` folders are gitignored: not in git, not on a fresh
+clone. Jedi depends on Empire's tools and code map, so keep them (never `git clean -x`) and back
+them up before moving to another PC.
+
+## Answers from Empire to the questions left open after Super Star Wars
+
+- **ROM size:** 1.5 MiB, so new code fitted in the unused half of block 1 ($B0-$BF). Jedi is a full
+  2 MiB and grew to 4 MiB, with new code in block 2 at $20-$3F. Boot from block 0: snes9x does not
+  show block 2 at $80 at power-on.
+- **SRAM:** none in Empire or Jedi (passwords), so all of BW-RAM is free for game RAM.
+- **Mode 7 stages:** yes, the snowspeeder needed a frame cap.
+- **Shared code:** same engine and script design, but op numbers, tables and RAM addresses all moved.
