@@ -11,6 +11,8 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
+if sys.platform != "win32":
+    raise unittest.SkipTest("hidden.py uses Windows desktops")
 import hidden  # noqa: E402
 
 RUN = "import sys; sys.path.insert(0, sys.argv[1]); import hidden; hidden.PLACE = sys.argv[2]; hidden.MOST = 2; " \
@@ -19,7 +21,6 @@ JOB = "import sys, time; a = time.time(); open(sys.argv[1] + '.on', 'w').close()
       "open(sys.argv[1], 'w').write(f'{a} {time.time()}')"
 
 
-@unittest.skipUnless(sys.platform == "win32", "Windows desktops")
 class Places(unittest.TestCase):
     def setUp(self):
         d = tempfile.TemporaryDirectory()
