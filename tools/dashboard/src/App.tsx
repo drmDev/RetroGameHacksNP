@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import styles from './App.module.css'
+import { Comments } from './components/Comments'
 import { Filters } from './components/Filters'
 import { HackDetail } from './components/HackDetail'
 import { Masthead } from './components/Masthead'
@@ -57,6 +58,7 @@ export default function App({ data }: { data: DashboardData }) {
         sort={sort}
         onSort={chooseSort}
       />
+      <Comments data={data} />
       <main className={styles.columns}>
         <RankedList
           data={data}

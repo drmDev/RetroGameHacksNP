@@ -1,7 +1,7 @@
 // All the calculations, as plain functions: data in, numbers out, no React.
 // GitHub only gives running totals, so every "gain" is one check minus an earlier one.
 
-import type { DashboardData, Hack, Range, Snapshot } from './types'
+import type { DashboardData, Hack, Range, Snapshot, RgtHack } from './types'
 
 const DAY = 24 * 60 * 60 * 1000
 const ms = (time: string) => new Date(time).getTime()
@@ -178,4 +178,21 @@ function compare(a: string | number | null, b: string | number | null): number {
   if (a === null || b === null) return Number(a === null) - Number(b === null)
   if (typeof a === 'number' && typeof b === 'number') return b - a
   return String(a).localeCompare(String(b), undefined, { numeric: true })
+}
+
+/** What you have already seen of each RetroGameTalk page, by url. */
+export type Seen = Record<string, { comments: number; reviews: number }>
+
+/** What came in since you last looked. A page never opened counts in full. */
+export const unread = (hack: RgtHack, seen: Seen) => ({
+  comments: Math.max(0, hack.comments - (seen[hack.url]?.comments ?? 0)),
+  reviews: Math.max(0, hack.reviews - (seen[hack.url]?.reviews ?? 0)),
+})
+
+/** RetroGameTalk downloads since the last check on an earlier day; null if there is none. */
+export function rgtGain(data: DashboardData, hack: RgtHack): number | null {
+  if (!data.rgt.time) return null
+  const today = localDay(data.rgt.time)
+  const before = data.snapshots.findLast((s) => s.rgt?.[hack.url] && localDay(s.time) < today)
+  return before ? hack.downloads - before.rgt![hack.url][0] : null
 }

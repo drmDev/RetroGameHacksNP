@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { buildHacks, countHistory, dailyGains, gain, rankHacks, sumKnown, type SortId } from './stats'
+import { buildHacks, countHistory, dailyGains, gain, rankHacks, rgtGain, sumKnown, unread, type SortId } from './stats'
 import type { DashboardData, Release } from './types'
 
 // Times without a "Z" are local, so the tests give the same result in any time zone.
@@ -9,6 +9,7 @@ const release = (tag: string, count: number, published: string): Release => ({
 const check = (time: string, counts: Record<string, number>) => ({ time, counts })
 const make = (releases: Release[], snapshots: DashboardData['snapshots']): DashboardData => ({
   updated: snapshots.at(-1)!.time, problem: null, releases, snapshots, hacks: {},
+  rgt: { time: null, problem: null, hacks: [] },
 })
 const day = (d: number) => `2026-01-${String(d).padStart(2, '0')}T12:00:00`
 const OLD = '2025-12-01T12:00:00'
@@ -117,4 +118,19 @@ test('sorting by 24 hours: ties go to the most downloads, unknown gains stay las
 test('one unknown gain makes the sum unknown', () => {
   expect(sumKnown([1, 2])).toBe(3)
   expect(sumKnown([1, null])).toBeNull()
+})
+
+test('RetroGameTalk: comments and reviews are new until seen, downloads compare with an earlier day', () => {
+  const hack = { title: 'A', url: 'a', downloads: 30, rating: 5, comments: 5, reviews: 1, thread: null }
+  expect(unread(hack, {})).toEqual({ comments: 5, reviews: 1 })
+  expect(unread(hack, { a: { comments: 3, reviews: 1 } })).toEqual({ comments: 2, reviews: 0 })
+  expect(unread(hack, { a: { comments: 6, reviews: 1 } })).toEqual({ comments: 0, reviews: 0 }) // a comment was deleted
+  const data = make([], [
+    { ...check(day(1), {}), rgt: { a: [20, 1] } },
+    { ...check('2026-01-02T09:00:00', {}), rgt: { a: [28, 1] } },
+    { ...check(day(2), {}), rgt: { a: [30, 5] } },
+  ])
+  data.rgt = { time: day(2), problem: null, hacks: [hack] }
+  expect(rgtGain(data, hack)).toBe(10)
+  expect(rgtGain(data, { ...hack, url: 'b' })).toBeNull()
 })

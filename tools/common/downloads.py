@@ -1,4 +1,4 @@
-"""Download dashboard for this repo's GitHub releases.
+"""Dashboard: downloads of this repo's GitHub releases, comments and reviews in the RetroGameTalk repo.
 
     python tools/common/downloads.py [--no-open] [--dir stats]
 
@@ -14,6 +14,10 @@ referring sites and the 10 most viewed pages are kept by GitHub for 14 days only
 and need push access to the repo; without it the downloads still work.
 
 If the download counts can't be read, nothing is written.
+
+Comments and reviews come from rgt.py, which needs a login cookie. If that fails, the page
+says why and shows the last known numbers. Which comments are read is remembered by
+the browser, not here (tools/dashboard/src/components/Comments.tsx).
 """
 import argparse
 import base64
@@ -28,6 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import games  # noqa: E402
+import rgt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILT_PAGE = ROOT / "tools" / "dashboard" / "dist" / "index.html"
@@ -110,6 +115,13 @@ def main():
             history["views"][v["timestamp"][:10]] = {"count": v["count"], "uniques": v["uniques"]}
     except RuntimeError as e:
         problem = str(e)
+    rgt_problem = None
+    try:
+        hacks = rgt.read_hacks()
+        history["rgt"] = {"time": now.isoformat(), "hacks": hacks}
+        snapshot["rgt"] = {h["url"]: [h["downloads"], h["comments"]] for h in hacks}
+    except rgt.RgtError as e:
+        rgt_problem = str(e)
     history["snapshots"].append(snapshot)
 
     # The history comes first: whatever goes wrong with the page, the counts are safe.
@@ -118,11 +130,14 @@ def main():
     print(f"{sum(r['count'] for r in releases)} downloads saved to {history_file}")
     if problem:
         print(f"Page views and referrers not available: {problem}")
+    if rgt_problem:
+        print(rgt_problem)
 
     folders = {re.sub(r"-v[^-]*$", "", r["tag"]) for r in releases}
     data = json.dumps({
         "updated": now.isoformat(),
         "problem": problem,
+        "rgt": {"time": None, "hacks": [], **history.get("rgt", {}), "problem": rgt_problem},
         "releases": releases,
         "snapshots": [{k: v for k, v in s.items() if k != "paths"} for s in history["snapshots"]],
         "hacks": {f: hack_info(f) for f in sorted(folders)},

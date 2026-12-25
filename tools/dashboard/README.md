@@ -19,6 +19,7 @@ Read them in this order:
 2. `src/components/`: one file per part, each with its styles in a `.module.css` next to it.
    - `Masthead`: the yellow top with the totals
    - `Filters`, `Dropdown`: the black bar
+   - `Comments`: new comments and reviews on RetroGameTalk. The browser remembers which you have read
    - `RankedList`: the hacks. Click a heading to sort by it
    - `HackDetail`, `DailyChart`: the selected hack and its bars
    - `Sources`: where visitors come from
@@ -27,7 +28,7 @@ Read them in this order:
 4. `src/index.css`: colors and fonts for the whole page.
 5. `src/types.ts`: what the data looks like.
 
-`tools/common/downloads.py` gets the numbers from GitHub and puts them into the built page. A Windows task runs it every day at noon.
+`tools/common/downloads.py` gets the numbers from GitHub (and, through `rgt.py`, from RetroGameTalk) and puts them into the built page. A Windows task runs it every day at noon.
 
 ## First things to try
 

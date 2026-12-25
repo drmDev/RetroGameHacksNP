@@ -15,11 +15,24 @@ export type Snapshot = {
   time: string
   counts: Record<string, number>
   referrers?: Referrer[] // missing if GitHub gave no traffic data
+  rgt?: Record<string, [downloads: number, comments: number]> // by url; missing if RetroGameTalk couldn't be read
+}
+
+/** A hack's page in the RetroGameTalk repo. */
+export type RgtHack = {
+  title: string
+  url: string
+  downloads: number
+  rating: number | null // the average of all stars, with or without a review
+  comments: number
+  reviews: number
+  thread: string | null // the forum thread that holds the comments
 }
 
 export type DashboardData = {
   updated: string
   problem: string | null // why there is no traffic data, if there isn't
+  rgt: { time: string | null; problem: string | null; hacks: RgtHack[] } // the last numbers that could be read
   releases: Release[]
   snapshots: Snapshot[]
   hacks: Record<string, { console: string; screenshot: string | null }>
