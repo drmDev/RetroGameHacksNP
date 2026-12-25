@@ -4,7 +4,8 @@ No window opens, so nothing takes the focus (BizHawk runs do). Use it for input 
 screenshot checks; BizHawk is still needed for execution hooks (Lua onmemoryexecute).
 
     from lr import Core
-    c = Core('snes')                          # bsnes core (no RAM access); 's9x' snes9x; 'nes' mesen
+    c = Core('snes')                          # bsnes core (no RAM access); 's9x' snes9x; 'nes' mesen;
+                                              # also fceumm, nestopia, quicknes, fixnes (no RAM)
     c.load(rom_path)
     c.run(60, pad='Start')                    # frames, buttons held ('Start+Down')
     c.ram('wram') / c.ram('save')             # bytes (live view), WRAM / cartridge RAM (snes9x;
@@ -23,7 +24,11 @@ import sys
 
 CORES = {'snes': r'C:\Games\_MISC\RetroArch\cores\bsnes_libretro.dll',
          's9x': r'C:\Games\_MISC\RetroArch\cores\snes9x_libretro.dll',
-         'nes': r'C:\Games\_MISC\RetroArch\cores\mesen_libretro.dll'}
+         'nes': r'C:\Games\_MISC\RetroArch\cores\mesen_libretro.dll',
+         'fceumm': r'C:\Games\_MISC\RetroArch\cores\fceumm_libretro.dll',
+         'nestopia': r'C:\Games\_MISC\RetroArch\cores\nestopia_libretro.dll',
+         'quicknes': r'C:\Games\_MISC\RetroArch\cores\quicknes_libretro.dll',
+         'fixnes': r'C:\Games\_MISC\RetroArch\cores\fixnes_libretro.dll'}
 # RETRO_DEVICE_ID_JOYPAD_*
 BTN = {'B': 0, 'Y': 1, 'Select': 2, 'Start': 3, 'Up': 4, 'Down': 5, 'Left': 6, 'Right': 7,
        'A': 8, 'X': 9, 'L': 10, 'R': 11}
@@ -63,12 +68,12 @@ class Core:
                      AUDIOB_CB(self._audion), POLL_CB(lambda: None), STATE_CB(self._state)]
         d = self.dll
         d.retro_set_environment(self._cbs[0])
+        d.retro_init()           # before the other callbacks: the Mesen core crashes otherwise
         d.retro_set_video_refresh(self._cbs[1])
         d.retro_set_audio_sample(self._cbs[2])
         d.retro_set_audio_sample_batch(self._cbs[3])
         d.retro_set_input_poll(self._cbs[4])
         d.retro_set_input_state(self._cbs[5])
-        d.retro_init()
         d.retro_get_memory_data.restype = C.c_void_p
         d.retro_get_memory_size.restype = C.c_size_t
         d.retro_serialize_size.restype = C.c_size_t
