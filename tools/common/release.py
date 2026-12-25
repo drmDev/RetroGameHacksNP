@@ -6,8 +6,8 @@
 Each game has its own release line, tagged <folder>-v<version>
 (rock-n-roll-racing-v1.0). Steps:
   1. Check: dist/ holds readme.txt and exactly one patch, .ips or .bps (parts of the hack as
-     separate patches go in dist/optional/); the readme names that patch; the working tree is clean; the tag is not taken locally or on GitHub.
-     (--dry-run only warns about uncommitted changes.)
+     separate patches go in dist/optional/); the readme names that patch; the game's folder has no uncommitted changes; the tag is not taken locally or on GitHub.
+     (Uncommitted work elsewhere is only counted: it can't get into the zip. --dry-run only warns.)
   2. Verify: if a ROM matching the readme's CRC32 is in the game folder, apply
      the patch to it (catches a corrupt or mismatched patch). Skipped when the
      ROM is absent; ROMs are never committed.
@@ -73,7 +73,7 @@ def sections(text):
 
 def format_problems(text):
     """The readme is pasted into romhacking.net, which collapses runs of spaces and
-    drops indentation: so no layout may depend on them. See AGENTS.md."""
+    drops indentation: so no layout may depend on them."""
     probs = []
     for n, line in enumerate(text.splitlines(), 1):
         if "\t" in line or line != line.strip() or "  " in line:
@@ -81,6 +81,57 @@ def format_problems(text):
         elif re.fullmatch(r"[-=]{3,}", line):
             probs.append(f"line {n}: underline (write the heading in capitals instead)")
     return probs
+
+
+def readme_problems(text, patch_name=None):
+    """Everything wrong with a dist/readme.txt (also used by check.py)."""
+    probs = format_problems(text)
+    lines, secs = text.splitlines(), sections(text)
+    if len(lines) < 2 or not lines[0].strip() or lines[1].strip():
+        probs.append("the first line must be the hack's name, followed by a blank line")
+    for need in ("WHAT'S CHANGED", "ROM REQUIRED"):
+        if need not in secs:
+            probs.append(f"no '{need}' section (a line in capitals after a blank line, straight apostrophe)")
+    for key in ("Game", "Format", "Size", "CRC32", "MD5", "SHA-1"):
+        if not re.search(rf"^- {key}: \S", secs.get("ROM REQUIRED", ""), re.M):
+            probs.append(f"ROM REQUIRED has no '- {key}: value' line")
+    if patch_name and patch_name not in text:
+        probs.append(f"does not mention the patch file name '{patch_name}'")
+    return probs
+
+
+def moved_original(orig, new, size=32):
+    """Bytes of the original that turn up at another place in the new ROM's changed parts."""
+    seen = {orig[i:i + size] for i in range(len(orig) - size + 1)}
+    chunks = (new[i:i + size] for i in range(0, len(new) - size + 1, size) if new[i:i + size] != orig[i:i + size])
+    return sum(size for c in chunks if len(set(c)) > 4 and c in seen)
+
+
+def rom_problems(orig, new, ext, patch_ext):
+    """Wrong internal checksum (SNES LoROM, Genesis); an .ips that would ship the game's own data."""
+    probs = []
+    if ext in (".sfc", ".smc"):
+        have, inverse = (int.from_bytes(new[a:a + 2], "little") for a in (0x7FDE, 0x7FDC))
+        want = sum(new) & 0xFFFF
+        if len(new) & (len(new) - 1) == 0 and (have != want or inverse != want ^ 0xFFFF):
+            probs.append(f"SNES checksum at $7FDC/$7FDE is {inverse:04X}/{have:04X}, "
+                         f"should be {want ^ 0xFFFF:04X}/{want:04X}: fix it in the build script")
+    elif ext in (".gen", ".smd", ".bin"):
+        want = sum(int.from_bytes(new[i:i + 2], "big") for i in range(0x200, len(new), 2)) & 0xFFFF
+        if int.from_bytes(new[0x18E:0x190], "big") != want:
+            probs.append(f"Genesis checksum at $18E should be {want:04X}: fix it in the build script")
+    if patch_ext == ".ips" and (moved := moved_original(orig, new)) >= 0x8000:
+        probs.append(f"the .ips holds {moved} bytes of moved original data (the game's own code or graphics): "
+                     "ship a .bps, python tools/common/bps.py make <original> <hacked> <hack>.bps")
+    return probs
+
+
+def uncommitted(game):
+    """(changes in the game's folder, changes elsewhere), as git status lines. Only the first block a release:
+    the zip holds nothing but <game>/dist, and other games may be in the middle of work."""
+    own, other = (run("git", "status", "--porcelain", "--", *spec).stdout.splitlines()
+                  for spec in ([game], [".", f":(exclude){game}"]))
+    return own, other
 
 
 def main(argv):
@@ -103,20 +154,19 @@ def main(argv):
         fail(f"expected exactly one .ips or .bps in {dist}, found {len(found)}")
     patch = found[0]
     text = readme.read_text(encoding="utf-8")
-    if patch.name not in text:
-        fail(f"readme.txt does not mention the patch file name '{patch.name}'")
-    probs = format_problems(text)
+    probs = readme_problems(text, patch.name)
     if probs:
-        fail("readme.txt breaks the plain-text format:\n  " + "\n  ".join(probs))
+        fail("readme.txt:\n  " + "\n  ".join(probs))
     secs = sections(text)
-    for need in ("WHAT'S CHANGED", "ROM REQUIRED"):
-        if need not in secs:
-            fail(f"readme.txt has no '{need}' section")
 
-    if run("git", "status", "--porcelain").stdout.strip():
+    own, other = uncommitted(game)
+    if own:
+        msg = f"{game}/ has uncommitted changes; commit them first:\n" + "\n".join(own)
         if not dry:
-            fail("working tree has uncommitted changes; commit them first")
-        print("Warning: working tree has uncommitted changes (a real release would stop here)")
+            fail(msg)
+        print(f"Warning: {msg}\n(a real release would stop here)")
+    if other:
+        print(f"Note: {len(other)} uncommitted change(s) outside {game}/, not part of this release")
     if run("git", "rev-parse", "-q", "--verify", f"refs/tags/{tag}", check=False).returncode == 0:
         fail(f"tag {tag} already exists locally")
     if run("git", "ls-remote", "--tags", "origin", tag).stdout.strip():
@@ -134,6 +184,9 @@ def main(argv):
         patched = apply_patch(data, patch)
         if patched == data:
             fail("patch changes nothing")
+        probs = rom_problems(data, patched, orig.suffix.lower(), patch.suffix.lower())
+        if probs:
+            fail("\n  ".join(probs))
         print(f"Verified: {patch.name} applies to {orig.name} (CRC32 {want_crc:08X}) "
               f"-> CRC32 {zlib.crc32(patched):08X}")
         built = [p for p in roms if p != orig and p.read_bytes() == patched]
