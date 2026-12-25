@@ -1,0 +1,10 @@
+stage 139C
+hp_spidey 7BC
+hp_venom 836
+st_spidey 7A6
+st_venom 820
+lives_s 1FA3
+lives_v 1FA5
+computer FE41
+swapped 1F30
+lost FE55
