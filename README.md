@@ -8,6 +8,15 @@ ROM hacks of retro games (NES, SNES, Mega Drive/Genesis).
 
 Patches are on the [Releases](../../releases) page, one release line per game (tags like `rock-n-roll-racing-v1.0`). Each zip holds the patch (`.ips` or `.bps`) and a `readme.txt` with the required ROM and patching steps. Floating IPS (Flips) and ROM Patcher JS apply both kinds; Lunar IPS only does `.ips`.
 
+## Get notified about new releases
+
+You don't have to keep checking back. With a free GitHub account:
+
+1. Click **Watch** at the top of this page.
+2. Choose **Custom**, tick **Releases**, then click **Apply**.
+
+GitHub then notifies you whenever I release a new hack or an update. No account? Add the [releases feed](https://github.com/drmDev/RetroGameHacksNP/releases.atom) to any RSS reader.
+
 ## Games
 
 | Game | Platform | Hack | Folder |
