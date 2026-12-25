@@ -49,6 +49,9 @@ Patches (CHR):
 RAM (page $07 is never touched by the game): $07F0 crosshair X, $07F1 Y, $07F2 pad flag (pad is
 the aiming device: last trigger came from A, or D-pad/A used since), $07F3 scratch (speed, copy
 count), $07F4-$07F6 scratch for LIGHT_BOX, $07FF init marker ($A5).
+
+Notes:
+research/ holds Bayou Billy and Operation Wolf, games that support both inputs.
 """
 import os
 import sys

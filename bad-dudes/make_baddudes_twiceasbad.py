@@ -199,6 +199,13 @@ Patches (bank, address, original -> new; fixed bank unless noted):
   bank 8 $867F  20 EC C1 (JSR free slot search) -> JSR SPAWN_CAP.
   speedup.py: bank 12 $A105-$A208 + $BF51-, bank 13 $98D8-$9A21, bank 8 $921D-$9231 and
          $92E8-$9323 (see its docstring).
+
+Notes:
+User's choice: the AI is deliberately simple. Enemy handlers are dispatched at $EECA.
+Testing: areas end only when a player walks back toward the screen centre, and tall obstacles need Up+B. A test
+that clears enemy slots must also clear $0333 (the spawner refills them anyway, so fight them). Sample RAM at
+$C3EB, the start of a gameplay frame: end-of-frame dumps can catch player 2 swapped in. Prove speedup.py changes
+with tools/bad-dudes/perf/ (snaps.lua, check.py).
 """
 import os
 import sys

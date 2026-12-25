@@ -95,6 +95,13 @@ PARTNER (bank 8, once per game pass).
   player 1 once that one has stood safely for WAITT / 2 passes (Select: at once).
   Through an exit he is put in the middle of its box, not on player 1. $36/$37 bits 0-1 stay set after a lift: LEAVING looks at the state instead.
   FAR passes away from player 1 without joining him = warp.
+
+Notes:
+User's choices: Jimmy fights as aggressively as possible (v1.1's calm partner was dropped; its source is in
+commit 859ec90), spin kicks and flying knees about equal, fewer jump kicks and punch combos (PICK, P_KICK,
+P_JUMPS). He never plays on alone; 2P PLAY B only has to work.
+Testing: a savestate taken while bank 8 runs hangs any other build. Judge the HUD split by the pixels of lines
+176-178, not by cycle estimates. A test bot held by an enemy (state $57) must press A and B together.
 """
 import os
 import sys

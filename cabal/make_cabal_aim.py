@@ -29,6 +29,9 @@ Patches:
          AIM: velocity = the fixed speed for the held direction, or 0, in half pixels.
   $9666  (file 0x11676, 86 bytes) -> the same move with those units and clamps that hold at any
          speed (the original's miss steps over 7 pixels: X would wrap round). Same edges.
+
+Notes:
+A faster crosshair also makes the AI partner (make_cabal_partner.py) stronger: retune it after a speed change.
 """
 import os
 import sys

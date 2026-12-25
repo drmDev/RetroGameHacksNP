@@ -14,6 +14,10 @@ numbers), metadata, then actions, each a number (length - 1) << 2 | kind:
   2 SourceCopy  copy from the original, at a signed offset from the last SourceCopy's end
   3 TargetCopy  the same from the output written so far (may overlap: runs)
 and last the CRC32 of the source, the target and the patch itself (little-endian).
+
+Growing a NES ROM's PRG breaks bank numbers that relied on mirroring (often the sound driver's, and muted runs
+don't show it): log every bank write of the original first (tools/tmnt3/banks.lua) and compare the sound chip
+writes of both ROMs (tools/tmnt3/perf/sound.py).
 """
 import sys
 import zlib

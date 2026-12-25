@@ -53,6 +53,9 @@ Patches:
          (the loop is about to end) hide the 8 sprites and set R3 back to $65.
   $DC73  85 E8 85 88 -> 20 NEW_GAME EA: $E8 = $DF1C[area], $88 = area x 2, A = 0 as before.
   $FD80  FF... (unused filler $F73B-$FEFF) -> TITLE_ENTRY, MENU, NEW_GAME and their tables.
+
+Notes:
+Also per area: $E0DE music. Data Crystal's RAM map is right (health $B7, lives $BE) but has no level byte.
 """
 import os
 import sys

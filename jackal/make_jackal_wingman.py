@@ -152,6 +152,11 @@ The AI costs ~1200-1650 cycles a frame on average, as v1.1 did.
 SPEED-UPS. speedup.py (applied first) makes the sprite builder (bank 1 $8008), the terrain
 lookup ($E323) and a divide ($F411) faster with identical results: less slowdown. It uses
 bank 1 $BC20- and the fixed bank from $FF90 (so FIXED_END here is $FF90).
+
+Notes:
+Object slots $1A-$1F look unused, but writing there crashes the game.
+Testing: the scripted jeep 1 of tools/jackal/aitest gets stuck early in most stages, so compare builds on deaths,
+warps and enemy distance, not on score.
 """
 import os
 import sys

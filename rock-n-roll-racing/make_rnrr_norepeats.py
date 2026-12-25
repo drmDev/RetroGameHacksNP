@@ -20,6 +20,9 @@ Usage: python make_rnrr_norepeats.py "<Rock N' Roll Racing (USA).sfc>" [output.s
    - $81:9B96  20 entries: engine, tires, shocks, armor (3 levels each), weapon charges (6),
                drop-item charges (2)
 Finally the internal SNES checksum is recomputed.
+
+Notes:
+Money is $13BB (BCD).
 """
 import sys
 

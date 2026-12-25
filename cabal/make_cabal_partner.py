@@ -58,6 +58,10 @@ Patches:
          bank 2 function 0) instead of function 0 of bank 2.
   $893E  (bank 0, file 0x0094E, 13 bytes) A9 F2 85 D4 85 D5 A9 00 85 60 85 61 60 -> A2 02 A0 04
          4C A2 FF + NOPs: function 2 of bank 4 (the same new-game reset, plus the AI's variables).
+
+Notes:
+User's choices: the AI helps without dominating (BURST_LEN, BURST_GAP, REACT) and never plays on alone.
+The boss of stage 3-4 (blue cab leaving its trailers behind on the right) looks glitchy in the original too.
 """
 import os
 import sys

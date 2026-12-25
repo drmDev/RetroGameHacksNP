@@ -172,6 +172,10 @@ GAME LOGIC OF THE CPU PARTNER (30 Hz from GAMEPAD).
   dealt 211; with dodging (DODGE_X $30), jump kicks and attacks every 2 ticks it lost 238 and
   dealt 260. Keeping away from enemies when low on health, a wider dodge ($3C) or more jump
   kicks all did worse.
+
+Notes:
+Testing: bench.lua runs vary by 30% with any code change (timing shifts the RNG), so compare several states.
+$017E-$01E1 is still free.
 """
 import os
 import sys

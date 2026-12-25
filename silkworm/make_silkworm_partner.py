@@ -32,6 +32,11 @@ GAME MAP (found by disassembly, tools/silkworm/rd.py)
   laser $0640-$0642. Hit test through ($0630),
   X/Y in boss space -> 1 armour, 2 weak spot; kinds 0 2 5 6 8 show theirs only while $0616 is not 0. HP $0611. OAM is built at $0300 with index $40.
   Free: page 1 below $0174 (stack never gets there, never cleared), and the padding of the PRG banks used below.
+
+Notes:
+User's choices: the AI is simple and calm, no up/down or left/right wobble (aitest.sh prints quick turns/min,
+near 0 now; a goal needs a dead band wider than one 8 px step). It never plays on alone and helps without
+dominating.
 """
 import os
 import re

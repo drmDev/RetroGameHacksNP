@@ -38,6 +38,9 @@ Patches:
   $FED7  FF... (unused filler $FED7-$FEFF; $FED6 is the end mark of the list at $FED0) ->
          TITLE_HOOK, KEEP2.
   $BDA0  FF... in bank 6 (unused filler $BD92-$BFD7) -> SS_TITLE and its text.
+
+Notes:
+The idle loop $C395 mixes the RNG $45, so any extra NMI work shifts random values.
 """
 import os
 import sys

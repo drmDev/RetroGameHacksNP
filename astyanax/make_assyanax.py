@@ -12,6 +12,9 @@ Usage: python make_assyanax.py "<path to Astyanax (U).nes>" [output.nes]
    original 16 bytes (checked before patching) and the new pixels. Make and
    change it with the pixel editor, tools/astyanax/sprite_editor.py; how the
    hero's frames are put together is in tools/astyanax/hero.py.
+
+Notes:
+Hero frames: table $864A, layout table $EADD, MMC3 R2 shadow in RAM $04.
 """
 import json
 import sys

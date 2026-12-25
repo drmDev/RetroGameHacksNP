@@ -46,6 +46,9 @@ Patches:
   $E582  A9 00 85 50 -> 20 NEW_AREA EA: $50 = $07FF & 7 instead of 0. (The unused level select
          JSRs $E584 with A = level; that entry now lands mid-instruction, but nothing calls it.)
   $FF52  FF... (unused filler $FF52-$FFEF) -> TITLE_INIT, MENU_HOOK, NEW_AREA and the text.
+
+Notes:
+The menu ignores presses for about 60 frames after Start skips the intro (matters for scripted input).
 """
 import os
 import sys

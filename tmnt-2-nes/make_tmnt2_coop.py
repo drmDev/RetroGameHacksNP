@@ -65,6 +65,13 @@ Engine map
 
 Tests: tools/tmnt2/start.lua (any stage from power-on), aitest.lua (partner statistics), rules.lua (PASS/FAIL),
 perf/snaps.lua + perf/check.py (sprite builder: old and new must give the same sprites).
+
+Notes:
+User's choices: hazards get simple rules; an odd hit is fine, standing there to be hit again and again is not
+("jump kick, it covers a lot of ground"). The strong attack is his main move, but he must not outscore the user:
+the pause after each kill (REACT, not with bosses) is the only brake. Leaving him only the enemies near player 1
+was tried and dropped: too much standing around.
+Testing: don't refill a dying player's HP; the dying animation then never ends and looks like a hang.
 """
 import os
 import sys
