@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { buildHacks, countHistory, dailyGains, gain, rankHacks, sumKnown } from './stats'
+import { buildHacks, countHistory, dailyGains, gain, rankHacks, sumKnown, type SortId } from './stats'
 import type { DashboardData, Release } from './types'
 
 // Times without a "Z" are local, so the tests give the same result in any time zone.
@@ -13,13 +13,25 @@ const make = (releases: Release[], snapshots: DashboardData['snapshots']): Dashb
 const day = (d: number) => `2026-01-${String(d).padStart(2, '0')}T12:00:00`
 const OLD = '2025-12-01T12:00:00'
 
-test('versions of a hack are added together', () => {
-  const [hack] = buildHacks(make(
+test('only the newest release of a game counts', () => {
+  const hacks = buildHacks(make(
     [release('dub-dragon2-v1.0', 60, OLD), release('dub-dragon2-v1.2', 15, day(1))],
     [check(day(2), {})],
   ))
-  expect(hack).toMatchObject({ id: 'dub-dragon2', count: 75, firstReleased: OLD, edition: 'Test' })
-  expect(hack.releases[0].tag).toBe('dub-dragon2-v1.2')
+  expect(hacks).toHaveLength(1)
+  expect(hacks[0]).toMatchObject({ id: 'dub-dragon2', tag: 'dub-dragon2-v1.2', count: 15, published: day(1), edition: 'Test' })
+})
+
+test('older releases, deleted or not, do not change the numbers', () => {
+  const data = make([release('a-v1.2', 63, OLD), release('b-v1.0', 60, OLD), release('b-v1.1', 20, '2026-01-01T18:00:00')], [
+    check(day(1), { 'a-v1.1': 33, 'a-v1.2': 54, 'b-v1.0': 50 }),
+    check(day(2), { 'a-v1.2': 63, 'b-v1.0': 60, 'b-v1.1': 20 }),
+  ])
+  const [a, b] = buildHacks(data)
+  expect(gain(data, a, 1)).toBe(9)
+  expect(gain(data, b, 1)).toBe(20)
+  expect(dailyGains(data, [a], 'all').map((d) => d.gain)).toEqual([9])
+  expect(countHistory(data, a, 'all').map((p) => p.value)).toEqual([54, 63])
 })
 
 test('with one check, an old hack has no known gain and no daily bars', () => {
@@ -83,9 +95,23 @@ test('a range ranks by the gain in it, unknown gains last', () => {
     [release('big-v1.0', 100, OLD), release('hot-v1.0', 60, OLD), release('lost-v1.0', 500, OLD)],
     [check(day(1), { 'big-v1.0': 99, 'hot-v1.0': 10 }), check(day(8), { 'big-v1.0': 100, 'hot-v1.0': 60, 'lost-v1.0': 500 })],
   )
-  const ids = (range: 'all' | '7') => rankHacks(data, buildHacks(data), range).map((r) => r.hack.id)
+  const ids = (range: 'all' | '7') => rankHacks(data, buildHacks(data), range, 'score').map((r) => r.hack.id)
   expect(ids('all')).toEqual(['lost', 'big', 'hot'])
   expect(ids('7')).toEqual(['hot', 'big', 'lost'])
+})
+
+test('sorting by 24 hours: ties go to the most downloads, unknown gains stay last', () => {
+  const data = make(
+    [release('big-v1.0', 100, OLD), release('hot-v1.0', 60, OLD), release('huge-v1.0', 300, OLD), release('lost-v1.0', 500, OLD)],
+    [check(day(1), { 'big-v1.0': 99, 'hot-v1.0': 10, 'huge-v1.0': 299 }),
+      check(day(2), { 'big-v1.0': 100, 'hot-v1.0': 60, 'huge-v1.0': 300, 'lost-v1.0': 500 })],
+  )
+  const rows = (sort: SortId, reversed = false) =>
+    rankHacks(data, buildHacks(data), 'all', sort, reversed).map((r) => `${r.rank} ${r.hack.id}`)
+  expect(rows('day')).toEqual(['1 hot', '2 huge', '3 big', '4 lost'])
+  // Reversed, a hack keeps its rank.
+  expect(rows('day', true)).toEqual(['3 big', '2 huge', '1 hot', '4 lost'])
+  expect(rows('name')).toEqual(['1 big', '2 hot', '3 huge', '4 lost'])
 })
 
 test('one unknown gain makes the sum unknown', () => {

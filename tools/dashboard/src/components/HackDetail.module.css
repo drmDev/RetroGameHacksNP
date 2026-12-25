@@ -37,11 +37,7 @@
 .name a:hover {
   text-decoration: underline;
 }
-.releases {
-  padding: 0;
-  list-style: none;
-}
-.releases li {
+.release {
   display: grid;
   grid-template-columns: 60px 1fr auto;
   padding: 4px 0;

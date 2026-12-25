@@ -32,15 +32,11 @@ function HackFacts({ hack }: { hack: Hack }) {
       <h2 className={styles.name}>
         <a href={hack.url}>{hack.name}</a>
       </h2>
-      <ul className={styles.releases}>
-        {hack.releases.map((release) => (
-          <li key={release.tag}>
-            <b>{release.tag.slice(hack.id.length + 1)}</b>
-            <span>{date(release.published)}</span>
-            <span>{number(release.count)}</span>
-          </li>
-        ))}
-      </ul>
+      <p className={styles.release}>
+        <b>{hack.version}</b>
+        <span>{date(hack.published)}</span>
+        <span>{number(hack.count)}</span>
+      </p>
     </>
   )
 }

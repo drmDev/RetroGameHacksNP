@@ -25,7 +25,7 @@ export type DashboardData = {
   hacks: Record<string, { console: string; screenshot: string | null }>
 }
 
-/** A hack: all its releases added together. */
+/** A hack: the newest release of a game. Older releases don't count. */
 export type Hack = {
   id: string // the tag without its version: "jackal"
   name: string // "Jackal - Wingman"
@@ -33,9 +33,10 @@ export type Hack = {
   edition: string // "Wingman"
   console: string
   screenshot: string | null
-  url: string // newest release
-  releases: Release[] // newest first
-  firstReleased: string
+  tag: string // "jackal-v1.2"
+  version: string // "v1.2"
+  url: string
+  published: string
   count: number
 }
 

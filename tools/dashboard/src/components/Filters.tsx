@@ -1,3 +1,4 @@
+import { SORTS, type SortId } from '../stats'
 import type { Hack, Range } from '../types'
 import { Dropdown } from './Dropdown'
 import styles from './Filters.module.css'
@@ -17,12 +18,20 @@ type Props = {
   onHack: (id: string) => void
   range: Range
   onRange: (range: Range) => void
+  sort: SortId
+  onSort: (sort: SortId) => void
 }
 
 // This component keeps no state: App owns the choices, this only shows and reports them.
 export function Filters(props: Props) {
   return (
     <div className={styles.filters}>
+      <Dropdown
+        label="Sort by"
+        value={props.sort}
+        onChange={(value) => props.onSort(value as SortId)}
+        options={[...SORTS]}
+      />
       <Dropdown
         label="Console"
         value={props.consoleName}

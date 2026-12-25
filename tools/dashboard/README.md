@@ -1,6 +1,6 @@
 # The hack chart
 
-A page with the download counts of this repo's hacks, made with React. Double-click `downloads.bat` in the repo root to get the newest numbers and open it.
+A page with the download counts of this repo's hacks (only the newest release of each game counts), made with React. Double-click `downloads.bat` in the repo root to get the newest numbers and open it.
 
 ## Working on it
 
@@ -19,7 +19,7 @@ Read them in this order:
 2. `src/components/`: one file per part, each with its styles in a `.module.css` next to it.
    - `Masthead`: the yellow top with the totals
    - `Filters`, `Dropdown`: the black bar
-   - `RankedList`: the hacks, with sorting
+   - `RankedList`: the hacks. Click a heading to sort by it
    - `HackDetail`, `DailyChart`: the selected hack and its bars
    - `Sources`: where visitors come from
    - `Sparkline`: the tiny trend lines
@@ -33,4 +33,5 @@ Read them in this order:
 
 1. Change `--yellow` in `src/index.css`.
 2. Add a "Last 14 days" choice: `RANGES` in `src/components/Filters.tsx`, and `Range` in `src/types.ts`.
-3. Show each hack's average downloads per day in `src/components/HackDetail.tsx`. `hack.count` and `hack.firstReleased` are all you need.
+3. Add a "Newest" choice to "Sort by": one line in `SORTS` in `src/stats.ts`. `row.hack.published` is a date as text, so turn it into a number with `ms(...)`.
+4. Show each hack's average downloads per day in `src/components/HackDetail.tsx`. `hack.count` and `hack.published` are all you need.

@@ -14,8 +14,9 @@ const hackId = (tag: string) => tag.replace(/-v[^-]*$/, '')
 export function buildHacks(data: DashboardData): Hack[] {
   const byId = Map.groupBy(data.releases, (r) => hackId(r.tag))
   return [...byId].map(([id, list]) => {
-    const releases = list.toSorted((a, b) => ms(b.published) - ms(a.published))
-    const name = releases[0].title.replace(/\s+v[\d.]+$/, '')
+    // Only the newest release counts: a new version starts again from zero.
+    const latest = list.reduce((a, b) => (ms(b.published) > ms(a.published) ? b : a))
+    const name = latest.title.replace(/\s+v[\d.]+$/, '')
     const dash = name.lastIndexOf(' - ')
     return {
       id,
@@ -24,10 +25,11 @@ export function buildHacks(data: DashboardData): Hack[] {
       edition: dash < 0 ? '' : name.slice(dash + 3),
       console: data.hacks[id]?.console ?? 'Other',
       screenshot: data.hacks[id]?.screenshot ?? null,
-      url: releases[0].url,
-      releases,
-      firstReleased: releases.at(-1)!.published,
-      count: sum(releases.map((r) => r.count)),
+      tag: latest.tag,
+      version: latest.tag.slice(id.length + 1),
+      url: latest.url,
+      published: latest.published,
+      count: latest.count,
     }
   })
 }
@@ -39,18 +41,15 @@ export function sumKnown(gains: (number | null)[]): number | null {
   return gains.includes(null) ? null : sum(gains as number[])
 }
 
-/** A hack's total in one check, or null if that check didn't have it. */
-function countIn(check: Snapshot, hack: Hack): number | null {
-  const tags = Object.keys(check.counts).filter((tag) => hackId(tag) === hack.id)
-  return tags.length ? sum(tags.map((tag) => check.counts[tag])) : null
-}
+/** The release's total in one check, or null if that check didn't have it. */
+const countIn = (check: Snapshot, hack: Hack): number | null => check.counts[hack.tag] ?? null
 
 /** What a hack gained between a check and a later total, or null if unknown. */
 function gainSince(check: Snapshot, hack: Hack, total: number): number | null {
   const before = countIn(check, hack)
   if (before !== null) return total - before
   // Released after that check: every download is new.
-  return ms(hack.firstReleased) > ms(check.time) ? total : null
+  return ms(hack.published) > ms(check.time) ? total : null
 }
 
 /** Downloads gained in the last `days` days, or null if the history doesn't reach back that far. */
@@ -62,7 +61,7 @@ export function gain(data: DashboardData, hack: Hack, days: number): number | nu
     .filter((check) => distance(check) <= (days * DAY) / 4)
     .sort((a, b) => distance(a) - distance(b))[0]
   if (nearest) return gainSince(nearest, hack, hack.count)
-  return ms(hack.firstReleased) > start ? hack.count : null
+  return ms(hack.published) > start ? hack.count : null
 }
 
 /** The last check of each day. */
@@ -139,16 +138,44 @@ export type RankedHack = {
   hack: Hack
   rank: number
   day: number | null // gained in the last 24 hours
-  score: number | null // what the list ranks by: all downloads, or the gain in the range
+  score: number | null // all downloads, or the gain in the range
 }
 
-export function rankHacks(data: DashboardData, hacks: Hack[], range: Range): RankedHack[] {
-  return hacks
+type Unranked = Omit<RankedHack, 'rank'>
+
+/**
+ * What the list can be sorted by. To add a choice, add a line: it shows up in the
+ * "Sort by" dropdown by itself. The first one is what the page starts with.
+ * Numbers go from high to low, text from A to Z, and unknown values (null) come last.
+ */
+export const SORTS = [
+  { value: 'day', label: '24 hours', by: (row: Unranked) => row.day },
+  { value: 'score', label: 'Downloads', by: (row: Unranked) => row.score },
+  { value: 'name', label: 'Name', by: (row: Unranked) => row.hack.name },
+] as const
+
+export type SortId = (typeof SORTS)[number]['value']
+
+/** The hacks in the chosen order. Ties go to the hack with the most downloads. */
+export function rankHacks(
+  data: DashboardData, hacks: Hack[], range: Range, sort: SortId, reversed = false,
+): RankedHack[] {
+  const by: (row: Unranked) => string | number | null = SORTS.find((s) => s.value === sort)!.by
+  const rows = hacks
     .map((hack) => ({
       hack,
       day: gain(data, hack, 1),
       score: range === 'all' ? hack.count : gain(data, hack, Number(range)),
     }))
-    .sort((a, b) => (b.score ?? -Infinity) - (a.score ?? -Infinity) || b.hack.count - a.hack.count)
+    .sort((a, b) => compare(by(a), by(b)) || b.hack.count - a.hack.count)
     .map((row, i) => ({ ...row, rank: i + 1 }))
+  if (!reversed) return rows
+  // Upside down, but unknown values stay at the bottom.
+  return [...rows.filter((r) => by(r) !== null).reverse(), ...rows.filter((r) => by(r) === null)]
+}
+
+function compare(a: string | number | null, b: string | number | null): number {
+  if (a === null || b === null) return Number(a === null) - Number(b === null)
+  if (typeof a === 'number' && typeof b === 'number') return b - a
+  return String(a).localeCompare(String(b), undefined, { numeric: true })
 }
