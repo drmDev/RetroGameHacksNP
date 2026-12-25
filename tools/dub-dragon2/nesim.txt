@@ -1,0 +1,11 @@
+# Double Dragon II for tools/common/nesim.py. The main program does the work, the NMI the uploads, pads and sound and counts pictures in $F1; a pass
+# of the main loop ($ED88) sets $F1 to 0 and ends when it is 2 (map: dub-dragon2/make_dd2_flyingjimmy.py).
+# In rising order: the simulator looks for the instruction in which a recording begins in the last range first.
+# end of a mission (bank 6), main loop, title and menus, start of an area, between areas, end of the credits, story and title cards, short waits,
+# "the next NMI ends this" ($FCC0)
+wait 94B0-94B4 EDD9-EDDD EE23-EE25 EED6-EEDA EFD2-EFD6 F25D-F261 FB3F-FB4B FB95-FB99 FBA0-FBA4 FCD1-FCD1
+every 2
+# not paused, no menu, no story; player 1 is there
+play 35<02 3C>7F
+# area, step in its script, camera
+show 422 423 D1 D0
