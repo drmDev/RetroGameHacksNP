@@ -27,3 +27,6 @@ HOW TO PATCH
 Apply Spider-Man - Venom - Maximum Carnage - AI Co-op.bps to a copy of your original ROM using Floating IPS or ROM Patcher JS (Lunar IPS cannot read .bps files).
 
 Tested in BizHawk (BSNES core).
+
+NEW RELEASES
+To be notified when a new hack or update is out, open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
