@@ -32,6 +32,7 @@ GitHub then notifies you whenever I release a new hack or an update. No account?
 | Cabal | NES | [Enhanced (Better Aiming, AI Partner, Stage Select)](https://drmdev.github.io/hacks/cabal-enhanced/) | [`cabal`](games/nes/cabal/) |
 | Double Dragon | NES | [Real Double Dragon - AI Partner](https://drmdev.github.io/hacks/real-double-dragon-ai-partner/) | [`double-dragon`](games/nes/double-dragon/) |
 | Double Dragon II - The Revenge | NES | [Flying Jimmy](https://drmdev.github.io/hacks/double-dragon-2-flying-jimmy/); Easy Specials | [`dub-dragon2`](games/nes/dub-dragon2/) |
+| Double Dragon III - The Sacred Stones | NES | [Co-op (Human or AI)](https://drmdev.github.io/hacks/double-dragon-3-co-op/) | [`dub-dragon3`](games/nes/dub-dragon3/) |
 | Duck Hunt | NES | [Controller](https://drmdev.github.io/hacks/duck-hunt-controller/) | [`duck-hunt`](games/nes/duck-hunt/) |
 | Gumshoe | NES | [Controller](https://drmdev.github.io/hacks/gumshoe-controller/) | [`gumshoe`](games/nes/gumshoe/) |
 | Hogan's Alley | NES | [Controller](https://drmdev.github.io/hacks/hogans-alley-controller/) | [`hogans-alley`](games/nes/hogans-alley/) |
