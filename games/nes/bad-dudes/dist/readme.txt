@@ -10,6 +10,7 @@ The slowdown is practically gone, in co-op and in the original 1 PLAYER game: la
 The computer-controlled partner is much better at staying alive: he keeps up with you, jumps over spike pits and comes back to your side when he falls behind.
 The intro can be skipped with Start or sped up with A.
 In co-op, no more than three regular enemies come at you at once.
+New in 2.1: an optional version with the jump and attack buttons swapped, so A jumps and B attacks. The regular version is the same as 2.0.
 
 CONTROLS
 - Select (title screen): Choose 1 PLAYER or 2 PLAYER (co-op)
@@ -39,6 +40,12 @@ ROM REQUIRED
 
 HOW TO PATCH
 Apply Bad Dudes - Twice as Bad.bps to a copy of your original ROM using Floating IPS or ROM Patcher JS (Lunar IPS cannot read .bps files).
+
+OPTIONAL: BUTTON SWAP
+Want A to jump and B to attack? Apply optional/Bad Dudes - Twice as Bad (Button Swap).bps to your original ROM instead. It is the complete hack, so use only one of the two patches. The menus and codes keep their original buttons. Don't add the separate Bad Dudes - Button Swap hack on top.
+
+NEW RELEASES
+To be notified when a new hack or update is out, open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
 
 Tested in BizHawk (NesHawk core).
 
