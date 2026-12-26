@@ -1,9 +1,9 @@
 Double Dragon II - Flying Jimmy
 
-Play Double Dragon II's co-op with an all-out computer partner, start at any mission, and pull off the special moves more easily.
+Play Double Dragon II's co-op with a friend or with an all-out computer partner, start at any mission, and pull off the special moves more easily.
 
 WHAT'S CHANGED
-- Flying Jimmy: In 2P PLAY A and B the computer controls Jimmy, and he attacks non-stop, mostly with flying knees and jumping spin kicks. He follows you up ladders and waits out the hardest jumps until you are safe, then joins you. No second controller is needed. If you run out of lives, you take one of his. If he runs out, he returns at the next mission with 3, or right away when you press Select.
+- Flying Jimmy: In 2P PLAY A and B the computer controls Jimmy at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. The computer's Jimmy attacks non-stop, mostly with flying knees and jumping spin kicks. He follows you up ladders and waits out the hardest jumps until you are safe, then joins you. If you run out of lives, you take one of his. If he runs out, he returns at the next mission with 3, or right away when you press Select.
 - Mission select: Start a new game at any mission of the chosen difficulty.
 - Flying knee: Twice the time to do it, also right after landing or getting up.
 - Jumping spin kick: Twice the time to do it near the top of a jump.
@@ -15,7 +15,7 @@ CONTROLS (CONTROLLER 1)
 - Select during play: Bring your partner to you
 
 CONTROLS (CONTROLLER 2)
-- Start during play: Switch the partner between computer and human
+- Start during play: Switch player 2 between human and computer
 
 ROM REQUIRED
 - Game: Double Dragon II - The Revenge (USA) (Rev 1)

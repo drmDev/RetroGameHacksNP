@@ -38,17 +38,17 @@ GitHub then notifies you whenever I release a new hack or an update. No account?
 | Jackal | NES | [Wingman](https://drmdev.github.io/hacks/jackal-wingman/) | [`jackal`](games/nes/jackal/) |
 | Phantom Gear | Mega Drive | Maps (no hack) | [`phantom-gear`](games/megadrive/phantom-gear/) |
 | Rock N' Roll Racing | SNES | [No Repeats](https://drmdev.github.io/hacks/rock-n-roll-racing-no-repeats/) | [`rock-n-roll-racing`](games/snes/rock-n-roll-racing/) |
-| Silkworm | NES | [AI Partner](https://drmdev.github.io/hacks/silkworm-ai-partner/) | [`silkworm`](games/nes/silkworm/) |
-| Spider-Man and Venom: Maximum Carnage | SNES | [AI Co-op](https://drmdev.github.io/hacks/maximum-carnage-ai-co-op/) | [`mcarnage`](games/snes/mcarnage/) |
-| Spider-Man and Venom: Separation Anxiety | Mega Drive | AI Co-op | [`sanxiety`](games/megadrive/sanxiety/) |
-| Spider-Man and Venom: Separation Anxiety | SNES | AI Co-op | [`s-anxiety-snes`](games/snes/s-anxiety-snes/) |
+| Silkworm | NES | [Co-op (Human or AI)](https://drmdev.github.io/hacks/silkworm-ai-partner/) | [`silkworm`](games/nes/silkworm/) |
+| Spider-Man and Venom: Maximum Carnage | SNES | [Co-op (Human or AI)](https://drmdev.github.io/hacks/maximum-carnage-ai-co-op/) | [`mcarnage`](games/snes/mcarnage/) |
+| Spider-Man and Venom: Separation Anxiety | Mega Drive | Co-op (Human or AI) | [`sanxiety`](games/megadrive/sanxiety/) |
+| Spider-Man and Venom: Separation Anxiety | SNES | Co-op (Human or AI) | [`s-anxiety-snes`](games/snes/s-anxiety-snes/) |
 | Super C | NES | [Stage Select](https://drmdev.github.io/hacks/super-c-stage-select/) | [`super-c`](games/nes/super-c/) |
 | Super Mario Bros. 2 | NES | [Stage Select](https://drmdev.github.io/hacks/super-mario-bros-2-stage-select/) | [`smb2`](games/nes/smb2/) |
 | Super Star Wars | SNES | [SA-1](https://drmdev.github.io/hacks/super-star-wars-sa-1/) | [`ssw-original`](games/snes/ssw-original/) |
 | Tecmo Super Bowl | NES | Co-op | [`tsb`](games/nes/tsb/) |
 | Teenage Mutant Ninja Turtles | NES | [Stage Select](https://drmdev.github.io/hacks/tmnt-stage-select/) | [`tmnt1`](games/nes/tmnt1/) |
-| Teenage Mutant Ninja Turtles II - The Arcade Game | NES | [AI Co-op](https://drmdev.github.io/hacks/tmnt-2-ai-co-op/) | [`tmnt-2-nes`](games/nes/tmnt-2-nes/) |
-| Teenage Mutant Ninja Turtles III - The Manhattan Project | NES | [Turtle Power Edition (AI Co-op)](https://drmdev.github.io/hacks/tmnt-3-ai-co-op/) | [`tmnt3-nes`](games/nes/tmnt3-nes/) |
+| Teenage Mutant Ninja Turtles II - The Arcade Game | NES | [Co-op (Human or AI)](https://drmdev.github.io/hacks/tmnt-2-ai-co-op/) | [`tmnt-2-nes`](games/nes/tmnt-2-nes/) |
+| Teenage Mutant Ninja Turtles III - The Manhattan Project | NES | [Turtle Power Edition - Co-op (Human or AI)](https://drmdev.github.io/hacks/tmnt-3-ai-co-op/) | [`tmnt3-nes`](games/nes/tmnt3-nes/) |
 | Wild Gunman | NES | [Controller](https://drmdev.github.io/hacks/wild-gunman-controller/) | [`wild-gunman`](games/nes/wild-gunman/) |
 
 ## Folders

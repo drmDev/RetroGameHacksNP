@@ -1,9 +1,9 @@
-Silkworm - AI Partner
+Silkworm - Co-op (Human or AI)
 
-Play Silkworm's co-op with a computer partner, in the helicopter or the jeep.
+Play Silkworm's co-op with a friend or with the computer, in the helicopter or the jeep.
 
 WHAT'S CHANGED
-- AI partner: In a 2 PLAYERS game the computer controls the other vehicle. It dodges, shoots, collects its power-ups and helps against bosses. No second controller is needed. If you run out of lives, you take one of the computer's. If the computer runs out, it returns at the next stage with 3.
+- Human or AI partner: In a 2 PLAYERS game the computer controls the other vehicle at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. The computer dodges, shoots, collects its power-ups and helps against bosses. If you run out of lives, you take one of the computer's. If the computer runs out, it returns at the next stage with 3.
 - Choose your vehicle: 2 PLAYERS now lets you pick HELI or JEEP, and you can swap vehicles with the computer at any time during play. A small arrow shows which one is yours.
 - Easier firing: Holding the fire button shoots as fast as tapping it, also in a 1 PLAYER game.
 - Stage select: Start a new game at any stage from 1 to 9.
@@ -16,7 +16,7 @@ CONTROLS (CONTROLLER 1)
 - B: Fire (hold)
 
 CONTROLS (CONTROLLER 2)
-- Start during play: Switch the partner between computer and human
+- Start during play: Switch player 2 between human and computer
 
 ROM REQUIRED
 - Game: Silk Worm (USA)

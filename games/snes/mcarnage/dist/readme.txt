@@ -1,9 +1,9 @@
-Spider-Man and Venom: Maximum Carnage - AI Co-op
+Spider-Man and Venom: Maximum Carnage - Co-op (Human or AI)
 
-Play Maximum Carnage in co-op with a computer partner: Venom fights beside Spider-Man, and Spider-Man beside Venom. You can also start from any stage.
+Play Maximum Carnage in co-op with a friend or with the computer: Venom fights beside Spider-Man, and Spider-Man beside Venom. You can also start from any stage.
 
 WHAT'S CHANGED
-- AI partner: The other hero joins you from the first stage, controlled by the computer. He follows you, fights the nearest enemies and leaves all items to you. No second controller is needed. He has his own health and lives, shown below yours. If you run out of lives, you take one of his. If he runs out, call him back with Select or he returns at the next stage. He steps aside while you climb, swing after an enemy or call a helper hero, and in the final battle.
+- Human or AI partner: The other hero joins you from the first stage. The computer controls him at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. A human partner can move, punch, jump and swing, but can't shoot webs, grab enemies or lift objects. The computer follows you, fights the nearest enemies and leaves all items to you. Your partner has his own health and lives, shown below yours. If you run out of lives, you take one of his. If he runs out, call him back with Select or he returns at the next stage. He steps aside while you climb, swing after an enemy or call a helper hero, and in the final battle.
 - Stage select: Start a new game at any of the 22 stages, with all the helper heroes you could have collected by then.
 The rest of the game is unchanged.
 
@@ -12,7 +12,7 @@ CONTROLS (CONTROLLER 1)
 - Select during play: Bring your partner to you
 
 CONTROLS (CONTROLLER 2)
-- Start during play: Switch the partner between computer and human
+- Start during play: Switch player 2 between human and computer
 - D-pad, Y, B, X: Move, punch, jump, swing (a human partner can't shoot webs, grab enemies or lift objects)
 
 ROM REQUIRED

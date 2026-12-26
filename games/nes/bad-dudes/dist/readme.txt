@@ -1,6 +1,6 @@
 Bad Dudes - Twice as Bad
 
-Two Bad Dudes are better than one!
+Two Bad Dudes are better than one! Play in co-op with a friend or with the computer.
 
 WHAT'S CHANGED
 The NES version of Bad Dudes finally gets simultaneous two-player co-op. Pick Blade or Striker, then team up with a friend or let the computer fight alongside you as the other Bad Dude.

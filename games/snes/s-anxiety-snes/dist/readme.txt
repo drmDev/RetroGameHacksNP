@@ -1,11 +1,11 @@
-Separation Anxiety (SNES) - AI Co-op
+Separation Anxiety (SNES) - Co-op (Human or AI)
 
-Play Venom / Spider-Man: Separation Anxiety (SNES) in co-op with a computer partner, and start from any stage.
+Play Venom / Spider-Man: Separation Anxiety (SNES) in co-op with a friend or with the computer, and start from any stage.
 
 WHAT'S CHANGED
-- AI partner: In a two player game the computer controls the second hero. It stays near you, fights the enemies around you and leaves all items to you. After knocking an enemy down it moves around for about a second, so you get your share of the fight. No second controller is needed.
+- Human or AI partner: In a two player game the computer controls the second hero at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. The computer stays near you, fights the enemies around you and leaves all items to you. After knocking an enemy down it moves around for about a second, so you get your share of the fight.
 - Lives: If the partner runs out of lives, call it back at any time, or it returns at the next stage. If you run out, you take one of the partner's lives. If it has none to spare, the game is over.
-- Hero select: After choosing TWO PLAYER GAME, pick Spider-Man or Venom. The computer plays the other one.
+- Hero select: After choosing TWO PLAYER GAME, pick Spider-Man or Venom. Your partner plays the other one.
 - Display: Player 1's hero is always shown at the top left, player 2's at the top right.
 - Stage select: Start a new game at any of the 18 stages, also in a one player game. You start with the helpers found in the stages before it.
 The rest of the game is unchanged.
@@ -15,7 +15,7 @@ CONTROLS (CONTROLLER 1)
 - Select during play: Call the partner to you, or bring it back to life
 
 CONTROLS (CONTROLLER 2)
-- Start during play: Switch the partner between computer and human
+- Start during play: Switch player 2 between human and computer
 
 ROM REQUIRED
 - Game: Venom / Spider-Man - Separation Anxiety (USA)
