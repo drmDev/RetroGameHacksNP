@@ -28,5 +28,6 @@ ROM REQUIRED
 
 HOW TO PATCH
 Apply Tecmo Super Bowl - Co-op.ips to a copy of your original ROM using Floating IPS, Lunar IPS, or ROM Patcher JS.
+- Patched CRC32: E61B33CF
 
 Tested in BizHawk (NesHawk core).

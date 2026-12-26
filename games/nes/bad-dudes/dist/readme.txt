@@ -40,6 +40,7 @@ ROM REQUIRED
 
 HOW TO PATCH
 Apply Bad Dudes - Twice as Bad.bps to a copy of your original ROM using Floating IPS or ROM Patcher JS (Lunar IPS cannot read .bps files).
+- Patched CRC32: BC98C4C2, F1A28375
 
 OPTIONAL PATCH: SWAPPED BUTTONS
 Only use this if you want A to jump and B to attack. Otherwise, ignore it.

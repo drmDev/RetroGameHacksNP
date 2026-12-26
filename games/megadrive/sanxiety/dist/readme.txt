@@ -27,6 +27,7 @@ ROM REQUIRED
 
 HOW TO PATCH
 Apply Separation Anxiety - AI Co-op.ips to a copy of your original ROM using Floating IPS, Lunar IPS, or ROM Patcher JS.
+- Patched CRC32: 8B2AB75C
 
 Tested in BizHawk (Genplus-gx core).
 

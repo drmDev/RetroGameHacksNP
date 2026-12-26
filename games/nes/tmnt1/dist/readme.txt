@@ -22,5 +22,6 @@ ROM REQUIRED
 
 HOW TO PATCH
 Apply Teenage Mutant Ninja Turtles - Stage Select.ips to a copy of your original ROM using Floating IPS, Lunar IPS, or ROM Patcher JS.
+- Patched CRC32: 94A22DC8
 
 Tested in BizHawk (NesHawk core).

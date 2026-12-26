@@ -24,5 +24,6 @@ ROM REQUIRED
 
 HOW TO PATCH
 Apply Super Mario Bros. 2 - Stage Select.ips to a copy of your original ROM using Floating IPS, Lunar IPS, or ROM Patcher JS.
+- Patched CRC32: 6AD9A8E7
 
 Tested in BizHawk (NesHawk core).

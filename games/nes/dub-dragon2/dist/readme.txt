@@ -28,5 +28,6 @@ ROM REQUIRED
 
 HOW TO PATCH
 Apply Double Dragon II - Flying Jimmy.bps to a copy of your original ROM using Floating IPS or ROM Patcher JS (Lunar IPS cannot read .bps files). If you only want the easier special moves, apply optional/Double Dragon II - Easy Specials.ips instead (not both).
+- Patched CRC32: 30A7DF76, DA09F4A4
 
 Tested in BizHawk (NesHawk core).

@@ -27,6 +27,7 @@ ROM REQUIRED
 
 HOW TO PATCH
 Apply Venom - Spider-Man - Separation Anxiety - AI Co-op.ips to a copy of your original ROM using Floating IPS, Lunar IPS, or ROM Patcher JS.
+- Patched CRC32: 1A7F6BB3
 
 Tested in BizHawk (BSNES core).
 

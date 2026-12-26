@@ -23,5 +23,6 @@ ROM REQUIRED
 
 HOW TO PATCH
 Apply Batman - Stage Select.ips to a copy of your original ROM using Floating IPS, Lunar IPS, or ROM Patcher JS.
+- Patched CRC32: 25BB6132
 
 Tested in BizHawk (NesHawk core).

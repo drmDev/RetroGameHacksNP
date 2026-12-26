@@ -30,5 +30,6 @@ ROM REQUIRED
 
 HOW TO PATCH
 Apply Jackal - Wingman.ips to a copy of your original ROM using Floating IPS, Lunar IPS, or ROM Patcher JS.
+- Patched CRC32: C2F6D2B9
 
 Tested in BizHawk (NesHawk core).

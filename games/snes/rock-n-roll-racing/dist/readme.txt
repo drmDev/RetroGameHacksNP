@@ -29,5 +29,6 @@ Use any IPS patcher, for example:
 - ROM Patcher JS (runs in your web browser)
 
 Patch a copy of your ROM, not the original. The game's internal checksum is updated by the patch, so emulators and flash carts won't report a bad checksum.
+- Patched CRC32: 6430E85F
 
 Tested in BizHawk (bsnes core).

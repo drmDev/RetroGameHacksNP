@@ -13,7 +13,7 @@ As in the original, shooting Mr. Stevenson makes him jump, and shooting anything
 On the title screen and the "pull trigger" letter, press A to start. On the Game Over screen, press A to continue.
 
 WHAT'S CHANGED
-- Crosshair: A crosshair appears while you play. A shot hits whatever is under its centre, or within a few pixels of it. The game uses the same target areas it uses for the Zapper: the outline of Mr. Stevenson or of the thing you shoot at. The crosshair is hidden during the shot flash, the stage intros and the pause.
+- Crosshair: A crosshair appears while you play. A shot hits whatever is under its center, or within a few pixels of it. The game uses the same target areas it uses for the Zapper: the outline of Mr. Stevenson or of the thing you shoot at. The crosshair is hidden during the shot flash, the stage intros and the pause.
 - The Zapper still works: If you have a Zapper in port 2, you can still use it. Firing the Zapper hides the crosshair. Touching the D-pad or A brings it back.
 
 Scoring, timing, enemies and everything else are unchanged.
@@ -27,6 +27,7 @@ Apply the patch to this exact ROM. Other versions won't work.
 - CRC32: 4652C74D
 - MD5: 313E8489A32F0EB2880E0DF72689C5E3
 - SHA-1: 1BB98C1E8BC965394304E9556473B40D2459FCCF
+- Headerless CRC32: BEB8AB01
 
 Some ROM databases list this game by its checksum without the header (CRC32 BEB8AB01). That is the same ROM: patch the .nes file as it is.
 
@@ -39,5 +40,6 @@ Use any IPS patcher, for example:
 - ROM Patcher JS (runs in your web browser)
 
 In your emulator, put a standard controller in port 1. You don't need a Zapper in port 2.
+- Patched CRC32: 60C07D27
 
 Tested in BizHawk (NesHawk core), with a controller and with the emulated Zapper.

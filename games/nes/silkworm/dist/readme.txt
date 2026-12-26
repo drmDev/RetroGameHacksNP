@@ -29,5 +29,6 @@ ROM REQUIRED
 
 HOW TO PATCH
 Apply Silkworm - AI Partner.ips to a copy of your original ROM using Floating IPS, Lunar IPS, or ROM Patcher JS.
+- Patched CRC32: B635AC88
 
 Tested in BizHawk (NesHawk core), with short checks in Mesen, FCEUmm and Nestopia.

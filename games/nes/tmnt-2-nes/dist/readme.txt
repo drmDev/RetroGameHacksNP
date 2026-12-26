@@ -26,5 +26,6 @@ ROM REQUIRED
 
 HOW TO PATCH
 Apply Teenage Mutant Ninja Turtles II - AI Co-op.ips to a copy of your original ROM using Floating IPS, Lunar IPS, or ROM Patcher JS.
+- Patched CRC32: 937C852F
 
 Tested in BizHawk (NesHawk core).

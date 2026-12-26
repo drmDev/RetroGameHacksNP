@@ -25,6 +25,7 @@ ROM REQUIRED
 
 HOW TO PATCH
 Apply Spider-Man - Venom - Maximum Carnage - AI Co-op.bps to a copy of your original ROM using Floating IPS or ROM Patcher JS (Lunar IPS cannot read .bps files).
+- Patched CRC32: E75BADEB
 
 Tested in BizHawk (BSNES core).
 

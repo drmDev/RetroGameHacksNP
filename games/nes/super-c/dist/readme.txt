@@ -23,5 +23,6 @@ ROM REQUIRED
 
 HOW TO PATCH
 Apply Super C - Stage Select.ips to a copy of your original ROM using Floating IPS, Lunar IPS, or ROM Patcher JS.
+- Patched CRC32: F5A329A3
 
 Tested in BizHawk (NesHawk core).

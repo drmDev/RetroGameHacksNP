@@ -35,6 +35,7 @@ Apply the patch to this exact ROM. Other versions won't work.
 - CRC32: D8798F09
 - MD5: ED2BA36582EE7E98B1F8948E3ECF5211
 - SHA-1: 04372173766B7195F92FD0C5FB8F6F87547FBEDB
+- Headerless CRC32: B8B9ACA3
 
 Some ROM databases list this game by its checksum without the header (CRC32 B8B9ACA3). That is the same ROM: patch the .nes file as it is.
 
@@ -47,5 +48,6 @@ Use any IPS patcher, for example:
 - ROM Patcher JS (runs in your web browser)
 
 In your emulator, put a standard controller in port 1. You don't need a Zapper in port 2.
+- Patched CRC32: C9433DAB
 
 Tested in BizHawk (NesHawk core) with a controller.

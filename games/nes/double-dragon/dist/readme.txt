@@ -30,5 +30,6 @@ ROM REQUIRED
 HOW TO PATCH
 
 Apply Real Double Dragon - AI Partner.ips to a copy of the Double Dragon (USA) ROM using Floating IPS, Lunar IPS, or ROM Patcher JS.
+- Patched CRC32: 463A71C4
 
 Tested in BizHawk (NesHawk core).

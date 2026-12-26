@@ -12,7 +12,7 @@ CONTROLS (CONTROLLER 1)
 On the title screen, A starts the game, the same as shooting the screen with the Zapper.
 
 WHAT'S CHANGED
-- Crosshair: A crosshair appears during play. A shot hits whatever is under the centre of the crosshair, using the same target areas the game uses for the Zapper. All three games work: Hogan's Alley A, Hogan's Alley B and Trick Shot.
+- Crosshair: A crosshair appears during play. A shot hits whatever is under the center of the crosshair, using the same target areas the game uses for the Zapper. All three games work: Hogan's Alley A, Hogan's Alley B and Trick Shot.
 - The Zapper still works: If you have a Zapper in port 2, you can still use it. Firing the Zapper hides the crosshair. Touching the D-pad or A brings it back.
 
 Scoring, targets, timing and everything else are unchanged.
@@ -26,6 +26,7 @@ Apply the patch to this exact ROM. Other versions won't work.
 - CRC32: 328556AC
 - MD5: B60D3D6EFC684722D214F0E7DD70FBFA
 - SHA-1: 12B0564567CC57C58AF2B03C69186E1BA9C2886F
+- Headerless CRC32: FF24D794
 
 Some ROM databases list this game by its checksum without the header (CRC32 FF24D794). That is the same ROM: patch the .nes file as it is.
 
@@ -40,5 +41,6 @@ Use any IPS patcher, for example:
 Patch a copy of your ROM, not the original.
 
 In your emulator, put a standard controller in port 1. You don't need a Zapper in port 2.
+- Patched CRC32: 0E4F3F62
 
 Tested in BizHawk (NesHawk core), with a controller and with the emulated Zapper.

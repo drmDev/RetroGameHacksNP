@@ -21,5 +21,6 @@ ROM REQUIRED
 
 HOW TO PATCH
 Apply Super Star Wars - SA-1.ips to a copy of your original ROM using Floating IPS, Lunar IPS, or ROM Patcher JS. The patched ROM is 2 MiB and needs an emulator or flash cart with SA-1 support.
+- Patched CRC32: 7E8CF7BE
 
 Tested in BizHawk (bsnes core), Snes9x and MesenCE. Not tested on real hardware.

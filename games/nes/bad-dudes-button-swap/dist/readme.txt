@@ -21,6 +21,7 @@ ROM REQUIRED
 HOW TO PATCH
 Apply Bad Dudes - Button Swap.ips to a copy of your original ROM using Floating IPS, Lunar IPS, or ROM Patcher JS.
 This is a separate hack from Bad Dudes - Twice as Bad: use one or the other, not both on the same ROM.
+- Patched CRC32: 2063CCC3
 
 NEW RELEASES
 To be notified when a new hack or update is out, open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.

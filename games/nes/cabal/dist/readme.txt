@@ -24,6 +24,7 @@ ROM REQUIRED
 
 HOW TO PATCH
 Apply Cabal - Enhanced.ips to a copy of your original ROM using Floating IPS, Lunar IPS, or ROM Patcher JS. This one patch includes everything.
+- Patched CRC32: C64B2D4B, 9B6FCA78, 4FDDA671, F60CA485
 
 OPTIONAL PATCHES
 If you only want some of the changes, use the patches in the optional folder instead. Apply any of them to the original ROM, in any order.

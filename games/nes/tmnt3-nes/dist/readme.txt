@@ -26,6 +26,7 @@ ROM REQUIRED
 
 HOW TO PATCH
 Apply Teenage Mutant Ninja Turtles III - Turtle Power Edition (AI Co-op).bps to a copy of your original ROM using Floating IPS or ROM Patcher JS.
+- Patched CRC32: C9CCB3A9
 
 Tested in BizHawk (NesHawk core).
 
