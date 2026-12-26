@@ -23,6 +23,7 @@ GitHub then notifies you whenever I release a new hack or an update. No account?
 | --- | --- | --- | --- |
 | Astyanax | NES | Assyanax | [`astyanax`](games/nes/astyanax/) |
 | Bad Dudes | NES | Twice as Bad; Stage Select | [`bad-dudes`](games/nes/bad-dudes/) |
+| Bad Dudes | NES | Button Swap | [`bad-dudes-button-swap`](games/nes/bad-dudes-button-swap/) |
 | Batman - The Video Game | NES | Stage Select | [`batman`](games/nes/batman/) |
 | Cabal | NES | Enhanced (Better Aiming, AI Partner, Stage Select) | [`cabal`](games/nes/cabal/) |
 | Double Dragon | NES | Real Double Dragon - AI Partner | [`double-dragon`](games/nes/double-dragon/) |
