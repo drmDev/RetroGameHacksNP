@@ -1,4 +1,4 @@
-Mighty Final Fight - Co-op (Human or AI)
+Mighty Final Fight - Mightiest Edition (Co-op, Stage Select)
 
 Play Mighty Final Fight, a one player game on the NES, in co-op with a friend or with the computer. Start from any stage, and look up every move while the game is paused.
 
@@ -31,7 +31,7 @@ ROM REQUIRED
 - Headerless CRC32: 3F78037C
 
 HOW TO PATCH
-Apply Mighty Final Fight - Co-op (Human or AI).bps to a copy of your original ROM using Floating IPS or ROM Patcher JS.
+Apply Mighty Final Fight - Mightiest Edition (Co-op, Stage Select).bps to a copy of your original ROM using Floating IPS or ROM Patcher JS.
 - Patched CRC32: 5580D0C3
 
 Tested in BizHawk (NesHawk core).
