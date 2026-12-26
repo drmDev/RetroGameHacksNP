@@ -1,4 +1,4 @@
-Teenage Mutant Ninja Turtles III - AI Co-op
+Teenage Mutant Ninja Turtles III - Turtle Power Edition (AI Co-op)
 
 Play Teenage Mutant Ninja Turtles III: The Manhattan Project in co-op with a computer partner, start from any stage, and enjoy it with almost no slowdown.
 
@@ -25,6 +25,9 @@ ROM REQUIRED
 - Headerless CRC32: BB6D7949
 
 HOW TO PATCH
-Apply Teenage Mutant Ninja Turtles III - AI Co-op.bps to a copy of your original ROM using Floating IPS or ROM Patcher JS.
+Apply Teenage Mutant Ninja Turtles III - Turtle Power Edition (AI Co-op).bps to a copy of your original ROM using Floating IPS or ROM Patcher JS.
 
 Tested in BizHawk (NesHawk core).
+
+NEW RELEASES
+To be notified when a new hack or update is out, open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.

@@ -43,7 +43,7 @@ GitHub then notifies you whenever I release a new hack or an update. No account?
 | Tecmo Super Bowl | NES | Co-op | [`tsb`](games/nes/tsb/) |
 | Teenage Mutant Ninja Turtles | NES | Stage Select | [`tmnt1`](games/nes/tmnt1/) |
 | Teenage Mutant Ninja Turtles II - The Arcade Game | NES | AI Co-op | [`tmnt-2-nes`](games/nes/tmnt-2-nes/) |
-| Teenage Mutant Ninja Turtles III - The Manhattan Project | NES | AI Co-op | [`tmnt3-nes`](games/nes/tmnt3-nes/) |
+| Teenage Mutant Ninja Turtles III - The Manhattan Project | NES | Turtle Power Edition (AI Co-op) | [`tmnt3-nes`](games/nes/tmnt3-nes/) |
 | Wild Gunman | NES | Controller | [`wild-gunman`](games/nes/wild-gunman/) |
 
 ## Folders
