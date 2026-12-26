@@ -10,6 +10,9 @@ WHAT'S CHANGED
 
 Same game. More cake.
 
+CONTROLS
+The same as the original game.
+
 ROM REQUIRED
 - Game: Astyanax (USA)
 - System: Nintendo Entertainment System (NES)
