@@ -4,6 +4,8 @@ Play Wild Gunman (NES) with a normal controller. The original only works with th
 
 Note: Game B (2 Outlaws) has no crosshair. Press Left or Right to pick which outlaw to aim at, then A to shoot. See "Game B has no crosshair" below for why.
 
+Screenshots and updates: https://drmdev.github.io/hacks/wild-gunman-controller/
+
 CONTROLS (CONTROLLER 1)
 Game A (1 Outlaw) and Game C (Gang):
 - D-pad: Move the crosshair
@@ -51,3 +53,7 @@ In your emulator, put a standard controller in port 1. You don't need a Zapper i
 - Patched CRC32: C9433DAB
 
 Tested in BizHawk (NesHawk core) with a controller.
+
+NEW RELEASES
+See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
+Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.

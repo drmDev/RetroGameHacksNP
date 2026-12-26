@@ -2,6 +2,8 @@ Assyanax
 
 Astyanax? No. Assyanax.
 
+Screenshots and updates: https://drmdev.github.io/hacks/assyanax/
+
 WHAT'S CHANGED
 - The title screen now proudly reads ASSYANAX.
 - Astyanax, the hero, is now named Assyanax.
@@ -36,3 +38,7 @@ Save the patched ROM as Assyanax.nes and enjoy.
 
 WHY?
 Because I made a version of this joke in NESticle decades ago and despite being in my 40s now, I've never grown up.
+
+NEW RELEASES
+See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
+Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.

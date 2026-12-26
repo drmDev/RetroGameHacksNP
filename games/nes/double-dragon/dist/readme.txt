@@ -2,6 +2,8 @@ Real Double Dragon - AI Partner
 
 Corpse Grinder’s Real Double Dragon co-op hack with a computer-controlled partner: in 2 PLAYERS mode, the computer controls Jimmy, so you can play co-op alone. You can also play with a friend: press Start on controller 2 to take over Jimmy, and press Start again to hand him back to the computer. This patch goes on the original Double Dragon (USA) and already includes Real Double Dragon v1.0, so there is nothing else to apply. All credit for Real Double Dragon (2-player co-op and its other changes) goes to Corpse Grinder.
 
+Screenshots and updates: https://drmdev.github.io/hacks/real-double-dragon-ai-partner/
+
 CONTROLS (TITLE SCREEN)
 
 - Left/Right: Select mission (later missions start with more hearts)
@@ -33,3 +35,7 @@ Apply Real Double Dragon - AI Partner.ips to a copy of the Double Dragon (USA) R
 - Patched CRC32: 463A71C4
 
 Tested in BizHawk (NesHawk core).
+
+NEW RELEASES
+See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
+Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.

@@ -2,6 +2,8 @@ Bad Dudes - Twice as Bad
 
 Two Bad Dudes are better than one! Play in co-op with a friend or with the computer.
 
+Screenshots and updates: https://drmdev.github.io/hacks/bad-dudes-twice-as-bad/
+
 WHAT'S CHANGED
 The NES version of Bad Dudes finally gets simultaneous two-player co-op. Pick Blade or Striker, then team up with a friend or let the computer fight alongside you as the other Bad Dude.
 Your partner has his own health and lives and starts out controlled by the computer. A second player can jump in or drop out at any time. In co-op, Striker wears black trousers so you can tell the two apart.
@@ -47,7 +49,8 @@ Only use this if you want A to jump and B to attack. Otherwise, ignore it.
 Instead of the main patch, apply optional/Bad Dudes - Twice as Bad (Button Swap).bps to your original ROM. It is all of Twice as Bad, with the two buttons swapped during the action. Menus and codes keep their original buttons.
 
 NEW RELEASES
-To be notified when a new hack or update is out, open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
+See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
+Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
 
 Tested in BizHawk (NesHawk core).
 

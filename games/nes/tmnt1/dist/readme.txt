@@ -4,6 +4,8 @@ Adds a stage select to Teenage Mutant Ninja Turtles (NES), allowing you to start
 
 Jump straight to your favorite area or practice those tougher sections without having to replay the entire game.
 
+Screenshots and updates: https://drmdev.github.io/hacks/tmnt-stage-select/
+
 CONTROLS (ON THE TITLE SCREEN)
 - Up/Down/Left/Right/Select: Select area
 - Start: Begin game
@@ -25,3 +27,7 @@ Apply Teenage Mutant Ninja Turtles - Stage Select.ips to a copy of your original
 - Patched CRC32: 94A22DC8
 
 Tested in BizHawk (NesHawk core).
+
+NEW RELEASES
+See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
+Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.

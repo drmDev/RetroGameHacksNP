@@ -31,3 +31,7 @@ Apply Tecmo Super Bowl - Co-op.ips to a copy of your original ROM using Floating
 - Patched CRC32: E61B33CF
 
 Tested in BizHawk (NesHawk core).
+
+NEW RELEASES
+See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
+Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.

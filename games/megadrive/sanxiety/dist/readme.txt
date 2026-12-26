@@ -2,6 +2,8 @@ Separation Anxiety (Mega Drive) - Co-op (Human or AI)
 
 Play Venom / Spider-Man: Separation Anxiety (Genesis / Mega Drive) in co-op with a friend or with the computer, and start from any stage.
 
+Screenshots and updates: https://drmdev.github.io/hacks/separation-anxiety-mega-drive-ai-co-op/
+
 WHAT'S CHANGED
 - Human or AI partner: In a two player game the computer controls the second hero at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. The computer stays near you, fights the enemies around you and leaves all items to you. After knocking an enemy down it moves around for about a second, so you get your share of the fight.
 - Lives: If the partner runs out of lives, call it back at any time, or it returns at the next stage. If you run out, you take one of the partner's lives. If it has none to spare, the game is over.
@@ -32,4 +34,5 @@ Apply Separation Anxiety - AI Co-op.ips to a copy of your original ROM using Flo
 Tested in BizHawk (Genplus-gx core).
 
 NEW RELEASES
-To be notified when a new hack or update is out, open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
+See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
+Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.

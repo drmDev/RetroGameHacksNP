@@ -2,6 +2,8 @@ Spider-Man and Venom: Maximum Carnage - Co-op (Human or AI)
 
 Play Maximum Carnage in co-op with a friend or with the computer: Venom fights beside Spider-Man, and Spider-Man beside Venom. You can also start from any stage.
 
+Screenshots and updates: https://drmdev.github.io/hacks/maximum-carnage-ai-co-op/
+
 WHAT'S CHANGED
 - Human or AI partner: The other hero joins you from the first stage. The computer controls him at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. A human partner can move, punch, jump and swing, but can't shoot webs, grab enemies or lift objects. The computer follows you, fights the nearest enemies and leaves all items to you. Your partner has his own health and lives, shown below yours. If you run out of lives, you take one of his. If he runs out, call him back with Select or he returns at the next stage. He steps aside while you climb, swing after an enemy or call a helper hero, and in the final battle.
 - Stage select: Start a new game at any of the 22 stages, with all the helper heroes you could have collected by then.
@@ -30,4 +32,5 @@ Apply Spider-Man - Venom - Maximum Carnage - AI Co-op.bps to a copy of your orig
 Tested in BizHawk (BSNES core).
 
 NEW RELEASES
-To be notified when a new hack or update is out, open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
+See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
+Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.

@@ -2,6 +2,8 @@ Cabal - Enhanced
 
 Quick, steady aiming, co-op with a friend or with the computer, and a stage select for the NES version of Cabal.
 
+Screenshots and updates: https://drmdev.github.io/hacks/cabal-enhanced/
+
 WHAT'S CHANGED
 - Better aiming: The crosshair moves at a steady, quick speed as soon as you press a direction, and stops as soon as you let go. In the original it starts slowly, builds up speed and drifts when you change direction.
 - Human or AI partner: Press Select during play and the computer joins as the second player. He takes cover, dodges, shoots at enemies and helps against bosses. You don't need a second controller, but a friend can join or take over at any time: press Start on controller 2. If you run out of lives, you take one of his. A player who is out of lives returns at the next stage with 3, also in a game with two human players.
@@ -33,3 +35,7 @@ If you only want some of the changes, use the patches in the optional folder ins
 - Cabal - Stage Select.ips
 
 Tested in BizHawk (NesHawk core).
+
+NEW RELEASES
+See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
+Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.

@@ -2,6 +2,8 @@ Double Dragon III - Co-op (Human or AI)
 
 Play Double Dragon III in co-op with a friend or with the computer, start at any mission, and pull off the jumping spin kick more easily.
 
+Screenshots and updates: https://drmdev.github.io/hacks/double-dragon-3-co-op/
+
 WHAT'S CHANGED
 - Human or AI partner: In 2P PLAY A and B the computer controls Jimmy at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. The computer's Jimmy goes from one enemy straight to the next, mostly with jumping spin kicks, and follows you through doors and over gaps. He takes only half the damage. When he is knocked out, call him back with Select or he returns at the next mission.
 - Mission select: Start a new game at any of the 5 missions, also in 1P PLAY. The fighters who join before that mission are with you.
@@ -37,4 +39,5 @@ Apply Double Dragon III - Co-op (Human or AI).bps to a copy of your original ROM
 Tested in BizHawk (NesHawk core).
 
 NEW RELEASES
-To be notified when a new hack or update is out, open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
+See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
+Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.

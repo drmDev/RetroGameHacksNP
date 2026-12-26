@@ -4,6 +4,8 @@ Super Star Wars (SNES) converted to run on the SA-1 enhancement chip, the coproc
 
 The landspeeder, X-wing and trench stages run at a steady frame rate so they don't play faster than intended. A stage select was added to the title screen.
 
+Screenshots and updates: https://drmdev.github.io/hacks/super-star-wars-sa-1/
+
 CONTROLS (ON THE TITLE SCREEN)
 - Left/Right: Select stage
 - Start: Begin game
@@ -24,3 +26,7 @@ Apply Super Star Wars - SA-1.ips to a copy of your original ROM using Floating I
 - Patched CRC32: 7E8CF7BE
 
 Tested in BizHawk (bsnes core), Snes9x and MesenCE. Not tested on real hardware.
+
+NEW RELEASES
+See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
+Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.

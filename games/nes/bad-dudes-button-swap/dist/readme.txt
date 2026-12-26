@@ -2,6 +2,8 @@ Bad Dudes - Button Swap
 
 Swaps the jump and attack buttons in Bad Dudes (NES). That's all it does!
 
+Screenshots and updates: https://drmdev.github.io/hacks/bad-dudes-button-swap/
+
 WHAT'S CHANGED
 During the action, A now jumps and B attacks. The menus, fighter select, button codes and everything else are exactly like the original.
 
@@ -24,6 +26,7 @@ This is a separate hack from Bad Dudes - Twice as Bad: use one or the other, not
 - Patched CRC32: 2063CCC3
 
 NEW RELEASES
-To be notified when a new hack or update is out, open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
+See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
+Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
 
 Tested in BizHawk (NesHawk core).

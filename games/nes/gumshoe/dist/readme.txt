@@ -2,6 +2,8 @@ Gumshoe - Controller
 
 Play Gumshoe (NES) with a normal controller. The original only works with the NES Zapper light gun, which needs an old CRT TV. This hack adds an on-screen crosshair that you aim with the joypad.
 
+Screenshots and updates: https://drmdev.github.io/hacks/gumshoe-controller/
+
 CONTROLS (CONTROLLER 1)
 - D-pad: Move the crosshair
 - B: Hold to move the crosshair faster
@@ -43,3 +45,7 @@ In your emulator, put a standard controller in port 1. You don't need a Zapper i
 - Patched CRC32: 60C07D27
 
 Tested in BizHawk (NesHawk core), with a controller and with the emulated Zapper.
+
+NEW RELEASES
+See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
+Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.

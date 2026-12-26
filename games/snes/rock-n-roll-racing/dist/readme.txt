@@ -2,6 +2,8 @@ Rock N' Roll Racing - No Repeats
 
 A small hack of Rock N' Roll Racing (SNES) that makes the campaign quicker and less grindy.
 
+Screenshots and updates: https://drmdev.github.io/hacks/rock-n-roll-racing-no-repeats/
+
 WHAT'S CHANGED
 - One division per planet: In the original game you race Division B, then Division A, on every planet before you can launch to the next one. Here, Division A has been removed: once you qualify in Division B, you launch straight to the next planet.
 - Half-price shop: Everything in the shop costs half as much.
@@ -32,3 +34,7 @@ Patch a copy of your ROM, not the original. The game's internal checksum is upda
 - Patched CRC32: 6430E85F
 
 Tested in BizHawk (bsnes core).
+
+NEW RELEASES
+See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
+Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.

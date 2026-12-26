@@ -2,6 +2,8 @@ Silkworm - Co-op (Human or AI)
 
 Play Silkworm's co-op with a friend or with the computer, in the helicopter or the jeep.
 
+Screenshots and updates: https://drmdev.github.io/hacks/silkworm-ai-partner/
+
 WHAT'S CHANGED
 - Human or AI partner: In a 2 PLAYERS game the computer controls the other vehicle at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. The computer dodges, shoots, collects its power-ups and helps against bosses. If you run out of lives, you take one of the computer's. If the computer runs out, it returns at the next stage with 3.
 - Choose your vehicle: 2 PLAYERS now lets you pick HELI or JEEP, and you can swap vehicles with the computer at any time during play. A small arrow shows which one is yours.
@@ -32,3 +34,7 @@ Apply Silkworm - AI Partner.ips to a copy of your original ROM using Floating IP
 - Patched CRC32: B635AC88
 
 Tested in BizHawk (NesHawk core), with short checks in Mesen, FCEUmm and Nestopia.
+
+NEW RELEASES
+See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
+Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
