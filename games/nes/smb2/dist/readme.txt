@@ -4,7 +4,7 @@ Adds a stage select to Super Mario Bros. 2 (NES), allowing you to play any of it
 
 Jump straight to your favorite stage or practice those tougher sections without having to replay the entire game.
 
-CONTROLS (ON THE PLEASE SELECT PLAYER SCREEN)
+CONTROLS (CHARACTER SELECT SCREEN)
 - Up/Down: Select stage
 - Select: Select world
 - Left/Right: Choose a character
