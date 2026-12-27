@@ -29,6 +29,7 @@ GitHub then notifies you whenever I release a new hack or an update. No account?
 | Bad Dudes | NES | [Twice as Bad](https://drmdev.github.io/hacks/bad-dudes-twice-as-bad/); Stage Select | [`bad-dudes`](games/nes/bad-dudes/) |
 | Bad Dudes | NES | Button Swap | [`bad-dudes-button-swap`](games/nes/bad-dudes-button-swap/) |
 | Batman - The Video Game | NES | [Stage Select](https://drmdev.github.io/hacks/batman-stage-select/) | [`batman`](games/nes/batman/) |
+| Batman Returns | SNES | [Co-op (Human or AI)](https://drmdev.github.io/hacks/batman-returns-co-op/) | [`batman-returns`](games/snes/batman-returns/) |
 | Cabal | NES | [Enhanced (Better Aiming, AI Partner, Stage Select)](https://drmdev.github.io/hacks/cabal-enhanced/) | [`cabal`](games/nes/cabal/) |
 | Crash 'n' the Boys: Street Challenge | NES | [Turbo Edition](https://drmdev.github.io/hacks/crash-n-the-boys-turbo-edition/) | [`crash-n-the-boys`](games/nes/crash-n-the-boys/) |
 | Double Dragon | NES | [Real Double Dragon - AI Partner](https://drmdev.github.io/hacks/real-double-dragon-ai-partner/) | [`double-dragon`](games/nes/double-dragon/) |
