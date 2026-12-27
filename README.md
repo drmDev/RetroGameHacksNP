@@ -49,6 +49,7 @@ GitHub then notifies you whenever I release a new hack or an update. No account?
 | Super C | NES | [Stage Select](https://drmdev.github.io/hacks/super-c-stage-select/) | [`super-c`](games/nes/super-c/) |
 | Super Mario Bros. 2 | NES | [Stage Select](https://drmdev.github.io/hacks/super-mario-bros-2-stage-select/) | [`smb2`](games/nes/smb2/) |
 | Super Star Wars | SNES | [SA-1](https://drmdev.github.io/hacks/super-star-wars-sa-1/) | [`ssw-original`](games/snes/ssw-original/) |
+| Super Star Wars: The Empire Strikes Back | SNES | [SA-1](https://drmdev.github.io/hacks/super-star-wars-empire-strikes-back-sa-1/) | [`ssw-esb`](games/snes/ssw-esb/) |
 | Tecmo Super Bowl | NES | Co-op | [`tsb`](games/nes/tsb/) |
 | Teenage Mutant Ninja Turtles | NES | [Stage Select](https://drmdev.github.io/hacks/tmnt-stage-select/) | [`tmnt1`](games/nes/tmnt1/) |
 | Teenage Mutant Ninja Turtles II - The Arcade Game | NES | [Co-op (Human or AI)](https://drmdev.github.io/hacks/tmnt-2-ai-co-op/) | [`tmnt-2-nes`](games/nes/tmnt-2-nes/) |
