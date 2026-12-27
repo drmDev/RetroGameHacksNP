@@ -7,7 +7,7 @@ Screenshots and updates: https://drmdev.github.io/hacks/super-star-wars-sa-1/
 WHAT'S CHANGED
 - No slowdown: The game now runs on the SA-1, the extra chip used by games like Super Mario RPG and Kirby Super Star. It is about three times faster than the SNES's own processor, so busy scenes and boss fights no longer slow down. The landspeeder, X-wing and trench stages run at a steady speed, so they don't play faster than intended.
 - Stage select: Start a new game at any of the 15 stages.
-- Cheat code: Get the plasma blaster, the strongest one, in any stage on foot. Chewbacca roars when the code is right. You keep the blaster until you lose a life.
+- Cheat code: Pause the game and press B, L, A, Select to get the plasma blaster, the strongest one. Chewbacca roars when the code is right. Unpause and fire. It works in every stage on foot. You keep the blaster until you lose a life.
 The stages, the enemies and the difficulty are unchanged.
 
 CONTROLS
