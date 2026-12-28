@@ -40,6 +40,7 @@ GitHub then notifies you whenever I release a new hack or an update. No account?
 | Hogan's Alley | NES | [Controller](https://drmdev.github.io/hacks/hogans-alley-controller/) | [`hogans-alley`](games/nes/hogans-alley/) |
 | Jackal | NES | [Wingman](https://drmdev.github.io/hacks/jackal-wingman/) | [`jackal`](games/nes/jackal/) |
 | Mighty Final Fight | NES | [Mightiest Edition (Co-op, Stage Select)](https://drmdev.github.io/hacks/mighty-final-fight-mightiest-edition/) | [`mighty-final-fight`](games/nes/mighty-final-fight/) |
+| P.O.W. - Prisoners of War | NES | [Co-op (Human or AI)](https://drmdev.github.io/hacks/pow-co-op/) | [`pow`](games/nes/pow/) |
 | Phantom Gear | Mega Drive | Maps (no hack) | [`phantom-gear`](games/megadrive/phantom-gear/) |
 | Rock N' Roll Racing | SNES | [No Repeats](https://drmdev.github.io/hacks/rock-n-roll-racing-no-repeats/) | [`rock-n-roll-racing`](games/snes/rock-n-roll-racing/) |
 | Silkworm | NES | [Co-op (Human or AI)](https://drmdev.github.io/hacks/silkworm-ai-partner/) | [`silkworm`](games/nes/silkworm/) |
