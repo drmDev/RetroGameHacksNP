@@ -7,14 +7,13 @@ Screenshots and updates: https://drmdev.github.io/hacks/super-star-wars-return-o
 WHAT'S CHANGED
 - No slowdown: The game now runs on the SA-1, the extra chip used by games like Super Mario RPG and Kirby Super Star. It is about three times faster than the SNES's own processor, so busy scenes and boss fights no longer slow down. The speeder, Death Star and Millennium Falcon stages run at a steady speed.
 - Stage select: Start a new game at any of the 20 stages. From stage 2 on, you start with all the Force powers.
-- Cheat code: Pause the game and press B, L, A, Select to get the strongest blaster. Chewbacca roars when the code is right. It works in every stage on foot.
-- More time to recover: After a hit, you are safe from further damage for longer than before, on foot and in every vehicle.
-- Laser: The big green laser in the power generator stage (stage 13) gives you more warning before it fires.
+- Cheat code: Pause the game and press B, L, A, Select (BLAS) to get the strongest blaster. Chewbacca roars when the code is right. It works in every stage on foot.
+- More time to recover: To compensate for the speed difference, after a hit, you are safe from further damage for longer than before, on foot and in every vehicle.
 - Speeder bikes: Hold the fire button to shoot as fast as tapping it.
 
 CONTROLS
 - Left/Right on the title screen: Select stage
-- B, L, A, Select while the game is paused: Strongest blaster
+- B, L, A, Select (BLAS) while the game is paused: Strongest blaster
 
 ROM REQUIRED
 - Game: Super Star Wars - Return of the Jedi (USA) (Rev 1)
