@@ -2,8 +2,6 @@ Teenage Mutant Ninja Turtles II - Co-op (Human or AI)
 
 Play Teenage Mutant Ninja Turtles II: The Arcade Game in co-op with a friend or with the computer, and start from any stage.
 
-Screenshots and updates: https://drmdev.github.io/hacks/tmnt-2-ai-co-op/
-
 WHAT'S CHANGED
 - Human or AI partner: In a 2 TURTLES game the computer controls the second turtle at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. The computer follows you, fights with special attacks and jump kicks flying enemies. You choose your partner's turtle after your own. If you run out of lives, you take one of the computer's. If the computer runs out, call it back with Select or it returns at the next stage.
 - Stage select: Start a new game at any stage from 1 to 10, also in a 1 TURTLE game.
@@ -33,5 +31,5 @@ Apply Teenage Mutant Ninja Turtles II - AI Co-op.ips to a copy of your original 
 Tested in BizHawk (NesHawk core).
 
 NEW RELEASES
-See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
-Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
+All hacks by NescapePlan, work in progress, and voting for the next game: https://drmdev.github.io/whats-cooking/
+Email alerts for new releases: Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply (requires a free GitHub account).

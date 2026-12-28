@@ -2,8 +2,6 @@ Crash 'n' the Boys: Street Challenge - Turbo Edition
 
 Skips the waiting in Crash 'n' the Boys: Street Challenge (NES): no more sitting through the computer's turns.
 
-Screenshots and updates: https://drmdev.github.io/hacks/crash-n-the-boys-turbo-edition/
-
 CONTROLS
 - Select, during a computer player's turn: go straight to the results
 - Select, after your own hammer throw: run to the hammer for your next shot
@@ -27,5 +25,5 @@ Apply Crash 'n' the Boys - Turbo Edition.ips to a copy of your original ROM usin
 Tested in BizHawk (NesHawk core).
 
 NEW RELEASES
-See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
-Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
+All hacks by NescapePlan, work in progress, and voting for the next game: https://drmdev.github.io/whats-cooking/
+Email alerts for new releases: Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply (requires a free GitHub account).

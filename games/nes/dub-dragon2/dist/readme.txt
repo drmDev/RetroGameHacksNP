@@ -2,8 +2,6 @@ Double Dragon II - Flying Jimmy
 
 Play Double Dragon II's co-op with a friend or with an all-out computer partner, start at any mission, and pull off the special moves more easily.
 
-Screenshots and updates: https://drmdev.github.io/hacks/double-dragon-2-flying-jimmy/
-
 WHAT'S CHANGED
 - Flying Jimmy: In 2P PLAY A and B the computer controls Jimmy at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. The computer's Jimmy attacks non-stop, mostly with flying knees and jumping spin kicks. He follows you up ladders and waits out the hardest jumps until you are safe, then joins you. If you run out of lives, you take one of his. If he runs out, he returns at the next mission with 3, or right away when you press Select.
 - Mission select: Start a new game at any mission of the chosen difficulty.
@@ -35,5 +33,5 @@ Apply Double Dragon II - Flying Jimmy.bps to a copy of your original ROM using F
 Tested in BizHawk (NesHawk core).
 
 NEW RELEASES
-See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
-Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
+All hacks by NescapePlan, work in progress, and voting for the next game: https://drmdev.github.io/whats-cooking/
+Email alerts for new releases: Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply (requires a free GitHub account).

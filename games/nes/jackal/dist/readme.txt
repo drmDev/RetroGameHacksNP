@@ -2,8 +2,6 @@ Jackal - Wingman
 
 Never ride alone: a friend or the computer drives your second jeep.
 
-Screenshots and updates: https://drmdev.github.io/hacks/jackal-wingman/
-
 WHAT'S CHANGED
 A 2 PLAYERS game now starts with the computer driving the second jeep. It stays with you and charges at every nearby enemy with its machine gun and grenades, driving around walls and other obstacles to reach them. If it gets cut off, it catches up with you by itself. Weapon upgrades you collect after your weapon is fully powered up go to the computer's jeep. A friend can take over the second jeep at any time with Start on controller 2, and hand it back the same way.
 If the computer's jeep runs out of lives, press Select to bring it back, and it also returns at the start of each stage. The game is over when you run out of lives.
@@ -37,5 +35,5 @@ Apply Jackal - Wingman.ips to a copy of your original ROM using Floating IPS, Lu
 Tested in BizHawk (NesHawk core).
 
 NEW RELEASES
-See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
-Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
+All hacks by NescapePlan, work in progress, and voting for the next game: https://drmdev.github.io/whats-cooking/
+Email alerts for new releases: Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply (requires a free GitHub account).

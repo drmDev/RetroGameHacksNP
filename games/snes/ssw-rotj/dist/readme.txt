@@ -2,8 +2,6 @@ Super Star Wars: Return of the Jedi - SA-1
 
 Play Super Star Wars: Return of the Jedi (SNES) without the slowdown, start from any stage, and use a cheat code for the strongest blaster.
 
-Screenshots and updates: https://drmdev.github.io/hacks/super-star-wars-return-of-the-jedi-sa-1/
-
 WHAT'S CHANGED
 - No slowdown: The game now runs on the SA-1, the extra chip used by games like Super Mario RPG and Kirby Super Star. It is about three times faster than the SNES's own processor, so busy scenes and boss fights no longer slow down. The speeder, Death Star and Millennium Falcon stages run at a steady speed.
 - Stage select: Start a new game at any of the 20 stages. From stage 2 on, you start with all the Force powers.
@@ -30,5 +28,5 @@ Apply Super Star Wars - Return of the Jedi - SA-1.ips to a copy of your original
 Tested in BizHawk (bsnes core) and Snes9x. Not tested on real hardware.
 
 NEW RELEASES
-See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
-Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
+All hacks by NescapePlan, work in progress, and voting for the next game: https://drmdev.github.io/whats-cooking/
+Email alerts for new releases: Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply (requires a free GitHub account).

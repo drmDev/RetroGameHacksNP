@@ -2,8 +2,6 @@ P.O.W. - Prisoners of War - Co-op (Human or AI)
 
 Play P.O.W. - Prisoners of War (NES) in co-op with a friend or with the computer, and start from any stage. This hack is built on Ti's Two Players Hack, which made two players possible in the first place. This patch goes on the original P.O.W. - Prisoners of War (USA) and already includes Ti's hack v1.6, so there is nothing else to apply.
 
-Screenshots and updates: https://drmdev.github.io/hacks/pow-co-op/
-
 WHAT'S CHANGED
 - Human or AI partner: In a 2 PLAYERS game the computer controls player 2 at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. The computer stays near you, fights at your side, stays out of the way of grenades, gunfire and motorcycles, and leaves items to you. It takes half damage. A friend takes full damage.
 - Lives with the computer: If you run out of lives, you take one of your partner's. If your partner runs out, bring them back with Select, or they return at the next stage. With two human players the game is over when either one is out of lives, as in Ti's hack.
@@ -39,5 +37,5 @@ Apply P.O.W. - Prisoners of War - Co-op (Human or AI).bps to a copy of your orig
 Tested in BizHawk (NesHawk core).
 
 NEW RELEASES
-See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
-Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
+All hacks by NescapePlan, work in progress, and voting for the next game: https://drmdev.github.io/whats-cooking/
+Email alerts for new releases: Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply (requires a free GitHub account).

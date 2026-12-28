@@ -4,8 +4,6 @@ Adds a stage select to Super Mario Bros. 2 (NES), allowing you to play any of it
 
 Jump straight to your favorite stage or practice those tougher sections without having to replay the entire game.
 
-Screenshots and updates: https://drmdev.github.io/hacks/super-mario-bros-2-stage-select/
-
 CONTROLS (CHARACTER SELECT SCREEN)
 - Up/Down: Select stage
 - Select: Select world
@@ -31,5 +29,5 @@ Apply Super Mario Bros. 2 - Stage Select.ips to a copy of your original ROM usin
 Tested in BizHawk (NesHawk core).
 
 NEW RELEASES
-See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
-Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
+All hacks by NescapePlan, work in progress, and voting for the next game: https://drmdev.github.io/whats-cooking/
+Email alerts for new releases: Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply (requires a free GitHub account).

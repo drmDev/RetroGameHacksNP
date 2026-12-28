@@ -4,8 +4,6 @@ Adds a stage select to Super C (NES), allowing you to start from any of its eigh
 
 Jump straight to your favorite area or practice those tougher sections without having to replay the entire game.
 
-Screenshots and updates: https://drmdev.github.io/hacks/super-c-stage-select/
-
 CONTROLS (ON THE TITLE SCREEN)
 - Up/Down/Left/Right: Select area
 - Select: 1 or 2 players
@@ -30,5 +28,5 @@ Apply Super C - Stage Select.ips to a copy of your original ROM using Floating I
 Tested in BizHawk (NesHawk core).
 
 NEW RELEASES
-See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
-Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
+All hacks by NescapePlan, work in progress, and voting for the next game: https://drmdev.github.io/whats-cooking/
+Email alerts for new releases: Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply (requires a free GitHub account).

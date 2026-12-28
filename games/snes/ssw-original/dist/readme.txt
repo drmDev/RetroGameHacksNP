@@ -2,8 +2,6 @@ Super Star Wars - SA-1
 
 Play Super Star Wars (SNES) without slowdown, start from any stage, and use a cheat code for the strongest blaster.
 
-Screenshots and updates: https://drmdev.github.io/hacks/super-star-wars-sa-1/
-
 WHAT'S CHANGED
 - No slowdown: The game now runs on the SA-1, the extra chip used by games like Super Mario RPG and Kirby Super Star. It is about three times faster than the SNES's own processor, so busy scenes and boss fights no longer slow down. The landspeeder, X-wing and trench stages run at a steady speed, so they don't play faster than intended.
 - Stage select: Start a new game at any of the 15 stages.
@@ -29,5 +27,5 @@ Apply Super Star Wars - SA-1.ips to a copy of your original ROM using Floating I
 Tested in BizHawk (bsnes core), Snes9x and MesenCE. Not tested on real hardware.
 
 NEW RELEASES
-See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
-Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
+All hacks by NescapePlan, work in progress, and voting for the next game: https://drmdev.github.io/whats-cooking/
+Email alerts for new releases: Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply (requires a free GitHub account).

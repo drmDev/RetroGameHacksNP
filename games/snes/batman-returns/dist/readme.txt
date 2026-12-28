@@ -2,8 +2,6 @@ Batman Returns (SNES) - Co-op (Human or AI)
 
 Play Batman Returns, a one player game on the SNES, in co-op with a friend or with the computer, and start from any stage.
 
-Screenshots and updates: https://drmdev.github.io/hacks/batman-returns-co-op/
-
 WHAT'S CHANGED
 - Human or AI partner: A second Batman in a silver suit fights beside you in every stage. The computer controls him at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. The computer stays near you, finishes its combos, dodges rockets and fire, jumps over the girders on the train roof and brings down the bikers. It has its own answer to the attacks of each boss.
 - Two Batmobiles: Your partner drives a silver car beside yours and fires all the way.
@@ -39,5 +37,5 @@ Apply Batman Returns - Co-op (Human or AI).bps to a copy of your original ROM us
 Tested in BizHawk (BSNES core).
 
 NEW RELEASES
-See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
-Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
+All hacks by NescapePlan, work in progress, and voting for the next game: https://drmdev.github.io/whats-cooking/
+Email alerts for new releases: Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply (requires a free GitHub account).

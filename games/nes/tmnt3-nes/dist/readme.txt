@@ -2,8 +2,6 @@ Teenage Mutant Ninja Turtles III - Turtle Power Edition - Co-op (Human or AI)
 
 Play Teenage Mutant Ninja Turtles III: The Manhattan Project in co-op with a friend or with the computer, start from any stage, and enjoy it with almost no slowdown.
 
-Screenshots and updates: https://drmdev.github.io/hacks/tmnt-3-ai-co-op/
-
 WHAT'S CHANGED
 - Human or AI partner: In a 2 TURTLES game the computer controls the second turtle at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. The computer follows you, throws enemies, jumps at fliers and over barrels and lasers, and saves its special attack for bosses, armored soldiers and the last bit of its health. You choose your partner's turtle after your own. You can't hurt each other. If you run out of lives, you take one of the computer's. If the computer runs out, call it back with Select or it returns at the next stage.
 - Stage select: Start a new game at any stage from 1 to 8, also in a 1 TURTLE game.
@@ -33,5 +31,5 @@ Apply Teenage Mutant Ninja Turtles III - Turtle Power Edition (AI Co-op).bps to 
 Tested in BizHawk (NesHawk core).
 
 NEW RELEASES
-See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
-Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
+All hacks by NescapePlan, work in progress, and voting for the next game: https://drmdev.github.io/whats-cooking/
+Email alerts for new releases: Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply (requires a free GitHub account).

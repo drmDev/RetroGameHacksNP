@@ -2,8 +2,6 @@ Mighty Final Fight - Mightiest Edition (Co-op, Stage Select)
 
 Play Mighty Final Fight, a one player game on the NES, in co-op with a friend or with the computer. Start from any stage, and look up every move while the game is paused.
 
-Screenshots and updates: https://drmdev.github.io/hacks/mighty-final-fight-mightiest-edition/
-
 WHAT'S CHANGED
 - Human or AI partner: In a 2 PLAYERS game two heroes fight side by side. The computer controls the second one at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. You choose your partner's hero after your own. The computer stays near you, finishes its combos, throws enemies, jumps over barrels, frees you when a boss holds you, and leaves items to you. From level 4 on it also uses its hero's special move.
 - Lives and experience: Both heroes have their own health, lives and level, and both get the experience of every defeated enemy. If you run out of lives, you take one of your partner's. If your partner runs out, bring them back with Select, or they return at the next stage. After a CONTINUE, both heroes have all their lives again.
@@ -39,5 +37,5 @@ Apply Mighty Final Fight - Mightiest Edition (Co-op, Stage Select).bps to a copy
 Tested in BizHawk (NesHawk core).
 
 NEW RELEASES
-See all my hacks and what I'm working on now, and vote for the game you want next: https://drmdev.github.io/whats-cooking/
-Want an email when something new is out? Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply. You need a free GitHub account.
+All hacks by NescapePlan, work in progress, and voting for the next game: https://drmdev.github.io/whats-cooking/
+Email alerts for new releases: Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply (requires a free GitHub account).
