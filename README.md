@@ -36,9 +36,12 @@ GitHub then notifies you whenever I release a new hack or an update. No account?
 | Double Dragon II - The Revenge | NES | [Flying Jimmy](https://drmdev.github.io/hacks/double-dragon-2-flying-jimmy/); Easy Specials | [`dub-dragon2`](games/nes/dub-dragon2/) |
 | Double Dragon III - The Sacred Stones | NES | [Co-op (Human or AI)](https://drmdev.github.io/hacks/double-dragon-3-co-op/) | [`dub-dragon3`](games/nes/dub-dragon3/) |
 | Duck Hunt | NES | [Controller](https://drmdev.github.io/hacks/duck-hunt-controller/) | [`duck-hunt`](games/nes/duck-hunt/) |
+| Fighting Force | PS1 | Co-op (Human or AI) ([in progress](https://drmdev.github.io/whats-cooking/)) | `fighting-force` |
+| Final Fight 2 | SNES | Co-op (Human or AI), stage select ([in progress](https://drmdev.github.io/whats-cooking/)) | [`final-fight2`](games/snes/final-fight2/) |
 | Gumshoe | NES | [Controller](https://drmdev.github.io/hacks/gumshoe-controller/) | [`gumshoe`](games/nes/gumshoe/) |
 | Hogan's Alley | NES | [Controller](https://drmdev.github.io/hacks/hogans-alley-controller/) | [`hogans-alley`](games/nes/hogans-alley/) |
 | Jackal | NES | [Wingman](https://drmdev.github.io/hacks/jackal-wingman/) | [`jackal`](games/nes/jackal/) |
+| The King of Dragons | SNES | Unleashed (Co-op, SA-1) ([in progress](https://drmdev.github.io/whats-cooking/)) | [`king-of-dragons`](games/snes/king-of-dragons/) |
 | Mighty Final Fight | NES | [Mightiest Edition (Co-op, Stage Select)](https://drmdev.github.io/hacks/mighty-final-fight-mightiest-edition/) | [`mighty-final-fight`](games/nes/mighty-final-fight/) |
 | P.O.W. - Prisoners of War | NES | [Co-op (Human or AI)](https://drmdev.github.io/hacks/pow-co-op/) | [`pow`](games/nes/pow/) |
 | Phantom Gear | Mega Drive | Maps (no hack) | [`phantom-gear`](games/megadrive/phantom-gear/) |
@@ -56,6 +59,7 @@ GitHub then notifies you whenever I release a new hack or an update. No account?
 | Teenage Mutant Ninja Turtles | NES | [Stage Select](https://drmdev.github.io/hacks/tmnt-stage-select/) | [`tmnt1`](games/nes/tmnt1/) |
 | Teenage Mutant Ninja Turtles II - The Arcade Game | NES | [Co-op (Human or AI)](https://drmdev.github.io/hacks/tmnt-2-ai-co-op/) | [`tmnt-2-nes`](games/nes/tmnt-2-nes/) |
 | Teenage Mutant Ninja Turtles III - The Manhattan Project | NES | [Turtle Power Edition - Co-op (Human or AI)](https://drmdev.github.io/hacks/tmnt-3-ai-co-op/) | [`tmnt3-nes`](games/nes/tmnt3-nes/) |
+| Teenage Mutant Ninja Turtles IV: Turtles in Time | SNES | Co-op (Human or AI) ([in progress](https://drmdev.github.io/whats-cooking/)) | `tmnt4` |
 | Wild Gunman | NES | [Controller](https://drmdev.github.io/hacks/wild-gunman-controller/) | [`wild-gunman`](games/nes/wild-gunman/) |
 
 ## Folders
