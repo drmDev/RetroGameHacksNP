@@ -3,7 +3,7 @@ Double Dragon II - Flying Jimmy
 Play Double Dragon II's co-op with a friend or with an all-out computer partner, start at any mission, and pull off the special moves more easily.
 
 WHAT'S CHANGED
-- Flying Jimmy: In 2P PLAY A and B the computer controls Jimmy at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. The computer's Jimmy attacks non-stop, mostly with flying knees and jumping spin kicks. He follows you up ladders and waits out the hardest jumps until you are safe, then joins you. If you run out of lives, you take one of his. If he runs out, he returns at the next mission with 3, or right away when you press Select.
+- Flying Jimmy: In 2P PLAY A and B the computer controls Jimmy at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. The computer's Jimmy attacks non-stop, mostly with flying knees and jumping spin kicks. He follows you up ladders and waits out the hardest jumps until you are safe, then joins you about a second later. Under the spiked ceiling in mission 4 he jumps into the spikes on purpose: they cost no health, and he gets up with a flying knee when an enemy is in reach. If you run out of lives, you take one of his. If he runs out, he returns at the next mission with 3, or right away when you press Select.
 - Mission select: Start a new game at any mission of the chosen difficulty.
 - Flying knee: Twice the time to do it, also right after landing or getting up.
 - Jumping spin kick: Twice the time to do it near the top of a jump.
@@ -28,7 +28,7 @@ ROM REQUIRED
 
 HOW TO PATCH
 Apply Double Dragon II - Flying Jimmy.bps to a copy of your original ROM using Floating IPS or ROM Patcher JS (Lunar IPS cannot read .bps files). If you only want the easier special moves, apply optional/Double Dragon II - Easy Specials.ips instead (not both).
-- Patched CRC32: 30A7DF76, DA09F4A4
+- Patched CRC32: C97CD3F9, DA09F4A4
 
 Tested in BizHawk (NesHawk core).
 
