@@ -32,4 +32,7 @@ Each game has a folder in `games/<platform>/`:
 - `dist/`: the patch and its `readme.txt`, the same files as in the release zip.
 - `screenshots/`: the hack in action.
 
-Behind the scenes: [Why Jimmy Bumps His Head on the Spiked Ceilings](https://drmdev.github.io/blog/flying-jimmy/)
+Behind the scenes:
+
+- [How I Use AI to Make ROM Hacks](https://drmdev.github.io/blog/how-i-use-ai-to-make-rom-hacks/)
+- [Why Jimmy Bumps His Head on the Spiked Ceilings](https://drmdev.github.io/blog/flying-jimmy/)
