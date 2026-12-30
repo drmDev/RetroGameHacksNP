@@ -3,6 +3,12 @@
 /*
 !/.gitignore
 !/README.md
+# the one workflow that has to be here: it publishes the website when a request changes
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/website.yml
 !/games/
 /games/*/*/*
 !/games/*/*/dist/

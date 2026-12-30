@@ -1,0 +1,24 @@
+# Publishes the website again when a game request changes, so that What's Cooking follows the labels "cooking" and "queued".
+# Needs the secret WEBSITE_TOKEN: a fine-grained token for drmDev/drmdev.github.io only, with Actions: read and write.
+# Without it, or when it has expired, this fails and the site catches up at its nightly rebuild.
+name: website
+on:
+  issues:
+    types: [labeled, unlabeled, edited, closed, reopened]
+permissions: {}
+jobs:
+  publish:
+    # A label was added or removed: only if it is one of the two. Anything else: only if the issue has one of them.
+    if: >-
+      github.repository == 'drmDev/RetroGameHacksNP' && (
+      github.event.label && contains(fromJSON('["cooking", "queued"]'), github.event.label.name)
+      || !github.event.label && (contains(github.event.issue.labels.*.name, 'cooking') || contains(github.event.issue.labels.*.name, 'queued')))
+    runs-on: ubuntu-latest
+    concurrency: # several changes in a row publish once: a newer one replaces the one that still waits
+      group: website
+      cancel-in-progress: true
+    steps:
+      - run: sleep 30
+      - run: gh workflow run deploy.yml --repo drmDev/drmdev.github.io --ref main
+        env:
+          GH_TOKEN: ${{ secrets.WEBSITE_TOKEN }}
