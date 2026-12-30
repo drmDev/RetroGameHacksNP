@@ -5,6 +5,7 @@ Play Wild Gunman (NES) with a normal controller. The original only works with th
 Note: Game B (2 Outlaws) has no crosshair. Press Left or Right to pick which outlaw to aim at, then A to shoot. See "Game B has no crosshair" below for why.
 
 CONTROLS (CONTROLLER 1)
+
 Game A (1 Outlaw) and Game C (Gang):
 - D-pad: Move the crosshair
 - B: Hold to move the crosshair faster
@@ -20,6 +21,7 @@ All games:
 - Start: Start the game, or pause (as before)
 
 WHAT'S CHANGED
+
 - Shooting with A: A shot hits what a Zapper aimed at the same spot would hit. The game uses the same target areas as before. In Game A, the original game counts any shot at the screen as a hit once the outlaw says "FIRE!". It's the same here, so the crosshair only shows where you are aiming.
 - Game B has no crosshair: The two outlaws use every sprite the NES can show, so there is no room for a crosshair. The game only checks which half of the screen you shoot at, so Left and Right choose the outlaw. Your last choice is kept, and the left outlaw is chosen at the start.
 - The Zapper still works: If you have a Zapper in port 2, you can still use it. Firing the Zapper hides the crosshair. Touching the D-pad or A brings it back.
@@ -27,6 +29,7 @@ WHAT'S CHANGED
 Nothing else is changed.
 
 ROM REQUIRED
+
 Apply the patch to this exact ROM. Other versions won't work.
 - Game: Wild Gunman (Japan, USA) (En)
 - System: Nintendo Entertainment System (NES)
@@ -40,6 +43,7 @@ Apply the patch to this exact ROM. Other versions won't work.
 Some ROM databases list this game by its checksum without the header (CRC32 B8B9ACA3). That is the same ROM: patch the .nes file as it is.
 
 HOW TO PATCH
+
 Patch file: Wild Gunman - Controller.ips
 
 Use any IPS patcher, for example:
@@ -48,10 +52,14 @@ Use any IPS patcher, for example:
 - ROM Patcher JS (runs in your web browser)
 
 In your emulator, put a standard controller in port 1. You don't need a Zapper in port 2.
-- Patched CRC32: C9433DAB
+- Patched CRC32: 340E228F
 
 Tested in BizHawk (NesHawk core) with a controller.
 
 NEW RELEASES
+
 All hacks by NescapePlan, work in progress, and voting for the next game: https://drmdev.github.io/whats-cooking/
-Email alerts for new releases: Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply (requires a free GitHub account).
+
+AI DISCLOSURE
+
+NescapePlan uses AI to help develop these hacks and personally playtests every one. Feedback on the hack is welcome. Details: https://drmdev.github.io/about/#ai
