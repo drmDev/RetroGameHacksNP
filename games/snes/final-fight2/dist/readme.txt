@@ -1,26 +1,32 @@
 Final Fight 2 (SNES) - Co-op (Human or AI)
 
-Play Final Fight 2 in co-op with a friend or with the computer as your partner, and start from any stage.
+Play Final Fight 2 in co-op with a friend or with the computer as your partner, without the original's slowdown, and start from any stage.
 
 WHAT'S CHANGED
+
 - Human or AI partner: Choose 2 PLAYERS on the title screen. The computer plays your partner, so you don't need a second controller. You pick your hero first, then his, all with controller 1. A friend can pick with controller 2 instead, or take over by pressing Start on it whenever your partner is in play.
 - Lives: Your partner has his own health and lives. If he runs out, bring him back with Select: he gets one of your spare lives. Otherwise he returns at the next stage on his last life. If you run out, you take one of his lives. If he has none to spare, you go to the CONTINUE screen.
+- No slowdown in big fights: The game now runs on the SA-1, the extra chip used by games like Super Mario RPG and Kirby Super Star.
 - Items: The computer leaves all items to you. If you take food while your health is full, it heals your partner instead.
-- Friendly fire: You and the computer can't hit each other. With two humans you still can, as in the original game.
+- No friendly fire: The two heroes can never hurt each other, with a friend or with the computer. Enemies and weapons you throw fly right through your partner.
 - Enemies: In two player games, enemies outside the screen come back into the fight sooner.
 - Stage select: Start a new game at any of 21 stages, bonus stages included, alone or with a partner.
-- One-punch knockouts: A code for the pause screen. Your punches knock out every enemy and boss with one hit.
+- One-punch knockouts: Pause the game and press B, A, Left, Left, Right (BALLR). Your punches now knock out every enemy and boss with one hit. The same code turns it off again.
+- Secret mode: Rumor has it that the title screen is hiding a secret, too...
 One player games, the enemies' strength and the difficulty settings are otherwise unchanged.
 
 CONTROLS (CONTROLLER 1)
+
 - Left/Right on the title screen: Select stage
 - Select during play: Bring your partner to you, or back into the game for one of your spare lives
-- B, A, Left, Left, Right while the game is paused: One-punch knockouts on or off
+- B, A, Left, Left, Right (BALLR) while the game is paused: One-punch knockouts on or off
 
 CONTROLS (CONTROLLER 2)
+
 - Start during play: Switch player 2 between human and computer
 
 ROM REQUIRED
+
 - Game: Final Fight 2 (USA)
 - Format: .sfc or .smc without a header
 - Size: 1,310,720 bytes
@@ -29,11 +35,16 @@ ROM REQUIRED
 - SHA-1: 462CE5DC82A5411A3698904EA9BAB993850A2175
 
 HOW TO PATCH
-Apply Final Fight 2 - Co-op (Human or AI).bps to a copy of your original ROM using Floating IPS or ROM Patcher JS.
-- Patched CRC32: DB8DF2C5
+
+Apply Final Fight 2 - Co-op (Human or AI).bps to a copy of your original ROM using Floating IPS or ROM Patcher JS (Lunar IPS cannot read .bps files). The patched ROM is 2 MiB and needs an emulator or flash cart with SA-1 support.
+- Patched CRC32: 57793B36
 
 Tested in BizHawk (BSNES core).
 
 NEW RELEASES
+
 All hacks by NescapePlan, work in progress, and voting for the next game: https://drmdev.github.io/whats-cooking/
-Email alerts for new releases: Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply (requires a free GitHub account).
+
+AI DISCLOSURE
+
+NescapePlan uses AI to help develop these hacks and personally playtests every one. Feedback on the hack is welcome. Details: https://drmdev.github.io/about/#ai
