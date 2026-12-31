@@ -3,6 +3,7 @@ Double Dragon III - Co-op (Human or AI)
 Play Double Dragon III in co-op with a friend or with the computer, start at any mission, and pull off the jumping spin kick more easily.
 
 WHAT'S CHANGED
+
 - Human or AI partner: In 2P PLAY A and B the computer controls Jimmy at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. The computer's Jimmy goes from one enemy straight to the next, mostly with jumping spin kicks, and follows you through doors and over gaps. He takes only half the damage. When he is knocked out, call him back with Select or he returns at the next mission.
 - Mission select: Start a new game at any of the 5 missions, also in 1P PLAY. The fighters who join before that mission are with you.
 - Kill counter and extra lives: The status bar counts each player's kills. Every 20 kills give that player an extra life, shown next to the fighter's name. If you are out of fighters and lives, you take one of the computer's lives. You keep your kills and lives when you change fighters.
@@ -12,16 +13,19 @@ WHAT'S CHANGED
 The rest of the game is unchanged.
 
 CONTROLS (CONTROLLER 1)
+
 - Left/Right on the mode menu: Select mission
 - Start during play: Change fighter or weapon (press Start again to go back)
 - Select during play: Bring Jimmy to you, or back into the fight
 - A+B near the top of a jump: Jumping spin kick
 
 CONTROLS (CONTROLLER 2)
+
 - Start during play: Switch player 2 between human and computer
 - Select during play: Change fighter or weapon (human player 2)
 
 ROM REQUIRED
+
 - Game: Double Dragon III - The Sacred Stones (USA)
 - Format: .nes with 16-byte iNES header
 - Size: 262,160 bytes
@@ -31,11 +35,16 @@ ROM REQUIRED
 - Headerless CRC32: 50FD0CC6
 
 HOW TO PATCH
+
 Apply Double Dragon III - Co-op (Human or AI).bps to a copy of your original ROM using Floating IPS or ROM Patcher JS (Lunar IPS cannot read .bps files).
-- Patched CRC32: 09A6C387
+- Patched CRC32: 30698D8E
 
 Tested in BizHawk (NesHawk core).
 
 NEW RELEASES
+
 All hacks by NescapePlan, work in progress, and voting for the next game: https://drmdev.github.io/whats-cooking/
-Email alerts for new releases: Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply (requires a free GitHub account).
+
+AI DISCLOSURE
+
+NescapePlan uses AI to help develop these hacks and personally playtests every one. Feedback on the hack is welcome. Details: https://drmdev.github.io/about/#ai
