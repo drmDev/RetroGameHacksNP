@@ -8,7 +8,7 @@ WHAT'S CHANGED
 - Lives: Your partner has his own health and lives. If he runs out, bring him back with Select: he gets one of your spare lives. Otherwise he returns at the next stage on his last life. If you run out, you take one of his lives. If he has none to spare, you go to the CONTINUE screen.
 - No slowdown in big fights: The game now runs on the SA-1, a much faster processor.
 - Items: The computer leaves all items to you. If you take food while your health is full, it heals your partner instead.
-- No friendly fire: The two heroes can never hurt each other, with a friend or with the computer. Enemies and weapons you throw fly right through your partner.
+- Friendly fire: It is now off, so the two heroes can't hurt each other, with a friend or with the computer. Enemies and weapons you throw fly right through your partner. To bring back the original's friendly fire, switch FRIENDLY FIRE on in the option menu.
 - Enemies: In two player games, enemies outside the screen come back into the fight sooner.
 - Stage select: Start a new game at any of 21 stages, bonus stages included, alone or with a partner.
 - One-punch knockouts: Pause the game and press B, A, Left, Left, Right (BALLR). Your punches now knock out every enemy and boss with one hit. The same code turns it off again.
@@ -37,8 +37,8 @@ ROM REQUIRED
 
 HOW TO PATCH
 
-Apply Final Fight 2 - Co-op (Human or AI).bps to a copy of your original ROM using Floating IPS or ROM Patcher JS (Lunar IPS cannot read .bps files). The patched ROM is 2 MiB and needs an emulator or flash cart with SA-1 support.
-- Patched CRC32: 57793B36
+Apply Final Fight 2 - Co-op (Human or AI), SA-1.bps to a copy of your original ROM using Floating IPS or ROM Patcher JS (Lunar IPS cannot read .bps files). The patched ROM is 2 MiB and needs an emulator or flash cart with SA-1 support.
+- Patched CRC32: 18B8046F
 
 Tested in BizHawk (BSNES core).
 
