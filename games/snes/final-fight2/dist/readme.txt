@@ -1,4 +1,4 @@
-Final Fight 2 (SNES) - Co-op (Human or AI)
+Final Fight 2 (SNES) - Co-op (Human or AI), SA-1
 
 Play Final Fight 2 in co-op with a friend or with the computer as your partner, without the original's slowdown, and start from any stage.
 
@@ -6,13 +6,14 @@ WHAT'S CHANGED
 
 - Human or AI partner: Choose 2 PLAYERS on the title screen. The computer plays your partner, so you don't need a second controller. You pick your hero first, then his, all with controller 1. A friend can pick with controller 2 instead, or take over by pressing Start on it whenever your partner is in play.
 - Lives: Your partner has his own health and lives. If he runs out, bring him back with Select: he gets one of your spare lives. Otherwise he returns at the next stage on his last life. If you run out, you take one of his lives. If he has none to spare, you go to the CONTINUE screen.
-- No slowdown in big fights: The game now runs on the SA-1, the extra chip used by games like Super Mario RPG and Kirby Super Star.
+- No slowdown in big fights: The game now runs on the SA-1, a much faster processor.
 - Items: The computer leaves all items to you. If you take food while your health is full, it heals your partner instead.
 - No friendly fire: The two heroes can never hurt each other, with a friend or with the computer. Enemies and weapons you throw fly right through your partner.
 - Enemies: In two player games, enemies outside the screen come back into the fight sooner.
 - Stage select: Start a new game at any of 21 stages, bonus stages included, alone or with a partner.
 - One-punch knockouts: Pause the game and press B, A, Left, Left, Right (BALLR). Your punches now knock out every enemy and boss with one hit. The same code turns it off again.
 - Secret mode: Rumor has it that the title screen is hiding a secret, too...
+
 One player games, the enemies' strength and the difficulty settings are otherwise unchanged.
 
 CONTROLS (CONTROLLER 1)
