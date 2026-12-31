@@ -3,6 +3,7 @@ Hogan's Alley - Controller
 Play Hogan's Alley (NES) with a normal controller. The original only works with the NES Zapper light gun, which needs an old CRT TV. This hack adds an on-screen crosshair that you aim with the joypad.
 
 CONTROLS (CONTROLLER 1)
+
 - D-pad: Move the crosshair
 - B: Hold to move the crosshair faster
 - A: Shoot
@@ -12,12 +13,14 @@ CONTROLS (CONTROLLER 1)
 On the title screen, A starts the game, the same as shooting the screen with the Zapper.
 
 WHAT'S CHANGED
+
 - Crosshair: A crosshair appears during play. A shot hits whatever is under the center of the crosshair, using the same target areas the game uses for the Zapper. All three games work: Hogan's Alley A, Hogan's Alley B and Trick Shot.
 - The Zapper still works: If you have a Zapper in port 2, you can still use it. Firing the Zapper hides the crosshair. Touching the D-pad or A brings it back.
 
 Scoring, targets, timing and everything else are unchanged.
 
 ROM REQUIRED
+
 Apply the patch to this exact ROM. Other versions won't work.
 - Game: Hogan's Alley (World)
 - System: Nintendo Entertainment System (NES)
@@ -31,6 +34,7 @@ Apply the patch to this exact ROM. Other versions won't work.
 Some ROM databases list this game by its checksum without the header (CRC32 FF24D794). That is the same ROM: patch the .nes file as it is.
 
 HOW TO PATCH
+
 Patch file: Hogan's Alley - Controller.ips
 
 Use any IPS patcher, for example:
@@ -41,10 +45,14 @@ Use any IPS patcher, for example:
 Patch a copy of your ROM, not the original.
 
 In your emulator, put a standard controller in port 1. You don't need a Zapper in port 2.
-- Patched CRC32: 0E4F3F62
+- Patched CRC32: 312430E4
 
 Tested in BizHawk (NesHawk core), with a controller and with the emulated Zapper.
 
 NEW RELEASES
+
 All hacks by NescapePlan, work in progress, and voting for the next game: https://drmdev.github.io/whats-cooking/
-Email alerts for new releases: Open https://github.com/drmDev/RetroGameHacksNP and choose Watch > Custom > Releases > Apply (requires a free GitHub account).
+
+AI DISCLOSURE
+
+NescapePlan uses AI to help develop these hacks and personally playtests every one. Feedback on the hack is welcome. Details: https://drmdev.github.io/about/#ai
