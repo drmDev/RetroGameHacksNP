@@ -1,4 +1,4 @@
-Contra - Co-op (Human or AI), Performance
+Contra Ultimate Edition (Human or AI Co-op, Performance)
 
 Play Contra (NES) with a friend or with the computer, with far less slowdown, hold B to keep firing, and start from any stage.
 
@@ -39,7 +39,7 @@ ROM REQUIRED
 
 HOW TO PATCH
 
-Apply Contra - Co-op (Human or AI), Performance.bps to a copy of your original ROM using Floating IPS or ROM Patcher JS.
+Apply Contra Ultimate Edition (Human or AI Co-op, Performance).bps to a copy of your original ROM using Floating IPS or ROM Patcher JS.
 - Patched CRC32: AE1AE931
 
 Tested in BizHawk (NesHawk core).
