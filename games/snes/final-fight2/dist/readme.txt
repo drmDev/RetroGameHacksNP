@@ -11,16 +11,18 @@ WHAT'S CHANGED
 - Friendly fire: It is now off, so the two heroes can't hurt each other, with a friend or with the computer. Enemies and weapons you throw fly right through your partner. To bring back the original's friendly fire, switch FRIENDLY FIRE on in the option menu.
 - Enemies: In two player games, enemies outside the screen come back into the fight sooner.
 - Stage select: Start a new game at any of 21 stages, bonus stages included, alone or with a partner.
-- One-punch knockouts: Pause the game and press B, A, Left, Left, Right (BALLR). Your punches now knock out every enemy and boss with one hit. The same code turns it off again.
-- Secret mode: Rumor has it that the title screen is hiding a secret, too...
+- Special move on one button: Press A for your special move. Pressing B and Y together still works. EXTRA JOY in the option menu changes the button or turns it off.
+- One-punch knockouts: Pause the game and press B, A, Left, Left, Right (BALLR), or B, A, L, L, R with the shoulder buttons. Your punches now knock out every enemy and boss with one hit. The same code turns it off again.
+- Boss Rush mode: Fight all six bosses in a row, against the clock. Beat the last boss once to unlock it. You then find it on the title screen, next to the stages. Your best times are saved.
 
 One player games, the enemies' strength and the difficulty settings are otherwise unchanged.
 
 CONTROLS (CONTROLLER 1)
 
-- Left/Right on the title screen: Select stage
+- Left/Right on the title screen: Select stage or Boss Rush
+- A: Special move, the same as B and Y together
 - Select during play: Bring your partner to you, or back into the game for one of your spare lives
-- B, A, Left, Left, Right (BALLR) while the game is paused: One-punch knockouts on or off
+- B, A, Left, Left, Right (BALLR) or B, A, L, L, R while the game is paused: One-punch knockouts on or off
 
 CONTROLS (CONTROLLER 2)
 
@@ -38,7 +40,7 @@ ROM REQUIRED
 HOW TO PATCH
 
 Apply Final Fight 2 - Co-op (Human or AI), SA-1.bps to a copy of your original ROM using Floating IPS or ROM Patcher JS (Lunar IPS cannot read .bps files). The patched ROM is 2 MiB and needs an emulator or flash cart with SA-1 support.
-- Patched CRC32: 18B8046F
+- Patched CRC32: 149C5298
 
 Tested in BizHawk (BSNES core).
 
