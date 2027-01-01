@@ -1,0 +1,53 @@
+Contra - Co-op (Human or AI), Performance
+
+Play Contra (NES) with a friend or with the computer, with far less slowdown, hold B to keep firing, and start from any stage.
+
+WHAT'S CHANGED
+
+- Human or AI partner: In a 2 PLAYERS game the computer controls Lance, the red player, at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. The computer runs along with you, fires all the time, and jumps over or ducks under what comes at it.
+- The screen follows you: The computer never moves the screen. If it falls behind or into a pit, it comes back beside you.
+- Items: The computer picks up the machine gun and rapid fire, and the spread gun only if you already have it. It leaves the rest to you.
+- Lives with the computer: If you run out of lives, you take one of your partner's. If your partner runs out, Select brings them back for one of your lives, or they return at the next stage for free. With two human players everything is as in the original.
+- Far less slowdown: Large parts of the game's own code were rewritten to run faster, so busy fights stay smooth even with two players.
+- Hold to fire: Hold B to keep firing with every weapon, also in a 1 PLAYER game.
+- Old weapon: When you pick up another weapon, your old one drops behind you, so you can swap back.
+- Boss of stage 4: The two heads can be hit a little longer each time they meet.
+- Stage select: Start at any of the 8 stages, also in a 1 PLAYER game.
+- Final time: Start from stage 1 and finish the game, and the ending shows how long you took. The best time is saved, one for 1 PLAYER and one for 2 PLAYERS. Time in the pause doesn't count, and a game with the cheat code is no record.
+- Cheat code: Pause the game and press B, A, Left, Left, Right (BALLR). Your shots defeat every enemy with one hit. Enter it again to turn it off.
+
+CONTROLS (CONTROLLER 1)
+
+- Select on the title screen: 1 PLAYER or 2 PLAYERS
+- Left/Right on the title screen: Select stage
+- B during play: Fire, hold it to keep firing
+- Select during play: Bring the computer's player to you, or back into the game
+
+CONTROLS (CONTROLLER 2)
+
+- Start during play: Switch player 2 between human and computer
+
+ROM REQUIRED
+
+- Game: Contra (USA)
+- Format: .nes with 16-byte iNES header
+- Size: 131,088 bytes
+- CRC32: 52CD5CD8
+- MD5: CDF73714FF3EF47F4EEB2B71707BE2A0
+- SHA-1: 4B9FAD65727042595C5820CA03BC32BFD72DE5E7
+- Headerless CRC32: F6035030
+
+HOW TO PATCH
+
+Apply Contra - Co-op (Human or AI), Performance.bps to a copy of your original ROM using Floating IPS or ROM Patcher JS.
+- Patched CRC32: AE1AE931
+
+Tested in BizHawk (NesHawk core).
+
+NEW RELEASES
+
+All hacks by NescapePlan, work in progress, and voting for the next game: https://drmdev.github.io/whats-cooking/
+
+AI DISCLOSURE
+
+NescapePlan uses AI to help develop these hacks and personally playtests every one. Feedback on the hack is welcome. Details: https://drmdev.github.io/about/#ai
