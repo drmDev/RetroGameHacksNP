@@ -6,14 +6,14 @@ WHAT'S CHANGED
 The NES version of Bad Dudes finally gets simultaneous two-player co-op. Pick Blade or Striker, then team up with a friend or let the computer fight alongside you as the other Bad Dude.
 Your partner has his own health and lives and starts out controlled by the computer. A second player can jump in or drop out at any time. In co-op, Striker wears black trousers so you can tell the two apart.
 A stage select has also been added to the title screen, allowing you to start from any of the seven stages.
-The slowdown is practically gone, in co-op and in the original 1 PLAYER game: large parts of the original code were rewritten to run at full speed. Enemies and bosses flicker about half as much, and in co-op the two players are always drawn on top so they don't flicker at all.
+The slowdown is practically gone, in co-op and in the original 1-player game: large parts of the original code were rewritten to run at full speed. Enemies and bosses flicker about half as much, and in co-op the two players are always drawn on top so they don't flicker at all.
 The computer-controlled partner is much better at staying alive: he keeps up with you, jumps over spike pits and comes back to your side when he falls behind.
 The intro can be skipped with Start or sped up with A.
 In co-op, no more than three regular enemies come at you at once.
 Twice as Bad uses the original buttons: B jumps and A attacks. If you would rather have them swapped, a separate optional patch is included (see OPTIONAL PATCH below).
 
 CONTROLS
-- Select (title screen): Choose 1 PLAYER or 2 PLAYER (co-op)
+- Select (title screen): Choose 1 player or 2 players (co-op)
 - Left/Right (title screen): Select stage
 - Start (title screen): Begin game
 - Start on controller 2 (co-op): Switch your partner between human and computer control
@@ -27,7 +27,7 @@ CO-OP NOTES
 - Fallen partners return at the next stage or after continuing.
 - If you lose your last life, you take one of your computer-controlled partner's lives. The game ends when he has none to spare.
 - Your computer-controlled partner blinks when he can't be hurt: after joining you and after each hit. He leaves items to you.
-- 1 PLAYER plays just like the original game, only without the slowdown.
+- The 1-player game plays just like the original game, only without the slowdown.
 
 ROM REQUIRED
 - Game: Bad Dudes (USA)

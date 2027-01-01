@@ -4,7 +4,7 @@ Play Final Fight 2 in co-op with a friend or with the computer as your partner, 
 
 WHAT'S CHANGED
 
-- Human or AI partner: Choose 2 PLAYERS on the title screen. The computer plays your partner, so you don't need a second controller. You pick your hero first, then his, all with controller 1. A friend can pick with controller 2 instead, or take over by pressing Start on it whenever your partner is in play.
+- Human or AI partner: Choose 2 players on the title screen. The computer plays your partner, so you don't need a second controller. You pick your hero first, then his, all with controller 1. A friend can pick with controller 2 instead, or take over by pressing Start on it whenever your partner is in play.
 - Lives: Your partner has his own health and lives. If he runs out, bring him back with Select: he gets one of your spare lives. Otherwise he returns at the next stage on his last life. If you run out, you take one of his lives. If he has none to spare, you go to the CONTINUE screen.
 - No slowdown in big fights: The game now runs on the SA-1, a much faster processor.
 - Items: The computer leaves all items to you. If you take food while your health is full, it heals your partner instead.

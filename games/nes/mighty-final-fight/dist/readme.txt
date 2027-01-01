@@ -3,16 +3,16 @@ Mighty Final Fight - Mightiest Edition (Co-op, Stage Select)
 Play Mighty Final Fight, a one player game on the NES, in co-op with a friend or with the computer. Start from any stage, and look up every move while the game is paused.
 
 WHAT'S CHANGED
-- Human or AI partner: In a 2 PLAYERS game two heroes fight side by side. The computer controls the second one at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. You choose your partner's hero after your own. The computer stays near you, finishes its combos, throws enemies, jumps over barrels, frees you when a boss holds you, and leaves items to you. From level 4 on it also uses its hero's special move.
+- Human or AI partner: In a 2-player game two heroes fight side by side. The computer controls the second one at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. You choose your partner's hero after your own. The computer stays near you, finishes its combos, throws enemies, jumps over barrels, frees you when a boss holds you, and leaves items to you. From level 4 on it also uses its hero's special move.
 - Lives and experience: Both heroes have their own health, lives and level, and both get the experience of every defeated enemy. If you run out of lives, you take one of your partner's. If your partner runs out, bring them back with Select, or they return at the next stage. After a CONTINUE, both heroes have all their lives again.
-- New display in 2 PLAYERS games: You and your ally have sections for their health, level and experience.
-- Move list: Press Start to pause and see every move of your hero with its buttons, also in a 1 PLAYER game. Left/Right shows the other heroes.
-- Stage select: Start a new game at any of the 5 stages, also in a 1 PLAYER game. From stage 2 on, your hero starts at level 4.
+- New display in 2-player games: You and your ally have sections for their health, level and experience.
+- Move list: Press Start to pause and see every move of your hero with its buttons, also in a 1-player game. Left/Right shows the other heroes.
+- Stage select: Start a new game at any of the 5 stages, also in a 1-player game. From stage 2 on, your hero starts at level 4.
 - Almost no slowdown: The game's own code was made faster, so it runs at full speed almost all the time, also with two heroes on the screen.
 The enemies, the stages and the difficulty are unchanged.
 
 CONTROLS (CONTROLLER 1)
-- Up/Down on the title screen: 1 PLAYER or 2 PLAYERS
+- Up/Down on the title screen: 1 player or 2 players
 - Left/Right on the title screen: Select stage
 - Start during play: Pause and show the move list
 - Left/Right on the move list: Show another hero's moves

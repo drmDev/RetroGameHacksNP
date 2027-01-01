@@ -4,7 +4,7 @@ Play The King of Dragons (SNES) with a friend or with the computer, with far les
 
 WHAT'S CHANGED
 
-- Human or AI partner: Choose 2PLAYERS, pick your hero, then your partner's. Either controller can pick for him. The computer controls the partner at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2.
+- Human or AI partner: Choose 2 players, pick your hero, then your partner's. Either controller can pick for him. The computer controls the partner at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2.
 - Lives: Your partner has his own health and lives. If he runs out, press Select to bring him back with one of your spare lives, or he returns at the next stage on his last life. If you run out, you take one of his spare lives. If he has none, you both need a CONTINUE.
 - Food: When you pick up food with a full health bar, your computer partner gets the health.
 - Far less slowdown: The game now runs on the SA-1, a much faster processor.

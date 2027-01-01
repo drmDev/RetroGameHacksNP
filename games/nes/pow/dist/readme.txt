@@ -4,15 +4,15 @@ Play P.O.W. - Prisoners of War (NES) in co-op with a friend or with the computer
 
 WHAT'S CHANGED
 
-- Human or AI partner: In a 2 PLAYERS game the computer controls player 2 at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. The computer stays near you, fights at your side, stays out of the way of grenades, gunfire and motorcycles, and leaves items to you. It takes half damage. A friend takes full damage.
+- Human or AI partner: In a 2-player game the computer controls player 2 at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. The computer stays near you, fights at your side, stays out of the way of grenades, gunfire and motorcycles, and leaves items to you. It takes half damage. A friend takes full damage.
 - Lives with the computer: If you run out of lives, you take one of your partner's. If your partner runs out, bring them back with Select, or they return at the next stage. With two human players the game is over when either one is out of lives, as in Ti's hack.
-- Stage select: Start a new game at any of the 6 stages, also in a 1 PLAYER game.
+- Stage select: Start a new game at any of the 6 stages, also in a 1-player game.
 - Less waiting: Enemies don't back away from you as far, and the screen moves on sooner after a fight.
 - Cheat code: Pause the game and press B, A, Left, Left, Right (BALLR). Player 1 beats every enemy with one hit and can't be hurt. Enter it again to turn it off.
 
 CONTROLS (CONTROLLER 1)
 
-- Select on the title screen: 1 PLAYER, 2 PLAYERS or CONTINUE
+- Select on the title screen: 1 player, 2 players or continue
 - Left/Right on the title screen: Select stage
 - Select during play: Bring the computer's player to you, or back into the game
 
