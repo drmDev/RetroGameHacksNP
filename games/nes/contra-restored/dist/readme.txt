@@ -4,7 +4,7 @@ Play Contra (NES) with a friend or with the computer, with the story scenes, map
 
 WHAT'S CHANGED
 
-- Restored and no loop (Leto's hack): The scenes, maps and effects of the Japanese version are in, and after the ending the game returns to the title screen instead of starting over.
+- Restored and no loop (Leto's hack): The scenes, maps and effects of the Japanese version are in, and after the ending the game returns to the title screen instead of starting over. If you want the loop back, use the optional patch (see OPTIONAL PATCH).
 - Human or AI partner: In a 2-player game the computer controls Lance, the red player, at first. You don't need a second controller, but a friend can take over at any time: press Start on controller 2. The computer runs along with you, fires all the time, and jumps over or ducks under what comes at it.
 - The screen follows you: The computer never moves the screen. If it falls behind or into a pit, it comes back beside you.
 - Items: The computer picks up the machine gun and rapid fire, and the spread gun only if you already have it. It leaves the rest to you.
@@ -15,7 +15,7 @@ WHAT'S CHANGED
 - Boss of stage 4: The two heads can be hit a little longer each time they meet.
 - Stage select: Start at any of the 8 stages, also in a 1-player game.
 - Final time: Start from stage 1 and finish the game, and the ending shows how long you took. The best time is saved, one for 1 player and one for 2 players. Time in the pause, maps and story scenes doesn't count, and a game with the cheat code is no record.
-- Cheat code: Pause the game and press B, A, Left, Left, Right (BALLR). You hear an explosion, and your shots defeat every enemy with one hit. Enter it again to turn it off.
+- Cheat code: Pause the game and press B, A, Left, Left, Right (BALLR). You hear an explosion, and you have the spread gun. If you lose it, enter the code again.
 - Credits: Start brings you straight back to the title screen.
 
 CONTROLS (CONTROLLER 1)
@@ -47,7 +47,13 @@ ROM REQUIRED
 HOW TO PATCH
 
 Apply Contra Ultimate Edition - Restored & No Loop (Human or AI Co-op, Performance).bps to a copy of your original ROM using Floating IPS or ROM Patcher JS.
-- Patched CRC32: 772DED58
+- Patched CRC32: A362AE49, 389414B5
+
+OPTIONAL PATCH: WITH THE LOOP
+
+Only use this if you want the game to go on after the ending, as in the American original. Otherwise, ignore it.
+
+Instead of the main patch, apply optional/Contra Ultimate Edition - Restored & Loop (Human or AI Co-op, Performance).bps to your original ROM. It is the whole hack, with one difference: after the credits, or when you press Start to skip them, you go on at stage 1 in a harder round. You keep your lives, weapons and score, and the map before each stage shows which loop you are in. The final time is shown after the first round only.
 
 Tested in BizHawk (NesHawk core).
 
