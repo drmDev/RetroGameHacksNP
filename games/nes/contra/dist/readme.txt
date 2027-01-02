@@ -14,7 +14,7 @@ WHAT'S CHANGED
 - Boss of stage 4: The two heads can be hit a little longer each time they meet.
 - Stage select: Start at any of the 8 stages, also in a 1-player game.
 - Final time: Start from stage 1 and finish the game, and the ending shows how long you took. The best time is saved, one for 1 player and one for 2 players. Time in the pause doesn't count, and a game with the cheat code is no record.
-- Cheat code: Pause the game and press B, A, Left, Left, Right (BALLR). Your shots defeat every enemy with one hit. Enter it again to turn it off.
+- Cheat code: Pause the game and press B, A, Left, Left, Right (BALLR). You hear an explosion, and you have the spread gun. If you lose it, enter the code again.
 
 CONTROLS (CONTROLLER 1)
 
@@ -40,7 +40,7 @@ ROM REQUIRED
 HOW TO PATCH
 
 Apply Contra Ultimate Edition (Human or AI Co-op, Performance).bps to a copy of your original ROM using Floating IPS or ROM Patcher JS.
-- Patched CRC32: AE1AE931
+- Patched CRC32: 673EB768
 
 Tested in BizHawk (NesHawk core).
 
